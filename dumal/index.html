@@ -5,11 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>두말일보 십자말풀이</title>
 <meta name="description" content="한글과 영어로 푸는 종이 신문 십자말풀이. 하루 한 판, 타임어택, 땅따먹기 대전.">
-<meta name="theme-color" content="#1f4a3a">
+<link rel="canonical" href="https://www.dobse.com/dumal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="두말일보">
+<meta property="og:title" content="두말일보 십자말풀이">
+<meta property="og:description" content="한글과 영어로 푸는 종이 신문 십자말풀이. 하루에 한 판, 날마다 새로 나옵니다.">
+<meta property="og:url" content="https://www.dobse.com/dumal/">
+<meta property="og:image" content="https://www.dobse.com/dumal/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f4a3a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14322a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="두말일보">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e0d6bd' d='M0 0h32v32H0z'/%3E%3Cpath fill='%2326211b' d='M2 2h14v14H2zM16 16h14v14H16z'/%3E%3Cpath fill='none' stroke='%2326211b' stroke-width='2' d='M2 2h28v28H2z'/%3E%3Cpath d='M20 5l7 8M27 5l-7 8' stroke='%231d3f8f' stroke-width='2.500' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400..900&family=Song+Myung&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400..900&family=Song+Myung&display=swap">
 <style>
 /* 책상 위에 접어 둔 오래된 신문. 인쇄된 것은 먹색, 사람이 쓴 것은 볼펜·연필·색연필 색으로만 구분한다. */
 :root {
@@ -45,6 +60,7 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .photo { display: block; outline: 1.5px solid var(--ink); outline-offset: 2px; }
 
 /* ── 종이 ─────────────────────────────────────────────── */
+.home p, .home li, .slip p { text-wrap: pretty; } /* 끝줄에 한 낱말만 남지 않게 */
 .sheet { position: relative; isolation: isolate; }
 .leaf { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 2px 1px #0005) drop-shadow(0 14px 22px #0007); pointer-events: none; }
 .leaf::before { /* 윤전기 칼날이 남긴 톱니 모양 밑단 */
@@ -80,9 +96,9 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .opt[aria-checked=true] .ring, .opt[aria-pressed=true] .ring { opacity: 1; --p: 360deg; transition: --p .32s ease-out; }
 
 /* ── 1면 ──────────────────────────────────────────────── */
-.home { max-width: 1240px; margin: 0 auto; padding: 14px 16px 34px; }
+.home { max-width: 1240px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom)); }
 .folio { display: flex; flex-wrap: wrap; gap: 2px 18px; justify-content: space-between; font-size: 14px; color: var(--ink-2); border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
-.folio button { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; padding: 0 4px; margin: -5px 0; }
+.folio i { font-style: normal; } .folio button { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; padding: 0 4px; margin: -5px 0; }
 .mast { position: relative; display: grid; place-items: center; margin: 10px 0 16px; padding: 10px; border: 10px solid; border-image: var(--orn) 10 / 10px round; background: var(--waves); }
 .mast h1 { font-size: clamp(46px, 15vw, 76px); line-height: 1.1; letter-spacing: .06em; color: var(--ink); -webkit-text-stroke: 12px var(--paper); paint-order: stroke fill; stroke-linejoin: round; }
 .mast .imprint { background: var(--paper); border: 1.5px solid var(--ink); padding: 8px 12px; font-size: 15px; line-height: 1.5; font-weight: 700; }
@@ -94,9 +110,14 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 
 .lead h2 { font-size: clamp(32px, 8.6vw, 46px); line-height: 1.16; margin-bottom: 8px; } .lead h2 span { display: inline-block; }
 .lead .sub { font-weight: 700; font-size: 17px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 0; margin-bottom: 16px; }
-.lead .fig { position: relative; width: 264px; margin: 0 auto 16px; }
+.lead .sub .wx { display: inline-block; width: 19px; height: 19px; vertical-align: -3px; margin-right: 4px; }
+.lead .cols { display: grid; gap: 16px; }
+.lead .fig { position: relative; display: block; justify-self: start; }
 .lead .fig canvas { display: block; margin: -3px; }
+.lead .fig:hover canvas { filter: brightness(1.04) contrast(1.04); }
 .lead .fig .stamp { position: absolute; right: -26px; bottom: -22px; }
+.moon { margin: 3.5px; } .moon canvas { display: block; outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.moon figcaption { font-size: 14px; line-height: 1.45; color: var(--ink-2); margin-top: 8px; text-wrap: balance; } .moon figcaption b { color: var(--ink); }
 .lead p + p { margin-top: 10px; }
 .lead .go { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .again { margin-top: 20px; border: 1.5px solid var(--ink); padding: 12px 16px 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between; }
@@ -120,6 +141,9 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .room p { font-size: 15px; }
 
 .wanted { border: 4px double var(--ink); padding: 12px 18px 13px; margin-top: 22px; display: none; text-align: center; font-size: 15px; } .wanted b { font: 400 22px/1.25 var(--title); display: block; }
+.paperboy { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; border: 1.5px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: 3px; margin: 26px 5px 6px; padding: 14px 18px 15px 14px; font-size: 15px; line-height: 1.5; }
+.paperboy > svg { width: 74px; height: 74px; } .paperboy b { font: 400 23px/1.25 var(--title); display: block; } .paperboy .ios { display: inline-block; width: 20px; height: 20px; vertical-align: -4px; }
+.paperboy .btn { margin-top: 10px; }
 .rivals .ads { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
 .ad { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; border: 1.5px solid var(--ink); padding: 12px; text-align: left; width: 100%; }
 .ad:hover { background: #26211b12; }
@@ -134,7 +158,10 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .roll caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
 .roll th { font-size: 14px; font-weight: 400; color: var(--ink-2); padding-bottom: 3px; }
 .roll td { border: 1px solid #26211b88; height: 46px; vertical-align: top; padding: 1px 0 0 4px; font-size: 14px; line-height: 1.2; position: relative; }
-.roll td.off { border-color: #0000; } .roll td.today { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 900; }
+.roll td.off { border-color: #0000; } .roll td.today { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 900; } .roll td:has(button) { padding: 0; }
+.roll td button { display: flex; align-items: flex-start; position: relative; width: 100%; height: 45px; padding: 1px 0 0 4px; font: inherit; line-height: 1.2; } .roll td button:hover { background: #26211b14; }
+.roll td .wx { position: absolute; right: 5px; bottom: 4px; width: 22px; height: 22px; color: var(--ink-2); } .roll td.today .wx { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; color: var(--ink-2); margin-top: 7px; } .legend svg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; }
 .roll td .stamp { position: absolute; inset: 3px 0 0 3px; margin: auto; width: 40px; height: 40px; }
 .roll .say { margin-top: 12px; }
 .roll .say b { font: 400 28px/1.2 var(--title); }
@@ -150,6 +177,9 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .record dl { display: grid; grid-template-columns: 1fr auto; }
 .record dt, .record dd { border-bottom: 1px dotted #26211b99; padding: 5px 0; }
 .record dd { font-weight: 700; text-align: right; }
+.answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; align-items: center; margin-top: 22px; border-top: 1px solid var(--ink); padding-top: 18px; }
+.answer b { font: 400 22px/1.25 var(--title); display: block; } .answer p { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.answer button { transform: rotate(180deg); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); } .answer button[aria-pressed=true] { transform: none; } .answer canvas { display: block; margin: -3px; }
 .howto li { padding-left: 1.3em; position: relative; margin-bottom: 7px; }
 .howto li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; background: var(--ink); }
 kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px 6px 3px; display: inline-block; white-space: nowrap; }
@@ -157,7 +187,13 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .editor .tate h2 { font-size: 27px; line-height: 1.3; margin-left: 12px; text-align: start; text-wrap: wrap; word-break: keep-all; }
 .editor .tate p + p { margin-right: 4px; } .editor .tate .next { font-size: 23px; margin-right: 12px; }
 
-@media (max-width: 699px) { .editor .tate { writing-mode: horizontal-tb; height: auto; line-height: 1.7; } .editor .tate h2 { margin: 0 0 8px; } .editor .tate p + p { margin: 8px 0 0; } .editor .tate .next { margin: 16px 0 6px; } .folio span + span, .f-n small { display: none; } .order form { padding: 4px 10px 16px; } .order .opt { padding-inline: 10px; } .f { grid-template-columns: 4em minmax(0, 1fr); } }
+@media (max-width: 699px) {
+  .folio .wide, .mast .imprint { display: none; } .mast { margin: 8px 0 12px; padding: 5px 10px 7px; } .mast h1 { font-size: clamp(42px, 14vw, 72px); line-height: 1.06; } .mast .kicker { font-size: 13px; }
+  .lead h2 { font-size: clamp(29px, 8.5vw, 42px); margin-bottom: 6px; } .lead .sub { padding: 4px 0 5px; margin-bottom: 12px; font-size: 16px; }
+  .lead .cols { grid-template-columns: auto minmax(0, 1fr); gap: 12px 11px; } .lead .txt { grid-column: 1 / -1; display: flex; flex-direction: column; } .lead .go { order: -1; margin: 0 0 11px; } .lead .go .btn { flex: 1; }
+  .lead .fig .stamp { right: -7px; bottom: -9px; } .moon .wide { display: none; } .moon figcaption { font-size: 13px; line-height: 1.38; }
+  .editor .tate { writing-mode: horizontal-tb; height: auto; line-height: 1.7; text-align: start; word-break: keep-all; } .editor .tate h2 { margin: 0 0 8px; } .editor .tate p + p { margin: 8px 0 0; } .editor .tate .next { margin: 16px 0 6px; } .folio span + span, .f-n small { display: none; } .order form { padding: 4px 10px 16px; } .order .opt { padding-inline: 10px; } .f { grid-template-columns: 4em minmax(0, 1fr); } }
+@media (max-width: 359px) { .back { min-width: 34px; } .back span, .folio .no { display: none; } }
 @media (min-width: 700px) {
   .home { margin: 22px auto 40px; padding: 18px 30px 44px; width: calc(100% - 44px); }
   .page { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'mast mast' 'lead order' 'roll order' 'rivals rivals' 'packs packs' 'record howto' 'editor editor'; grid-template-rows: auto auto 1fr; column-gap: 32px; }
@@ -166,7 +202,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
   .page > .lead, .page > .roll, .page > .record { border-right: 1px solid #26211b77; padding-right: 31px; margin-right: -16px; }
   .packs ul { columns: 2; column-gap: 32px; column-rule: 1px solid #26211b77; } .packs li { break-inside: avoid; }
   .rivals .ads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rivals .ad:last-child { grid-column: 1 / -1; }
-  .mast h1 { font-size: 84px; } .lead h2 { font-size: clamp(32px, 4.7vw, 46px); } .lead .fig { margin-left: 0; } .editor .tate { height: 280px; }
+  .folio .no { display: none; } .mast h1 { font-size: 84px; } .lead h2 { font-size: clamp(32px, 4.7vw, 46px); } .editor .tate { height: 280px; }
 }
 @media (min-width: 1080px) {
   .page { grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr) 138px; grid-template-areas: 'lead order mast' 'roll order mast' 'rivals rivals editor' 'packs packs editor' 'record howto editor'; grid-template-rows: auto 1fr auto auto auto; margin-top: 14px; }
@@ -176,12 +212,12 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
   .page > .editor { position: relative; border-top: 0; border-left: 1px solid #26211b77; margin-left: -16px; padding-left: 15px; } .editor .tate { position: absolute; inset: 18px 0 0 15px; width: auto; height: auto; columns: 4; column-gap: 26px; column-rule: 1px solid #26211b88; }
   .editor .tate .next { break-before: column; margin-right: 0; }
   .rivals .ads { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rivals .ad { grid-column: span 2; } .rivals .ad.plain { grid-column: span 3; }
-  .lead h2 { font-size: 46px; } .lead .cols { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 26px; align-items: start; }
-  .lead .fig { margin: 0; } .wanted { display: block; }
+  .lead h2 { font-size: 46px; } .lead .cols { grid-template: "moon moon" "fig txt" / 264px minmax(0, 1fr); gap: 18px 26px; align-items: start; } .moon { grid-area: moon; }
+  .wanted { display: block; }
 }
 
 /* ── 십자말 면 ─────────────────────────────────────────── */
-.play { display: flex; flex-direction: column; min-height: 100dvh; padding: 6px 10px 8px; }
+.play { display: flex; flex-direction: column; min-height: 100dvh; padding: calc(4px + env(safe-area-inset-top)) 10px max(9px, env(safe-area-inset-bottom)); }
 .above, .beside, .play .ear { display: none; }
 .head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 46px; }
 .lockup { display: flex; font: 400 22px/1 var(--title); }
@@ -258,6 +294,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .keys .wide { flex: 1.5 1 0; max-width: 76px; font-size: 15px; background: var(--paper-2); } .keys .wide[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .keys svg { width: 24px; height: 24px; vertical-align: middle; }
 .sys { position: fixed; left: 0; bottom: 0; width: 60px; height: 30px; opacity: .01; font-size: 16px; border: 0; pointer-events: none; }
+.cross { display: none; } .tools:not([hidden]) { margin-top: auto; } .tools[hidden] + .keys { margin-top: auto; }
 .clues { display: none; }
 .clues h2 { display: block; font-size: 20px; padding: 5px 12px 6px; position: sticky; top: 0; z-index: 1; }
 .clues li button { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); gap: 2px; width: 100%; padding: 6px 8px 7px 4px; font-size: 16px; line-height: 1.42; border-bottom: 1px solid #26211b2e; }
@@ -265,7 +302,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .clues li button:hover { background: #26211b10; }
 .clues .x2 button { background: linear-gradient(90deg, #7fb0c0, #7fb0c0) 0 0 / 4px 100% no-repeat; }
 .clues .on button { background: var(--word); } .vs .clues .on button { background: #fff0a6c4; }
-.clues .fl { color: #6f6655; } .clues .ok span { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; color: var(--ink-2); }
+.clues .fl { color: #615949; } .clues .ok span { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; color: var(--ink-2); }
 .clues .ok.k1 span { text-decoration-color: var(--red); }
 
 .clues .two { display: none; } .paused .clues ol { visibility: hidden; }
@@ -277,10 +314,22 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .side.turn { box-shadow: 0 2.5px 0 currentColor; }
 .vs .clock time { display: none; }
 
-.toast { position: fixed; z-index: 60; left: 50%; top: 64px; translate: -50% 0; max-width: min(92vw, 480px); background: var(--grain), #efe7d2; border: 1px solid #26211b88; box-shadow: 0 6px 16px #0006; padding: 11px 20px 12px; font-size: 17px; font-weight: 700; line-height: 1.4; text-align: center; rotate: -.6deg; animation: drop .22s ease-out; }
+.toast { position: fixed; z-index: 80; left: 0; right: 0; top: calc(5px + env(safe-area-inset-top)); width: fit-content; max-width: min(94vw, 480px); margin-inline: auto; pointer-events: none; background: var(--grain), #efe7d2; border: 1px solid #26211b88; box-shadow: 0 6px 16px #0006; padding: 11px 20px 12px; font-size: 16px; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; rotate: -.6deg; animation: drop .22s ease-out; }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px) rotate(-3deg); } }
 
-@media (max-width: 759px), (max-height: 539px) { .lockup, .clock .prn, .tool.er { display: none; } .tool { min-width: 0; font-size: 15px; } }
+@media (max-width: 759px), (max-height: 539px) { .lockup, .clock .prn, .tool.er { display: none; } .tool { min-width: 0; font-size: 15px; } .meta, .meta b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .meta { font-size: 13px; } }
+@media (max-width: 759px) and (min-height: 605px), (max-width: 359px) { /* 세운 휴대전화: 열쇠는 번호 아래에 온 너비로 싣는다 */
+  .now { min-height: 80px; grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .now p { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "b n c" "t t t"; gap: 4px 9px; align-content: center; line-height: 1.32; }
+  .now p b { grid-area: b; font-size: 15px; padding: 3px 7px 4px; } .now p small { grid-area: n; } .now p .cho { grid-area: c; } .now p span { grid-area: t; }
+}
+@media (max-width: 559px) and (max-height: 604px) { /* 키가 작은 휴대전화: 자판 아랫줄까지 한 화면에 */
+  .now { min-height: 50px; grid-template-columns: 36px minmax(0, 1fr) 36px; } .now p { font-size: 16px; line-height: 1.28; gap: 3px 8px; padding: 3px 0 4px; } .now p b { font-size: 14px; padding: 3px 6px 4px; } .field, .keys { gap: 5px; } .tool { min-height: 40px; } .keys button { height: 41px; }
+}
+@media (max-width: 759px) and (min-height: 750px) { /* 키가 큰 휴대전화: 남는 자리에 엇갈린 열쇠를 함께 보여 준다 */
+  .cross { order: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; min-height: 42px; padding: 3px 8px 4px; font-size: 15px; line-height: 1.35; color: var(--ink-2); border-bottom: 1px solid #26211b66; }
+  .cross b { color: var(--ink); white-space: nowrap; } .cross span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .keys button { height: 50px; }
+}
 @media (min-width: 560px) and (max-height: 539px) { /* 휴대전화를 눕히면 판은 왼쪽, 열쇠와 자판은 오른쪽 */
   .play { height: 100dvh; min-height: 0; padding: 2px 14px 10px; }
   .field { display: grid; grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 6px 16px; }
@@ -301,9 +350,10 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
   .now, .tools { max-width: max(var(--side), 470px); }
   .clues { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 0; border-left: 1px solid #26211b77; padding-left: 22px; margin-left: -2px; }
   .clues section { overflow: auto; scrollbar-width: thin; scrollbar-color: #26211b77 #0000; min-height: 0; }
-  .keys:not(.show), .tool.only { display: none; }
-  .toast { top: 12px; }
+  .keys:not(.show), .tool.only, .touch .above { display: none; } .keys button { height: 48px; }
+  .toast { top: 12px; font-size: 17px; }
 }
+@media (min-width: 760px) and (max-width: 1079px) and (min-height: 900px) { .play { grid-template-columns: minmax(0, 1fr) 236px; column-gap: 18px; } .clues { padding-left: 16px; } } /* 세운 태블릿: 판을 더 크게 */
 @media (min-width: 1080px) and (min-height: 540px) {
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(420px, 46%); padding: 0 34px 30px; margin: 0 30px 24px 0; height: calc(100dvh - 24px); }
   .clues { grid: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
@@ -325,6 +375,28 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
   .beside h2 { font-size: 40px; line-height: 1.1; color: var(--ink); margin-left: 10px; }
 }
 
+/* ── 배달과 장 넘기기 ──────────────────────────────────── */
+.arrive { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: radial-gradient(120% 90% at 70% 0, #2b5c49, transparent 70%), var(--grain, none), var(--desk); }
+.arrive .fall { position: absolute; inset: 0; transform-origin: 50% 25vh; }
+.arrive .up { position: absolute; inset: 0 0 auto; overflow: hidden; } .arrive .low { position: absolute; inset: auto 0 0; overflow: hidden; transform-origin: 50% 0; backface-visibility: hidden; }
+.arrive .low::after { content: ""; position: absolute; inset: 0; background: #140d05; opacity: 0; animation: lit .46s .44s ease-out backwards; }
+@keyframes lit { from { opacity: .7; } }
+html:is([data-turn=zoom], [data-turn=out]) #app :is(.lead .fig canvas, .board) { view-transition-name: pan; }
+::view-transition-group(pan) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .8, .25, 1); }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+html[data-turn=zoom]::view-transition-old(root) { transform-origin: var(--at, 50% 40%); animation: near .5s cubic-bezier(.3, .8, .25, 1) both; z-index: 1; }
+html[data-turn=out]::view-transition-new(root) { transform-origin: var(--at, 50% 40%); animation: near .5s cubic-bezier(.75, 0, .7, .2) reverse both; }
+@keyframes near { to { transform: scale(2.1); opacity: 0; } }
+html[data-turn=leaf]::view-transition-old(root) { transform-origin: 0 50%; animation: over .52s cubic-bezier(.45, .1, .8, .7) both; z-index: 1; }
+html[data-turn=leaf]::view-transition-new(root) { animation: under .52s ease-out both; }
+html[data-turn=back]::view-transition-new(root) { transform-origin: 0 50%; animation: over .5s cubic-bezier(.45, .1, .8, .7) reverse both; }
+html[data-turn=back]::view-transition-old(root) { animation: under .5s ease-out reverse both; }
+@keyframes over { to { transform: perspective(1500px) rotateY(-90deg); filter: brightness(.55); } }
+@keyframes under { from { filter: brightness(.6); } }
+
+/* 밤에는 스탠드를 켜고 읽는다 */
+@media (prefers-color-scheme: dark) { body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; background: radial-gradient(115% 85% at 68% 4%, #ffcf7a10, #1f130326 45%, #0e070066 100%); } .slip { filter: brightness(.87); } }
+
 /* ── 책상 위에 올려놓는 종이(대화상자) ──────────────────────── */
 dialog { border: 0; padding: 0; background: none; margin: auto; max-width: min(94vw, 560px); width: 100%; max-height: 94dvh; color: inherit; overflow: visible; }
 dialog::backdrop { background: #0d1f18a8; }
@@ -340,6 +412,9 @@ dialog::backdrop { background: #0d1f18a8; }
 .extra .pair { display: flex; justify-content: center; gap: 34px; align-items: center; margin: 12px 0; } .extra .pair .photo { margin: 0 auto 8px; } .extra .pair b { font: 400 52px/1 var(--title); display: block; } .extra .pair .mug { position: relative; } .extra .pair .mug .photo { opacity: .42; outline: 0; } .extra .pair .mug .stamp { position: absolute; left: 50%; top: 44%; margin: -46px 0 0 -46px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; } .extra .pair .a { color: var(--blue); } .extra .pair .b { color: var(--red); }
 .setrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid #26211b55; padding: 6px 0; gap: 0 14px; }
 .listall { display: grid; gap: 16px; } .listall .clues { display: block; }
+.scrap { padding: 16px 16px 20px; } .scrap .pic { display: grid; place-items: center; min-height: 220px; } .scrap img { display: block; max-width: 100%; width: auto; height: auto; max-height: min(calc(100dvh - 250px), 640px); }
+.scrap .hide { display: flex; align-items: center; justify-content: center; gap: 4px 10px; margin-top: 12px; } .scrap .acts { margin-top: 12px; }
+@media (max-width: 559px) { .scrap { padding: 14px 13px 18px; } .scrap .hide { margin-top: 8px; } .scrap .acts { flex-wrap: nowrap; margin-top: 8px; gap: 8px; } .scrap .acts .btn { padding-inline: 8px; } .scrap .wide { display: none; } }
 .confetti { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
@@ -3426,7 +3501,7 @@ const Paper = (() => {
   /* ── 종이와 잉크의 결 ─────────────────────────────────── */
   function textures() {
     const root = document.documentElement.style, r = XW.rng('grain');
-    let [c, x] = canvas(240, 240);
+    let [c, x] = canvas(240, 240); out.grain = c;
     for (let i = 0; i < 5200; i++) {
       x.fillStyle = r() < .62 ? `rgba(84,66,32,${.03 + r() * .075})` : `rgba(255,252,238,${.05 + r() * .12})`;
       x.fillRect(r() * 240, r() * 240, 1 + r(), 1);
@@ -3535,13 +3610,12 @@ const Paper = (() => {
 
   /* ── 도장 ────────────────────────────────────────────── */
   // 학교에서 받던 꽃 모양 "참 잘했어요"
+  let flower = ''; for (let i = 0; i <= 12; i++) { const a = i / 12 * 6.2832; flower += (i ? 'A13 13 0 0 1 ' : 'M') + `${f1(60 + 47 * Math.cos(a))} ${f1(60 + 47 * Math.sin(a))}`; } flower += 'Z';
   function stamp(lines, opt = {}) {
     const { size = 120, color = RED, shape = 'flower', turn = -11 } = opt;
     let edge;
     if (shape === 'flower') {
-      const k = 12; let d = '';
-      for (let i = 0; i <= k; i++) { const a = i / k * 6.2832, X = 60 + 47 * Math.cos(a), Y = 60 + 47 * Math.sin(a); d += i ? `A13 13 0 0 1 ${f1(X)} ${f1(Y)}` : `M${f1(X)} ${f1(Y)}`; }
-      edge = `<path d="${d}Z" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="60" cy="60" r="41.500" fill="none" stroke="currentColor" stroke-width="1.600"/>`;
+      edge = `<path d="${flower}" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="60" cy="60" r="41.500" fill="none" stroke="currentColor" stroke-width="1.600"/>`;
     } else if (shape === 'round') edge = '<circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-width="1.600"/>';
     else edge = '<rect x="5" y="30" width="110" height="60" rx="3" fill="none" stroke="currentColor" stroke-width="4.500"/>';
     const fs = opt.fs || (lines.length > 2 ? 20 : lines.length > 1 ? 25 : 33), gap = fs * 1.14, y0 = 60 - (lines.length - 1) * gap / 2 + fs * .36;
@@ -3593,43 +3667,47 @@ const Paper = (() => {
       shape(x, '#161616', c => { c.moveTo(75, 138); c.lineTo(52, 127); c.lineTo(52, 151); c.closePath(); c.moveTo(75, 138); c.lineTo(98, 127); c.lineTo(98, 151); });
       shape(x, '#777', c => c.arc(75, 139, 5, 0, 7));
     },
-    hawk(x) { // 목도리를 두른 매
-      shape(x, shade(x, 75, 168, 6, 90, '#5b5b5b', '#161616'), c => { c.moveTo(4, 172); c.quadraticCurveTo(16, 128, 60, 122); c.lineTo(92, 122); c.quadraticCurveTo(134, 128, 146, 172); });
-      shape(x, shade(x, 72, 66, 8, 66, '#8a8a8a', '#2a2a2a'), c => { c.moveTo(30, 128); c.bezierCurveTo(22, 80, 20, 20, 78, 18); c.bezierCurveTo(122, 20, 124, 70, 112, 128); });
-      shape(x, '#f6f6f6', c => { c.moveTo(48, 84); c.bezierCurveTo(52, 108, 46, 120, 44, 130); c.lineTo(104, 130); c.bezierCurveTo(112, 112, 108, 98, 112, 82); c.bezierCurveTo(96, 92, 64, 92, 48, 84); });
-      shape(x, '#1c1c1c', c => { c.moveTo(44, 74); c.bezierCurveTo(40, 96, 48, 112, 56, 116); c.bezierCurveTo(60, 100, 58, 88, 64, 78); });
-      shape(x, '#1c1c1c', c => { c.moveTo(114, 74); c.bezierCurveTo(118, 96, 112, 108, 104, 112); c.bezierCurveTo(100, 98, 102, 88, 98, 78); });
-      for (const [ex, s] of [[58, 1], [103, -1]]) {
-        shape(x, '#fff', c => c.arc(ex, 68, 11.500, 0, 7));
-        shape(x, '#050505', c => c.arc(ex + s * 2, 69, 6.400, 0, 7));
-        shape(x, '#fff', c => c.arc(ex + s * 2 - 2, 66.500, 2, 0, 7));
-        shape(x, '#0d0d0d', c => { c.moveTo(ex - s * 17, 52); c.lineTo(ex + s * 15, 66); c.lineTo(ex + s * 14, 59); c.lineTo(ex - s * 12, 45); });
-      }
-      shape(x, shade(x, 80, 84, 2, 26, '#f2f2f2', '#7d7d7d'), c => { c.moveTo(69, 70); c.quadraticCurveTo(82, 62, 94, 71); c.bezierCurveTo(100, 84, 96, 98, 84, 110); c.bezierCurveTo(85, 100, 80, 96, 74, 94); c.bezierCurveTo(66, 90, 65, 80, 69, 70); });
-      shape(x, '#262626', c => { c.moveTo(93, 88); c.bezierCurveTo(94, 98, 90, 104, 84, 110); c.bezierCurveTo(85, 103, 83, 98, 78, 95.500); c.quadraticCurveTo(88, 96, 93, 88); });
-      shape(x, '#333', c => c.ellipse(76, 78, 2.400, 1.600, -.5, 0, 7));
-      shape(x, shade(x, 70, 136, 4, 56, '#f4f4f4', '#a2a2a2'), c => { c.moveTo(28, 122); c.quadraticCurveTo(75, 146, 120, 122); c.lineTo(124, 140); c.quadraticCurveTo(75, 166, 24, 140); });
-      shape(x, '#cfcfcf', c => { c.moveTo(94, 146); c.lineTo(126, 136); c.lineTo(138, 172); c.lineTo(104, 172); });
-      x.strokeStyle = '#555'; x.lineWidth = 2; for (const k of [0, 1, 2]) { x.beginPath(); x.moveTo(30, 127 + k * 5); x.quadraticCurveTo(75, 151 + k * 5, 118, 127 + k * 5); x.stroke(); }
+    hawk(x) { // 비행모에 비행안경까지 쓴 매. 옆얼굴이라야 부리가 산다
+      shape(x, shade(x, 84, 166, 6, 92, '#666', '#151515'), c => { c.moveTo(0, 172); c.quadraticCurveTo(16, 142, 54, 132); c.lineTo(118, 132); c.quadraticCurveTo(144, 140, 150, 172); });
+      shape(x, '#fdfdfd', c => { c.moveTo(56, 88); c.quadraticCurveTo(56, 118, 42, 144); c.lineTo(128, 144); c.quadraticCurveTo(118, 116, 120, 84); });
+      shape(x, shade(x, 70, 64, 20, 62, '#fff', '#cfcfcf'), c => { c.moveTo(42, 58); c.bezierCurveTo(46, 34, 66, 24, 88, 28); c.bezierCurveTo(116, 32, 126, 58, 120, 94); c.bezierCurveTo(104, 114, 74, 114, 54, 98); c.bezierCurveTo(46, 90, 41, 74, 42, 58); });
+      shape(x, '#141414', c => { c.moveTo(48, 55); c.bezierCurveTo(30, 48, 9, 60, 9, 85); c.bezierCurveTo(9, 95, 11, 103, 16, 109); c.bezierCurveTo(18, 98, 25, 92, 36, 91); c.lineTo(52, 92); });
+      shape(x, '#2a2a2a', c => { c.moveTo(32, 95); c.bezierCurveTo(38, 103, 48, 104, 57, 100); c.lineTo(54, 92); });
+      x.lineCap = 'round'; x.strokeStyle = '#b5b5b5'; x.lineWidth = 5; x.beginPath(); x.moveTo(40, 61); x.bezierCurveTo(28, 60, 20, 67, 18, 79); x.stroke();
+      shape(x, shade(x, 92, 26, 6, 92, '#6a6a6a', '#161616'), c => { c.moveTo(44, 46); c.bezierCurveTo(48, 12, 94, 0, 122, 26); c.bezierCurveTo(144, 50, 144, 96, 130, 124); c.bezierCurveTo(120, 134, 101, 130, 97, 116); c.bezierCurveTo(93, 100, 98, 84, 94, 66); c.bezierCurveTo(82, 48, 62, 44, 44, 46); });
+      x.strokeStyle = '#d6d6d6'; x.lineWidth = 3.600; x.beginPath(); x.moveTo(84, 12); x.bezierCurveTo(98, 24, 105, 38, 104, 54); x.stroke();
+      x.beginPath(); x.arc(114, 98, 10, 0, 7); x.stroke();
+      x.strokeStyle = '#f4f4f4'; x.lineWidth = 9; x.beginPath(); x.moveTo(84, 64); x.quadraticCurveTo(112, 58, 134, 74); x.stroke();
+      shape(x, '#0a0a0a', c => c.arc(68, 68, 23, 0, 7)); shape(x, '#fff', c => c.arc(68, 68, 15.500, 0, 7));
+      x.save(); x.beginPath(); x.arc(68, 68, 16, 0, 7); x.clip(); // 비행안경 속의 매서운 눈
+      shape(x, '#0a0a0a', c => c.arc(63, 72, 9.500, 0, 7)); shape(x, '#0a0a0a', c => { c.moveTo(46, 60); c.lineTo(88, 70); c.lineTo(88, 48); c.lineTo(46, 48); }); shape(x, '#fff', c => c.arc(60, 72, 3, 0, 7));
+      x.restore();
+      for (let k = 0; k < 8; k++) { const a = k / 7, X = 36 + a * 96, Y = 142 + Math.sin(a * Math.PI) * 9; shape(x, shade(x, X, Y, 2, 15, '#fff', '#9d9d9d'), c => c.arc(X, Y, 12.500, 0, 7)); } // 털 깃
     }
   };
-  function portrait(kind, width = 120, mood = '') {
+  function halftone(src, width, pitch) { // 회색 그림을 45도 망점으로 찍는다
+    const sw = src.width, sh = src.height, k = width / sw, hh = sh * k, px = src.getContext('2d').getImageData(0, 0, sw, sh).data, [c, o] = canvas(width, hh, 2);
+    o.fillStyle = '#d9cfb5'; o.fillRect(0, 0, width, hh); o.fillStyle = INK;
+    const cs = Math.SQRT1_2, R = Math.hypot(width, hh), at = (v, m) => Math.max(0, Math.min(m - 1, v / k | 0));
+    for (let u = 0; u < R; u += pitch) {
+      o.beginPath();
+      for (let v = -R; v < R; v += pitch) {
+        const X = (u - v) * cs, Y = (u + v) * cs;
+        if (X < -pitch || Y < -pitch || X > width + pitch || Y > hh + pitch) continue;
+        const rad = Math.sqrt(1 - px[(at(Y, sh) * sw + at(X, sw)) * 4] / 255) * pitch * .74;
+        if (rad > .18) { o.moveTo(X + rad, Y); o.arc(X, Y, rad, 0, 7); }
+      }
+      o.fill();
+    }
+    c.style.width = width + 'px'; c.style.height = hh + 'px'; c.setAttribute('aria-hidden', 'true');
+    return c;
+  }
+  function portrait(kind, width = 120) {
     const [src, x] = canvas(W, H);
     const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#d8d8d8'); bg.addColorStop(1, '#8c8c8c');
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
     DRAW[kind](x);
-    const px = x.getImageData(0, 0, W, H).data, k = width / W, dpr = 2, [c, o] = canvas(width, H * k, dpr);
-    o.fillStyle = '#d9cfb5'; o.fillRect(0, 0, width, H * k);
-    o.fillStyle = INK;
-    const pitch = Math.max(2.1, width / 46), a = Math.PI / 4, cs = Math.cos(a), sn = Math.sin(a), R = Math.hypot(width, H * k);
-    for (let u = -R; u < R; u += pitch) for (let v = -R; v < R; v += pitch) { // 45도 망점
-      const X = u * cs - v * sn, Y = u * sn + v * cs;
-      if (X < 0 || Y < 0 || X >= width || Y >= H * k) continue;
-      const i = ((Y / k | 0) * W + (X / k | 0)) * 4, dark = 1 - px[i] / 255, rad = Math.sqrt(dark) * pitch * .74;
-      if (rad > .18) { o.beginPath(); o.arc(X, Y, rad, 0, 7); o.fill(); }
-    }
-    c.className = 'photo'; c.style.width = width + 'px'; c.style.height = H * k + 'px';
-    c.setAttribute('aria-hidden', 'true');
+    const c = halftone(src, width, Math.max(2.1, width / 46)); c.className = 'photo';
     return c;
   }
 
@@ -3637,7 +3715,7 @@ const Paper = (() => {
   function confetti(ms = 2600) {
     if (calm()) return;
     const cv = h('canvas.confetti', { 'aria-hidden': 'true' }), w = innerWidth, hh = innerHeight, x = cv.getContext('2d'), r = Math.random;
-    cv.width = w; cv.height = hh; (document.querySelector('dialog[open]') || document.body).append(cv);
+    cv.width = w; cv.height = hh; ($$('dialog[open]').pop() || document.body).append(cv);
     const bits = Array.from({ length: Math.min(130, w / 7) }, () => ({ x: r() * w, y: -20 - r() * hh * .6, s: 5 + r() * 8, a: r() * 6, va: (r() - .5) * .2, vy: 2 + r() * 2.600, sw: r() * 6, c: ['#e9e0ca', '#d8ccb0', INK, '#c2281d', '#ffd84a', BLUE][r() * 6 | 0], ch: r() < .3 ? '가나다ABC말글한'[r() * 9 | 0] : '' }));
     const t0 = performance.now();
     (function step(t) {
@@ -3652,7 +3730,122 @@ const Paper = (() => {
       k < ms && cv.isConnected ? requestAnimationFrame(step) : cv.remove();
     })(t0);
   }
-  return { INK, SHEET, PEN, RED, BLUE, textures, loop, stroke, ring, printGrid, stamp, portrait, confetti };
+  const out = { INK, SHEET, PEN, RED, BLUE, textures, loop, stroke, ring, printGrid, flower, stamp, halftone, portrait, confetti, grain: null };
+  return out;
+})();
+
+/* 1면 사진: 오늘 밤 달. 위상은 그날 밤 아홉 시의 실제 값이고, 산줄기는 호수마다 새로 솟는다. */
+const Moon = (() => {
+  'use strict';
+  const rad = Math.PI / 180, sin = a => Math.sin(a * rad), cos = a => Math.cos(a * rad);
+
+  // 달의 위상(Meeus 48장의 앞 항들). age: 0 삭, 90 상현, 180 보름, 270 하현
+  function phase(id) {
+    const [y, m, d] = id.split('-').map(Number), T = (new Date(y, m - 1, d, 21).getTime() / 864e5 + 2440587.5 - 2451545) / 36525;
+    const D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T, L = 134.9633964 + 477198.8675055 * T;
+    const i = 180 - D - 6.289 * sin(L) + 2.1 * sin(M) - 1.274 * sin(2 * D - L) - .658 * sin(2 * D) - .214 * sin(2 * L) - .11 * sin(D);
+    return ((180 - i) % 360 + 360) % 360;
+  }
+  function lunar(id) { // 음력 날짜. 모르는 브라우저에서는 비워 둔다
+    try {
+      const [y, m, d] = id.split('-').map(Number), f = new Intl.DateTimeFormat('ko-KR-u-ca-dangi', { month: 'long', day: 'numeric' });
+      return f.resolvedOptions().calendar === 'dangi' ? f.format(new Date(y, m - 1, d, 12)) : '';
+    } catch { return ''; }
+  }
+  // 이름과, 언제 어디를 보면 되는지
+  function say(e) {
+    for (const [to, name, where] of [
+      [12, '달 없는 밤', '오늘은 별이 잘 보입니다.'], [68, '초승달', '해 진 뒤 서쪽 하늘에 잠깐 떠 있습니다.'], [112, '상현달', '초저녁 남쪽 하늘에서 자정 무렵 집니다.'],
+      [168, '차오르는 달', '초저녁 동쪽 하늘에 이미 떠 있습니다.'], [192, '보름달', '해 질 무렵 떠올라 밤새 보입니다.'], [248, '기우는 달', '밤이 깊어야 동쪽에서 떠오릅니다.'],
+      [292, '하현달', '자정 무렵 떠올라 아침까지 남습니다.'], [348, '그믐달', '새벽 동쪽 하늘에 잠깐 떠 있습니다.'], [361, '달 없는 밤', '오늘은 별이 잘 보입니다.']]) if (e < to) return [name, where];
+  }
+
+  // 맨눈에 보이는 얼룩(바다)과 밝은 자리. 달의 반지름을 1로 잡았다
+  const SEA = [[.27, -.45, .21, .2], [.44, -.13, .25, .2], [.73, .08, .15, .24], [.53, .27, .1, .1], [.64, -.31, .13, .1], [-.2, -.5, .34, .29], [-.64, -.12, .26, .46], [-.36, .13, .18, .14], [-.2, .35, .22, .18], [-.57, .39, .12, .12], [.05, -.22, .1, .08], [0, -.83, .46, .07]];
+  const RAY = [[-.14, .68, .26], [-.33, -.16, .13], [-.61, -.14, .08], [-.68, -.41, .08]];
+  function disc(x, cx, cy, r, e, tilt) {
+    const lit = (1 - cos(e)) / 2;
+    let g = x.createRadialGradient(cx, cy, r * .9, cx, cy, r * 4.2); // 달무리
+    g.addColorStop(0, `rgba(255,255,255,${.12 + lit * .4})`); g.addColorStop(.35, `rgba(255,255,255,${lit * .15})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(cx - r * 4.2, cy - r * 4.2, r * 8.4, r * 8.4);
+    const night = x.getImageData(Math.round(cx + (e > 180 ? 1 : -1) * r * 1.15), Math.round(cy), 1, 1).data[0]; // 그늘진 쪽은 하늘과 같은 빛이다
+    x.save(); x.translate(cx, cy); x.rotate(tilt); x.scale(r, r);
+    x.beginPath(); x.arc(0, 0, 1, 0, 7); x.clip();
+    g = x.createRadialGradient(0, 0, .2, 0, 0, 1); g.addColorStop(0, '#fff'); g.addColorStop(.8, '#f4f4f4'); g.addColorStop(1, '#cfcfcf');
+    x.fillStyle = g; x.fillRect(-1, -1, 2, 2);
+    const blot = (X, Y, a, b, c, soft) => {
+      x.save(); x.translate(X, Y); x.scale(a, b); g = x.createRadialGradient(0, 0, soft, 0, 0, 1.25); g.addColorStop(0, c); g.addColorStop(1, c.replace(/[\d.]+\)$/, '0)'));
+      x.fillStyle = g; x.fillRect(-1.3, -1.3, 2.6, 2.6); x.restore();
+    };
+    for (const [X, Y, a, b] of SEA) blot(X, Y, a, b, 'rgba(60,60,60,.62)', .45);
+    for (const [X, Y, a] of RAY) blot(X, Y, a, a, 'rgba(255,255,255,.95)', .12);
+    if (e > 180) x.scale(-1, 1); // 기우는 달은 왼쪽이 밝다
+    for (const [k, alpha] of [[-5, .35], [0, .55], [5, .9]]) { // 경계는 조금 번진다
+      const c = cos(Math.min(180, Math.max(0, (e > 180 ? 360 - e : e) + k)));
+      x.beginPath(); x.arc(0, 0, 1.02, Math.PI / 2, Math.PI * 1.5); x.ellipse(0, 0, Math.abs(c) * 1.02, 1.02, 0, -Math.PI / 2, Math.PI / 2, c < 0);
+      x.fillStyle = `rgba(${night},${night},${night},${alpha})`; x.fill();
+    }
+    x.restore();
+  }
+
+  // 산줄기: 뾰족한 능선 몇 겹을 더한 것
+  function crest(r) {
+    const o = [1, 2.3, 4.9, 10.3, 23].map((f, i) => [f * (.85 + r() * .3), r() * 9, [1, .5, .24, .11, .045][i]]);
+    return u => o.reduce((a, [f, p, k]) => a + k * (1 - 2 * Math.abs(Math.sin((u * f + p) * Math.PI * .5))), 0) / 1.9; // -1 ~ 1
+  }
+  function scene(w, h, id, e) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }), r = XW.rng('moon' + id), month = +id.slice(5, 7), lit = (1 - cos(e)) / 2, wide = w > h * 1.4;
+    const season = month < 3 || month > 11 ? 'snow' : month < 6 ? 'spring' : month < 9 ? 'summer' : 'fall';
+    let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, lit > .5 ? '#2a2a2a' : '#141414'); g.addColorStop(.4, lit > .5 ? '#565656' : '#333'); g.addColorStop(.68, lit > .5 ? '#a6a6a6' : '#7c7c7c'); g.addColorStop(1, '#d0d0d0');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const R = Math.min(h * .25, w * .29), mx = wide ? w * (.62 + r() * .16) : w * (.44 + r() * .12), my = wide ? h * .34 : h * .26;
+    for (let i = 0, n = Math.round((1.15 - lit) * w * h / 620); i < n; i++) { // 별
+      const X = r() * w, Y = r() * h * .62, s = r() < .16 ? 1.5 : .95;
+      if (Math.hypot(X - mx, Y - my) < R * 1.35) continue;
+      x.fillStyle = `rgba(255,255,255,${.55 + r() * .45})`; x.beginPath(); x.arc(X, Y, s, 0, 7); x.fill();
+    }
+    if (lit > .02) disc(x, mx, my, R, e, e > 180 ? -.35 : .35);
+    else { // 달이 없으면 은하수가 보인다
+      x.save(); x.translate(w * .55, h * .1); x.rotate(-.42); g = x.createLinearGradient(0, -h * .3, 0, h * .3); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-w, -h * .3, w * 2, h * .6);
+      for (let i = 0; i < w * .9; i++) { const v = (r() + r() + r() - 1.5) * h * .3; x.fillStyle = r() < .3 ? 'rgba(20,20,20,.5)' : `rgba(255,255,255,${.4 + r() * .6})`; x.beginPath(); x.arc((r() - .5) * w * 1.6, v, .8 + r() * .9, 0, 7); x.fill(); } x.restore();
+    }
+    if (season === 'fall') { // 기러기 떼
+      x.strokeStyle = '#050505'; x.lineWidth = 1.7; x.lineCap = 'round'; const gx = mx - R * 1.1, gy = my + R * .55;
+      for (let k = -3; k <= 3; k++) { const X = gx + Math.abs(k) * 7.5, Y = gy + k * 4.6; x.beginPath(); x.moveTo(X - 3.4, Y - 1.8); x.quadraticCurveTo(X - 1, Y - 2, X, Y); x.quadraticCurveTo(X + 1, Y - 2, X + 3.4, Y - 1.8); x.stroke(); }
+    }
+    const far = [[.63, .2, '#8e8e8e', '#d2d2d2'], [.7, .2, '#656565', '#bdbdbd'], [.79, .17, '#3d3d3d', '#9a9a9a'], [.9, .1, '#1d1d1d', '#4a4a4a']];
+    far.forEach(([b, a, top, low], i) => { // 먼 산에서 앞산으로
+      const f = crest(r), k = w / 300 * (.85 + i * .25), y = u => h * b - f(u * k) * h * a;
+      x.beginPath(); x.moveTo(0, h); for (let X = 0; X <= w; X += 1.5) x.lineTo(X, y(X / w)); x.lineTo(w, h); x.closePath();
+      g = x.createLinearGradient(0, h * (b - a), 0, h * (b + a * 1.5)); g.addColorStop(0, top); g.addColorStop(1, low); x.fillStyle = g; x.fill();
+      if (season === 'snow' && i < 3) { x.save(); x.clip(); x.lineWidth = 5 - i; x.strokeStyle = `rgba(255,255,255,${.5 - i * .1})`; x.beginPath(); for (let X = 0; X <= w; X += 1.5) x.lineTo(X, y(X / w)); x.stroke(); x.restore(); }
+    });
+    // 앞마당: 소나무와 불 켜진 집
+    const ground = u => h * (.93 - .03 * Math.sin(u * 3.1 + 1)), snow = season === 'snow';
+    x.beginPath(); x.moveTo(0, h); for (let X = 0; X <= w; X += 3) x.lineTo(X, ground(X / w)); x.lineTo(w, h); x.fillStyle = snow ? '#dcdcdc' : '#060606'; x.fill();
+    const s = Math.min(h / 150, w / 170), px = wide ? w * (.1 + r() * .08) : w * .13, py = ground(px / w) + 2;
+    x.strokeStyle = '#030303'; x.lineCap = 'round'; x.lineWidth = 5.2 * s; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px + 7 * s, py - 24 * s, px - 11 * s, py - 38 * s, px + 1 * s, py - 66 * s); x.stroke();
+    x.lineWidth = 2.6 * s; for (const [a, b, c2, d] of [[-3, -40, -20, -47], [-2, -47, 17, -55], [0, -26, 16, -33]]) { x.beginPath(); x.moveTo(px + a * s, py + b * s); x.lineTo(px + c2 * s, py + d * s); x.stroke(); }
+    for (const [a, b, rx] of [[-21, -49, 15], [18, -57, 15], [17, -35, 11], [1, -69, 17], [-5, -61, 13]]) { // 솔잎 뭉치는 아래가 평평하다
+      x.fillStyle = '#030303'; x.beginPath(); x.ellipse(px + a * s, py + b * s, rx * s, 6.4 * s, 0, Math.PI, 0); x.ellipse(px + a * s, py + b * s, rx * s, 2.2 * s, 0, 0, Math.PI); x.fill();
+      if (snow) { x.strokeStyle = '#e9e9e9'; x.lineWidth = 2.5 * s; x.beginPath(); x.ellipse(px + a * s, py + b * s, rx * .86 * s, 5.8 * s, 0, Math.PI * 1.08, -.25); x.stroke(); }
+    }
+    const hx = wide ? w * (.84 + r() * .05) : w * .74, hy = ground(hx / w) + 1, q = 1.12 * s; // 집
+    x.fillStyle = '#040404'; x.fillRect(hx - 15 * q, hy - 13 * q, 30 * q, 14 * q);
+    x.beginPath(); x.moveTo(hx - 23 * q, hy - 12 * q); x.quadraticCurveTo(hx - 13 * q, hy - 16 * q, hx - 11 * q, hy - 24 * q); x.lineTo(hx + 11 * q, hy - 24 * q); x.quadraticCurveTo(hx + 13 * q, hy - 16 * q, hx + 23 * q, hy - 12 * q); x.closePath(); x.fill();
+    if (snow) { x.fillStyle = '#f1f1f1'; x.beginPath(); x.moveTo(hx - 21 * q, hy - 13.5 * q); x.quadraticCurveTo(hx - 13 * q, hy - 18 * q, hx - 11 * q, hy - 25.500 * q); x.lineTo(hx + 11 * q, hy - 25.500 * q); x.quadraticCurveTo(hx + 13 * q, hy - 18 * q, hx + 21 * q, hy - 13.500 * q); x.closePath(); x.fill(); }
+    g = x.createRadialGradient(hx, hy - 6 * q, 1, hx, hy - 6 * q, 17 * q); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(hx - 17 * q, hy - 23 * q, 34 * q, 34 * q);
+    x.fillStyle = '#fff'; x.fillRect(hx - 5 * q, hy - 10.5 * q, 10 * q, 8 * q);
+    // 철 따라 날리는 것
+    const dot = (X, Y, a, b = a, t = 0, tone = '#fff') => { x.fillStyle = tone; x.beginPath(); x.ellipse(X, Y, a, b, t, 0, 7); x.fill(); };
+    if (snow) for (let i = 0, n = w * h / 900; i < n; i++) dot(r() * w, r() * h, .9 + r() * 1.1);
+    if (season === 'spring') for (let i = 0, n = w * h / 1500; i < n; i++) dot(r() * w, h * (.25 + r() * .7), 2.1, 1.2, r() * 3);
+    if (season === 'summer') for (let i = 0; i < w / 22; i++) { const X = r() * w, Y = h * (.72 + r() * .24); g = x.createRadialGradient(X, Y, 0, X, Y, 6); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(X - 6, Y - 6, 12, 12); dot(X, Y, 1.3); }
+    if (season === 'fall') { x.strokeStyle = '#020202'; x.lineWidth = 1.2; for (let X = w * .3; X < w; X += 5 + r() * 9) { const Y = ground(X / w) + 3, L = (12 + r() * 16) * s, b = 4 + r() * 6; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X, Y - L * .7, X + b, Y - L); x.stroke(); dot(X + b + 1.5, Y - L + 2, 1.5, 4.4 * s, -.5, '#c9c9c9'); } }
+    return c;
+  }
+  return { phase, lunar, say, scene, disc };
 })();
 
 /* ── 소리: 종이 위에서 날 법한 소리만 ─────────────────────── */
@@ -3790,7 +3983,7 @@ const ICON = {
 
 function toast(msg, ms = 2200) {
   $('.toast')?.remove();
-  const t = h('div.toast', { role: 'status' }, msg); (document.querySelector('dialog[open]') || document.body).append(t);
+  const t = h('div.toast', { role: 'status' }, msg); ($$('dialog[open]').pop() || document.body).append(t);
   setTimeout(() => t.remove(), ms);
 }
 // 종이 한 장 올려놓기. close()로 치운다.
@@ -3801,6 +3994,115 @@ function slip(cls, ...kids) {
   document.body.append(d); d.showModal(); Snd.play('paper');
   return d;
 }
+async function share(t, done = '결과를 복사했습니다. 붙여 넣어 보내세요.') { // 글로 보내기: 휴대전화는 보낼 곳을 고르고, 컴퓨터는 복사한다
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; }
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch { const a = h('textarea', { style: 'position:fixed;opacity:0' }, t); ($$('dialog[open]').pop() || document.body).append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
+  toast(ok ? done : '복사하지 못했습니다.');
+}
+
+/* 장 넘기기: 화면이 바뀔 때 종이가 움직인다. 오늘 판은 그 자리에서 커지고, 다른 판은 책장처럼 넘어간다.
+   모르는 브라우저에서는 그냥 바뀐다. */
+function turn(kind, fn, at) {
+  const el = document.documentElement;
+  if (!document.startViewTransition || calm() || document.hidden) return void fn();
+  if (at) { const r = at.getBoundingClientRect(); el.style.setProperty('--at', `${r.left + r.width / 2}px ${r.top + r.height / 2}px`); }
+  el.dataset.turn = kind; const t = document.startViewTransition(fn), end = () => { if (el.dataset.turn === kind) delete el.dataset.turn; };
+  t.ready.catch(() => {}); t.finished.then(end, end);
+}
+/* 배달: 하루의 첫 방문에는 접힌 신문이 책상에 떨어져 펼쳐진다. 1초 안팎이고, 누르면 바로 넘어간다. */
+async function arrive() {
+  const id = Store.dayId(), sheet = $('.sheet.home');
+  if (!sheet || calm() || document.hidden || !sheet.animate || Store.d.seen.paper === id) return;
+  Store.d.seen.paper = id; Store.save();
+  const stage = h('div.arrive', { 'aria-hidden': 'true' }); document.body.append(stage); // 아직은 빈 책상
+  await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 900))]);
+  const fold = Math.round(innerHeight * .5), copy = () => { const c = sheet.cloneNode(true), to = $$('canvas', c); $$('canvas', sheet).forEach((a, i) => { if (a.getBoundingClientRect().top < innerHeight) to[i].getContext('2d').drawImage(a, 0, 0); }); return c; };
+  const low = h('div.low', { style: `top:${fold}px` }, h('div', { style: `margin-top:-${fold}px` }, copy())), fall = h('div.fall', h('div.up', { style: `height:${fold}px` }, copy()), low), end = () => stage.remove();
+  stage.addEventListener('pointerdown', end); stage.append(fall);
+  fall.animate([{ transform: 'translate(24vw,-86vh) rotate(17deg) scale(1.16)' }, { transform: 'rotate(-1.4deg) scale(1.012)', offset: .8 }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
+  low.animate([{ transform: 'perspective(1500px) rotateX(100deg)' }, { transform: 'perspective(1500px) rotateX(-5deg)', offset: .82 }, { transform: 'none' }], { duration: 460, delay: 440, easing: 'cubic-bezier(.4,.1,.4,1)', fill: 'both' }).finished.then(end, end);
+  setTimeout(end, 1400);
+}
+let invite = null; // 크롬이 건네는 설치 초대장. 정기 구독 광고의 단추가 쓴다
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; Home.invited(); });
+addEventListener('appinstalled', () => { invite = null; Home.invited(); toast('구독해 주셔서 고맙습니다.'); });
+
+/* clip.js — 다 푼 판을 가위로 오려 낸 그림. 친구에게 보낼 때는 글자를 볼펜으로 가려 답이 새지 않게 한다. */
+const Clip = (() => {
+  'use strict';
+  const W = 1080, H = 1350, INK = Paper.INK, SOFT = '#574e40';
+  const EDGE = [[64, 70], [398, 57], [1013, 74], [1021, 610], [1007, 1288], [520, 1301], [60, 1285], [71, 720]]; // 가위질은 곧지만 조금씩 꺾인다
+  const T = '"Song Myung","Noto Serif KR",Batang,serif', B = '"Noto Serif KR",Batang,serif', HAND = '"Gamja Flower","Nanum Pen Script",Gungsuh,cursive';
+  const NEXT = '두 사람이 마주 앉아 한 장을 나누어 풀었다. 한 사람이 가로를 읽으면 다른 사람이 세로를 적었고, 만나는 칸에서는 잠깐 말이 끊겼다. 다 채운 신문은 접어서 창가에 두었다. 이튿날 아침에도 새 판이 와 있었다. ';
+
+  async function paint(o, hide) {
+    const say = o.no + o.date + o.sub + o.head.join('') + o.facts.flat().join('') + NEXT + '두말일보십자말풀이하루에한판누구나같은';
+    await Promise.race([Promise.all([[`50px ${T}`, say], [`400 24px ${B}`, say], [`700 24px ${B}`, say], [`900 60px ${B}`, '참잘했어요'], [`50px ${HAND}`, o.p ? o.p.sol.join('') : '가']].map(([f, s]) => document.fonts.load(f, s))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), r = XW.rng('clip' + o.no + o.head), grain = a => { const p = x.createPattern(Paper.grain, 'repeat'); x.save(); x.globalAlpha = a; x.scale(2, 2); x.fillStyle = p; x.fillRect(0, 0, W, H); x.restore(); };
+    let g = x.createRadialGradient(W * .7, 0, 0, W * .7, 0, H * 1.1); g.addColorStop(0, '#336954'); g.addColorStop(1, '#173a2d'); x.fillStyle = g; x.fillRect(0, 0, W, H); grain(.5); // 책상
+    x.translate(W / 2, H / 2); x.rotate(-.02); x.translate(-W / 2, -H / 2);
+    const cut = new Path2D(); EDGE.forEach(([a, b], i) => i ? cut.lineTo(a, b) : cut.moveTo(a, b)); cut.closePath();
+    x.save(); x.shadowColor = '#000a'; x.shadowBlur = 50; x.shadowOffsetY = 22; x.fillStyle = Paper.SHEET; x.fill(cut); x.restore();
+    x.save(); x.clip(cut); grain(1);
+    g = x.createRadialGradient(W / 2, H * .45, H * .42, W / 2, H * .45, H * .8); g.addColorStop(0, '#a8813f00'); g.addColorStop(1, '#a8813f55'); x.fillStyle = g; x.fillRect(0, 0, W, H); // 누렇게 바랜 가장자리
+    g = x.createLinearGradient(520, 0, 610, 0); for (const [a, k] of [[0, '#0000'], [.4, '#5c452012'], [.5, '#4a361a30'], [.52, '#fff6dc66'], [.7, '#fff6dc14'], [1, '#0000']]) g.addColorStop(a, k); x.fillStyle = g; x.fillRect(520, 0, 90, H); // 접힌 자국
+    const put = (s, X, Y, f, col = INK, al = 'left') => { x.font = f; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(s, X, Y); };
+    const rule = (X1, Y1, X2, Y2, w) => { x.fillStyle = INK; X1 === X2 ? x.fillRect(X1 - w / 2, Y1, w, Y2 - Y1) : x.fillRect(X1, Y1 - w / 2, X2 - X1, w); };
+    // 가위에 잘려 나간 이웃 기사
+    rule(966, 96, 966, 1204, 1.5); for (let i = 0; i < 32; i++) put((NEXT + NEXT).slice(i * 7 % 80, i * 7 % 80 + 6), 982, 126 + i * 34, `400 23px ${B}`, SOFT);
+    rule(40, 1216, 1060, 1216, 6); put('두 말이 만나는 칸에서 생긴 일', 108, 1288, `400 62px ${T}`);
+    // 제호와 제목
+    const L = 112, R = 936; put('두말일보', L, 146, `400 54px ${T}`); put([o.no, o.date].filter(Boolean).join('  '), R, 142, `400 25px ${B}`, SOFT, 'right'); rule(L, 166, R, 166, 4); rule(L, 173, R, 173, 1.5);
+    let fs = 82; x.font = `400 ${fs}px ${T}`; fs *= Math.min(1, (R - L) / Math.max(...o.head.map(t => x.measureText(t).width))); o.head.forEach((t, i) => put(t, L - 2, 262 + i * 92, `400 ${fs}px ${T}`));
+    rule(L, 388, R, 388, 1.5); put(o.sub, L, 427, `700 28px ${B}`); rule(L, 446, R, 446, 1.5);
+    // 판
+    const top = 476;
+    if (o.p) {
+      const n = o.p.n, s = Math.floor(588 / n), side = s * n, tmp = document.createElement('canvas'); Paper.printGrid(tmp, o.p, side, { margin: 4 }); x.drawImage(tmp, L - 4, top - 4, side + 8, side + 8);
+      o.p.sol.forEach((ch, i) => {
+        if (!ch) return; const X = L + (i % n + .5) * s, Y = top + ((i / n | 0) + .5) * s, red = o.red?.includes(i); x.save(); x.translate(X, Y); x.rotate((r() - .5) * .16);
+        if (hide) { // 볼펜으로 지운 자국
+          x.strokeStyle = red ? '#a81f17' : Paper.PEN; x.lineWidth = s * .062; x.lineCap = x.lineJoin = 'round'; x.beginPath();
+          for (let k = 0; k <= 9; k++) { const a = (k % 2 ? 1 : -1) * s * (.23 + r() * .07), b = s * (-.2 + k * .054 + (r() - .5) * .05); k ? x.quadraticCurveTo(-a * .2, b - s * .05, a, b) : x.moveTo(a, b); } x.stroke();
+        } else { x.font = `${s * .74}px ${HAND}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = red ? '#a81f17' : Paper.PEN; x.fillText(ch, 0, s * .07); }
+        x.restore();
+      });
+    }
+    // 옆단의 사실들과 도장
+    o.facts.forEach(([a, b], i) => { const Y = top + 26 + i * 122; put(a, 736, Y, `400 24px ${B}`, SOFT); put(b, 734, Y + 56, `400 ${String(b).length > 6 ? 38 : 52}px ${T}`); rule(736, Y + 78, R, Y + 78, 1); });
+    const st = document.createElement('canvas'); st.width = st.height = 300; const y = st.getContext('2d'); y.scale(2.4, 2.4); y.translate(2.5, 2.5); y.strokeStyle = y.fillStyle = Paper.RED; // 참 잘했어요
+    y.lineWidth = 3.4; y.stroke(new Path2D(Paper.flower)); y.lineWidth = 1.6; y.beginPath(); y.arc(60, 60, 41.500, 0, 7); y.stroke();
+    y.font = `900 20px ${B}`; y.textAlign = 'center'; ['참', '잘했', '어요'].forEach((t, i) => y.fillText(t, 60, 44.400 + i * 22.800));
+    y.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 520; i++) { y.globalAlpha = .3 + r() * .7; y.beginPath(); y.arc(r() * 120, r() * 120, .3 + r() * r() * 1.6, 0, 7); y.fill(); }
+    x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = .92; x.translate(834, 1080); x.rotate(-.2); x.drawImage(st, -126, -126, 252, 252); x.restore();
+    put('하루에 한 판, 누구에게나 같은 판이 실립니다.', L, 1128, `400 26px ${B}`, SOFT); put('www.dobse.com/dumal', L, 1172, `700 32px ${B}`);
+    x.restore();
+    // 붙임 테이프
+    x.save(); x.translate(540, 62); x.rotate(.035); x.fillStyle = '#efe6c79e'; x.beginPath(); x.moveTo(-92, -24); for (let i = 0; i <= 8; i++) x.lineTo(i % 2 ? 96 : 91, -24 + i * 6); for (let i = 8; i >= 0; i--) x.lineTo(i % 2 ? -96 : -91, -24 + i * 6); x.fill(); x.fillStyle = '#ffffff30'; x.fillRect(-90, -20, 180, 9); x.restore();
+    return c;
+  }
+
+  function show(o) {
+    let hide = !!o.daily, url = '', file = null, turnNo = 0, can = false;
+    const pic = h('div.pic', h('p', '가위로 오리는 중입니다.'));
+    const save = () => { const a = h('a', { href: url, download: file.name }); d.append(a); a.click(); a.remove(); toast('사진을 저장했습니다.'); };
+    const send = h('button.btn', { disabled: true, onclick: async () => { if (!can) return save(); try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') save(); } } }, '사진 보내기');
+    const make = async () => {
+      const no = ++turnNo, c = await paint(o, hide), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); if (no !== turnNo || !d.isConnected) return;
+      if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); file = new File([b], `dumal-${o.no.replace(/\D/g, '') || 'clip'}.jpg`, { type: 'image/jpeg' });
+      can = matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({ files: [file] }); send.textContent = can ? '사진 보내기' : '사진 저장'; send.disabled = false;
+      pic.replaceChildren(h('img', { src: url, width: W, height: H, alt: `신문에서 오려 낸 모양의 결과 그림. ${o.head.join(' ')}, ${o.sub}` }));
+    };
+    const opt = [[true, '가려서'], [false, '그대로']].map(([v, t]) => h('button.opt', { role: 'radio', 'aria-checked': String(hide === v), onclick: () => { if (hide === v) return; hide = v; opt.forEach((b, i) => b.setAttribute('aria-checked', String(hide === !i))); Snd.play('pen'); make(); } }, t, h('span', { html: Paper.ring('hide' + v), style: 'display:contents' })));
+    const d = slip('.scrap', h('h2.sr', '오려 둔 판'), pic, o.p && h('div.hide', { role: 'radiogroup', 'aria-label': '채운 글자' }, h('b', '채운 글자'), opt), h('div.acts', send, h('button.btn.line', { 'aria-label': '글로 보내기', onclick: () => share(o.text) }, '글로', h('span.wide', ' 보내기')), h('button.btn.line', { onclick: () => d.close() }, '닫기')));
+    d.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); });
+    Snd.play('snap'); make().catch(() => pic.replaceChildren(h('p', '그림을 만들지 못했습니다. 글로 보내 주세요.')));
+    return d;
+  }
+  return { show, paint };
+})();
 
 const Play = (() => {
   'use strict';
@@ -3844,7 +4146,7 @@ const Play = (() => {
     Store.remember(p); Store.save();
     build(); update(true);
     G.at = now(); timer = setInterval(tick, 100);
-    if (isVs()) countdown(); else { Snd.play('paper'); if (!Store.d.seen.type) { Store.d.seen.type = 1; Store.save(); toast(p.lang === 'ko' ? '칸을 고르고 바로 치세요. 한/영 키는 누르지 않아도 됩니다.' : '칸을 고르고 바로 치세요. 같은 칸을 한 번 더 누르면 가로세로가 바뀝니다.', 4600); } }
+    if (isVs()) countdown(); else { Snd.play('paper'); if (!Store.d.seen.type) { Store.d.seen.type = 1; Store.save(); toast(V.keys.offsetHeight ? '칸을 고르고 아래 자판으로 치세요.' : p.lang === 'ko' ? '칸을 고르고 바로 치세요. 한/영 키는 누르지 않아도 됩니다.' : '칸을 고르고 바로 치세요. 같은 칸을 한 번 더 누르면 가로세로가 바뀝니다.', 4600); } }
   }
   function shut() {
     clearInterval(timer); if (G) { clearTimeout(G.idle); clearTimeout(G.cd); }
@@ -3862,11 +4164,12 @@ const Play = (() => {
     if (isVs() && G.state !== 'over') {
       const d = slip('', h('h2', '대전을 그만둘까요?'), h('p', '지금 나가면 이 판은 진 것으로 남습니다.'), h('div.acts',
         h('button.btn', { onclick: () => d.close() }, '계속하기'),
-        h('button.btn.line', { onclick: () => { d.close(); tally(-1); G.rival.close(); shut(); Home.open(); } }, '그만두기')));
+        h('button.btn.line', { onclick: () => { d.close(); tally(-1); G.rival.close(); leave('back'); } }, '그만두기')));
       return;
     }
-    keep(); G.rival?.close(); shut(); Home.open();
+    keep(); G.rival?.close(); leave(G.kind === 'daily' ? 'out' : 'back');
   }
+  const leave = how => turn(how, () => { shut(); Home.open(); });
 
   /* ── 화면 짜기 ────────────────────────────────────────── */
   const ARTICLE = [
@@ -3891,10 +4194,11 @@ const Play = (() => {
     V.board.addEventListener('pointerdown', onTap);
     V.nowB = h('b.rev'); V.nowT = h('span#nowclue', { 'aria-live': 'polite' }); V.nowC = h('i.cho', { style: 'font-style:normal' }); V.nowN = h('small');
     V.now = h('div.now', h('button', { 'aria-label': '앞 열쇠', html: ICON.prev, onclick: () => { go(-1); } }), h('p', { onclick: () => { turnDir(); } }, V.nowB, V.nowT, V.nowC, V.nowN), h('button', { 'aria-label': '다음 열쇠', html: ICON.next, onclick: () => { go(1); } }));
+    V.cross = h('button.cross', { onclick: () => { const s = beyond(); if (s) G.p.at[G.cur][1 - G.dir] === s.i ? turnDir() : jump(s); } }, V.crossB = h('b'), V.crossT = h('span'));
     V.tools = h('div.tools'); if (!isVs()) tools(); else if (G.rule === 'race') raceTools(); else V.tools.hidden = true;
     V.keys = keyboard();
     V.sys = h('input.sys', { autocomplete: 'off', autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', 'aria-label': '글자 입력', tabindex: '-1', oninput: onSys }); V.sys.hidden = set().kbd !== 'sys';
-    V.field = h('section.field', V.now, V.board, V.tools, V.keys, V.sys);
+    V.field = h('section.field', V.now, V.cross, V.board, V.tools, V.keys, V.sys);
     const list = d => h('section', h('h2.rev', d ? '세로 열쇠' : '가로 열쇠'), h('ol', p.slots.filter(s => s.d === d).map(s => {
       const li = h('li', h('button', { onclick: () => { jump(s); } }, h('b', s.no), h('span', s.c, ' ', h('small', `${s.cells.length}글자`))));
       V.lis[s.i] = li; return li;
@@ -3911,7 +4215,7 @@ const Play = (() => {
         h('div', { style: 'display:flex;align-items:center;gap:14px;min-width:0' }, h('div.lockup', { 'aria-hidden': 'true' }, [...'십자말'].map(c => h('i', c))), h('p.meta', h('b', G.title), G.sub || '')),
         h('div.clock', V.time, canPause && h('button', { 'aria-label': '잠시 접어 두기', title: '잠시 접어 두기', html: ICON.pause, onclick: () => pause() }), !isVs() && h('button.prn', { 'aria-label': '종이로 뽑기', title: '종이로 뽑기', html: ICON.print, onclick: () => print() }))),
       isVs() && scoreBox(), V.field, V.clues);
-    V.root.classList.add('sheet', 'play'); V.root.style.setProperty('--n', n);
+    V.root.classList.add('sheet', 'play'); V.root.classList.toggle('touch', soft()); V.root.style.setProperty('--n', n);
     $('#app').replaceChildren(V.root);
     document.title = `${G.title} · 두말일보`; scrollTo(0, 0);
     V.see = new ResizeObserver(fit); V.see.observe(document.documentElement); V.see.observe(V.field); fit();
@@ -3957,6 +4261,9 @@ const Play = (() => {
   const helps = () => G.help.letter + G.help.word + Object.keys(G.help.cho).length;
 
   const ROWS = { en: ['QWERTYUIOP', 'ASDFGHJKL', '^ZXCVBNM<'], ko: ['ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ', '^ㅋㅌㅊㅍㅠㅜㅡ<'] };
+  let hard = false; // 진짜 자판으로 치는 사람인가. 태블릿에는 신문 자판을 깔아 두었다가, 자판으로 치기 시작하면 거둔다
+  const soft = () => !hard && set().kbd !== 'sys' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const real = () => { if (hard) return; hard = true; if (V.keys.classList.contains('show')) { V.keys.classList.remove('show'); V.root.classList.remove('touch'); fit(); } };
   function keyboard() {
     const ko = G.p.lang === 'ko', box = h('div.keys', { 'aria-label': ko ? '두벌식 자판' : '영문 자판' }); let up = false;
     const caps = [];
@@ -3972,6 +4279,7 @@ const Play = (() => {
       return b;
     })));
     if (set().kbd === 'sys') box.hidden = true;
+    box.classList.toggle('show', soft());
     return box;
   }
 
@@ -4000,6 +4308,10 @@ const Play = (() => {
     const w = order.find(s => !G.done[s.i] && !filled(s)) || order.find(s => !G.done[s.i]) || (quiet ? null : order[0]);
     if (w) jump(w);
   }
+  function beyond() { // 지금 칸에서 엇갈리는 낱말, 없으면 다음에 풀 낱말
+    const S = G.p.slots, x = G.p.at[G.cur][1 - G.dir], i = word().i;
+    return x >= 0 ? S[x] : S.slice(i + 1).concat(S.slice(0, i)).find(s => !G.done[s.i] && !filled(s));
+  }
   function move(dx, dy) {
     const d = dy ? 1 : 0, n = G.n;
     if (d !== G.dir && G.p.at[G.cur][d] >= 0) return select(G.cur, d);
@@ -4020,10 +4332,10 @@ const Play = (() => {
     if (mine) return;
     if (G.p.lang === 'ko') {
       const j = XW.jamoOf(e.code, e.shiftKey) || (/^[ㄱ-ㅎㅏ-ㅣ]$/.test(k) ? k : '');
-      if (j) { e.preventDefault(); typeJamo(j); }
+      if (j) { e.preventDefault(); real(); typeJamo(j); }
     } else {
       const L = /^[a-z]$/i.test(k) ? k.toUpperCase() : /^Key([A-Z])$/.exec(e.code)?.[1];
-      if (L) { e.preventDefault(); typeLetter(L); }
+      if (L) { e.preventDefault(); real(); typeLetter(L); }
     }
   }
 
@@ -4252,7 +4564,8 @@ const Play = (() => {
     V.nowB.textContent = label(w); V.nowN.textContent = `${w.cells.length}글자`;
     if (V.nowT.textContent !== (hide ? '' : w.c)) V.nowT.textContent = hide ? '' : w.c;
     V.nowC.textContent = G.help.cho[w.i] ? (p.lang === 'ko' ? XW.chosung(w.w) : w.w[0] + '…') : '';
-    const cross = p.at[G.cur][1 - G.dir];
+    const cross = p.at[G.cur][1 - G.dir], bx = beyond();
+    V.cross.style.visibility = bx && !hide ? '' : 'hidden'; if (bx) { V.crossB.textContent = `${bx.i === cross ? '엇갈린' : '다음'} ${label(bx)}`; V.crossT.textContent = hide ? '' : bx.c; }
     p.slots.forEach(s => {
       const c = [s.i === w.i ? 'on' : s.i === cross ? 'x2' : '', G.done[s.i] ? 'ok' : filled(s) ? 'fl' : '', G.by[s.i] === 1 ? 'k1' : ''].join(' ').trim();
       if (V.lis[s.i].className !== c) V.lis[s.i].className = c;
@@ -4414,7 +4727,7 @@ const Play = (() => {
       if (!G) return;
       const unit = '칸';
       const d = extra(head, [h('div.pair', h('div.a', !seat() && h('p', '나'), seat() && h('p', nameA), h('b', a), unit), r.face && h('div.mug', Paper.portrait(r.face, 92), w && h('span', { html: Paper.stamp([w > 0 ? '패' : '승'], { shape: 'round', size: 92, fs: 62 }), style: 'display:contents' })), h('div.b', h('p', nameB), h('b', b), unit)), h('p', sub)], null,
-        [h('button.btn', { onclick: () => { d.dataset.keep = 1; r.kind === 'net' ? r.again(d) : (d.close(), Main.again()); } }, '다시 붙기'), h('button.btn.line', { onclick: () => { d.close(); } }, '판 들여다보기'), h('button.btn.line', { onclick: () => { r.close(); d.close(); shut(); Home.open(); } }, '1면으로')]);
+        [h('button.btn', { onclick: () => { d.dataset.keep = 1; r.kind === 'net' ? r.again(d) : (d.close(), Main.again()); } }, '다시 붙기'), h('button.btn.line', { onclick: () => { d.close(); } }, '판 들여다보기'), h('button.btn.line', { onclick: () => { r.close(); d.close(); leave('back'); } }, '1면으로')]);
       if (w > 0 || seat()) Paper.confetti();
       if (w) setTimeout(() => Snd.play('stamp'), 620);
     }, 900);
@@ -4435,7 +4748,7 @@ const Play = (() => {
     S.total.boards++; S.total.words += G.p.slots.length; if (clean) S.total.clean++;
     delete S.saves[G.kind];
     const key = `${G.p.lang}${G.n}${G.p.level}`, prev = S.best[key], rec = G.pace === 'free' && clean && (!prev || G.ms < prev); if (rec) S.best[key] = Math.round(G.ms);
-    if (first) S.daily[G.id] = { ms: Math.round(G.ms), help: helps() + G.help.check, ch: G.ch.join('') };
+    if (first) S.daily[G.id] = { ms: Math.round(G.ms), help: helps() + G.help.check, ch: G.ch.join(''), grade: grade(), red: [...G.fix.keys()].filter(c => G.fix[c] === 2) };
     if (G.kind === 'pack') S.packs[G.id] = { ms: Math.round(Math.min(G.ms, S.packs[G.id]?.ms ?? 1e12)) };
     const carry = G.pace === 'rush' ? { left: G.left, round: (G.carry?.round || 1) + 1, words: (G.carry?.words || 0) + G.p.slots.length } : null;
     if (carry) S.total.rush = Math.max(S.total.rush, carry.words);
@@ -4449,8 +4762,8 @@ const Play = (() => {
       if (rec && prev) facts.push(h('span', h('b', '새 기록')));
       const d = extra(name, [h('p.big', carry ? `${clock(G.left)} 남음` : clock(G.ms)), h('div.facts', facts), G.kind === 'daily' && h('p', { html: `개근 <b>${st}일째</b>. 일일 판은 하루 한 번입니다. 내일 또 만나요.` })], ['참', '잘했', '어요'], [
         G.kind !== 'daily' && h('button.btn', { onclick: () => { d.close(); Main.next(carry); } }, carry ? '이어서 다음 판' : G.kind === 'pack' ? '다음 호 읽기' : '한 판 더'),
-        h('button.btn' + (G.kind === 'daily' ? '' : '.line'), { onclick: () => share(shareText(carry)) }, '결과 나누기'),
-        h('button.btn.line', { onclick: () => { d.close(); shut(); Home.open(); } }, '1면으로')]);
+        h('button.btn' + (G.kind === 'daily' ? '' : '.line'), { onclick: () => Clip.show(scrap(carry)) }, '오려서 보내기'),
+        h('button.btn.line', { onclick: () => { d.close(); leave(G.kind === 'daily' ? 'out' : 'back'); } }, '1면으로')]);
       Paper.confetti();
     }, calm() ? 100 : 900);
   }
@@ -4461,18 +4774,18 @@ const Play = (() => {
     const all = () => { seal.remove(); G.p.sol.forEach((s, c) => { if (s && G.ch[c] !== s) { G.ch[c] = s; G.fix[c] = 2; } }); update(); };
     const g = G; setTimeout(() => {
       if (G !== g) return;
-      const d = extra('마감 시간이 지났습니다', [h('p.big', `${n}낱말`), h('p', best ? '지금까지 가장 많이 푼 기록입니다.' : `최고 기록은 ${S.total.rush}낱말입니다.`)], null, [h('button.btn', { onclick: () => { d.close(); Main.again(); } }, '다시 도전'), h('button.btn.line', { onclick: () => { d.close(); all(); } }, '정답 보기'), h('button.btn.line', { onclick: () => { d.close(); shut(); Home.open(); } }, '1면으로')]);
+      const d = extra('마감 시간이 지났습니다', [h('p.big', `${n}낱말`), h('p', best ? '지금까지 가장 많이 푼 기록입니다.' : `최고 기록은 ${S.total.rush}낱말입니다.`)], null, [h('button.btn', { onclick: () => { d.close(); Main.again(); } }, '다시 도전'), h('button.btn.line', { onclick: () => { d.close(); all(); } }, '정답 보기'), h('button.btn.line', { onclick: () => { d.close(); leave('back'); } }, '1면으로')]);
     }, 1500);
   }
   function shareText(carry) {
     const n = G.n, rows = Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => G.p.sol[y * n + x] ? (G.fix[y * n + x] === 2 ? '▨' : '□') : '■').join('')).join('\n');
-    return [`두말일보 ${G.title}`, G.sub, carry ? `타임어택 ${carry.words}낱말, ${clock(G.left)} 남김` : `${saySpan(G.ms)} · ${grade()} · 힌트 ${helps()}번`, G.kind === 'daily' ? `개근 ${Store.streak()}일째` : '', rows].filter(Boolean).join('\n');
+    return [`두말일보 ${G.title}`, G.sub, carry ? `타임어택 ${carry.words}낱말, ${clock(G.left)} 남김` : `${saySpan(G.ms)} · ${grade()} · 힌트 ${helps()}번`, G.kind === 'daily' ? `개근 ${Store.streak()}일째` : '', rows, 'www.dobse.com/dumal'].filter(Boolean).join('\n');
   }
-  async function share(t) {
-    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; }
-    let ok = false;
-    try { await navigator.clipboard.writeText(t); ok = true; } catch { const a = h('textarea', { style: 'position:fixed;opacity:0' }, t); (document.querySelector('dialog[open]') || document.body).append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
-    toast(ok ? '결과를 복사했습니다. 붙여 넣어 보내세요.' : '복사하지 못했습니다.');
+  function scrap(carry) { // 다 푼 판을 오려 둘 재료
+    const ms = Math.round(G.ms), daily = G.kind === 'daily';
+    return { daily, no: daily ? G.title.split(' · ')[0] : '', date: dateLine(daily ? G.id : Store.dayId()), sub: G.sub, p: G.p, red: [...G.fix.keys()].filter(c => G.fix[c] === 2), text: shareText(carry),
+      head: carry ? [`낱말 ${carry.words}개 채우고`, `${clock(G.left)} 남겼습니다`] : G.kind === 'pack' ? [`‘${G.title}’`, '완독했습니다'] : [`${saySpan(ms)} 만에`, '빈칸을 다 채웠습니다'],
+      facts: [carry ? ['번 시간', `${G.bonus}초`] : ['걸린 시간', clock(ms)], !carry && ['등급', grade()], ['힌트', `${helps()}번`], ['채점', `${G.help.check}번`]].filter(Boolean) };
   }
 
   document.addEventListener('keydown', onKey);
@@ -4527,7 +4840,7 @@ function botRival(kind) {
 const seatRival = () => ({ kind: 'seat', name: '빨강', host: true, send() {}, close() {} });
 
 /* ── 온라인: 방 번호로 만나 둘이 직접 잇는다(WebRTC) ─────────────────
-   서로를 찾을 때만 공개 중계 두 곳에 함께 쪽지를 붙인다. 한 곳이 막혀도 다른 곳에서 만난다.
+   서로를 찾을 때만 공개 중계 세 곳에 함께 쪽지를 붙인다. 한 곳이 막혀도 다른 곳에서 만난다.
    공유기 때문에 직접 잇지 못하면 중계를 그대로 써서 이어 둔다.
    쪽지도 말도 방 번호로 만든 열쇠로 잠가 보낸다. 오가는 것은 판 설정과 푼 낱말 번호뿐이다. */
 const Net = (() => {
@@ -4547,15 +4860,16 @@ const Net = (() => {
     };
   }
 
-  /* 쪽지 붙이는 곳: (자리, 들은 말, 열림, 닫힘) → { send, close } */
-  function ntfy(spot, hear, up, down) { // 알림 게시판. 만날 때 쪽지 몇 장만 오간다
-    const ws = new WebSocket(`wss://ntfy.sh/${spot}/ws`);
+  /* 쪽지 붙이는 곳: (자리, 들은 말, 열림, 닫힘, 거절) → { send, close } */
+  function ntfy(spot, hear, up, down, refused) { // 알림 게시판. 만날 때 쪽지 몇 장만 오간다
+    const ws = new WebSocket(`wss://ntfy.sh/${spot}/ws`); let line = Promise.resolve(), no = 0;
     ws.onmessage = e => { const m = JSON.parse(e.data); if (m.event === 'open') up(); else if (m.event === 'message') hear(m.message); };
     ws.onclose = down;
-    return { send: s => void fetch(`https://ntfy.sh/${spot}?cache=no`, { method: 'POST', body: s }).catch(() => {}), close: () => ws.close() };
+    const post = s => no < 2 && fetch(`https://ntfy.sh/${spot}?cache=no`, { method: 'POST', body: s }).then(r => r.ok, () => false).then(ok => { if (!ok && ++no === 2) refused(); }); // 한 장씩 붙이고, 두 번 거절당하면 물러난다
+    return { send: s => { line = line.then(() => post(s)); }, close: () => ws.close() };
   }
-  function mqtt(spot, hear, up, down) { // 작은 MQTT 손님. 직접 잇지 못하면 놀이가 끝날 때까지 여기로 오간다
-    const ws = new WebSocket('wss://broker.hivemq.com:8884/mqtt', 'mqtt'), topic = 'd/' + spot; let buf = new Uint8Array(0), beat = 0;
+  const mqtt = (url, spot, hear, up, down) => { // 작은 MQTT 손님. 직접 잇지 못하면 놀이가 끝날 때까지 여기로 오간다
+    const ws = new WebSocket(url, 'mqtt'), topic = 'd/' + spot; let buf = new Uint8Array(0), beat = 0;
     const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
     const pack = (head, body) => { const len = []; let n = body.length; do { len.push(n % 128 | (n > 127 ? 128 : 0)); n >>= 7; } while (n); return new Uint8Array([head, ...len, ...body]); };
     ws.binaryType = 'arraybuffer';
@@ -4574,34 +4888,37 @@ const Net = (() => {
       }
     };
     return { send: s => ws.readyState === 1 && ws.send(pack(0x30, [...str(topic), ...te.encode(s)])), close: () => ws.close() };
-  }
+  };
+  // 만나는 곳은 셋. 하나가 쉬거나 막혀도 나머지로 만난다. carry 는 놀이 내내 말을 날라 줄 수 있는 곳
+  const BOARDS = [{ open: ntfy }, ...['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'].map(url => ({ carry: true, open: (...a) => mqtt(url, ...a) }))];
 
   const NOWAY = '두 기기를 잇지 못했습니다. 같은 와이파이에서 다시 해 보세요.';
   function room(code, isHost, on) { // on: { ready(), near(), slow(), link(link), fail(말) }
     const me = hex(dice(6)), wires = [], timers = [];
-    let lock = null, other = null, pc = null, dc = null, note = null, via = null, dead = false, joined = false, detoured = false, told = false, inn = Promise.resolve(), out = inn, seen = 0, ping = 0;
+    let lock = null, other = null, pc = null, dc = null, note = null, via = null, dead = false, joined = false, detoured = false, told = false, inn = Promise.resolve(), out = inn, seen = 0, ping = 0, nth = 0, heardTo = 0;
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const stop = () => { dead = true; timers.forEach(clearTimeout); wires.forEach(w => w.at?.close()); pc?.close(); };
     const fail = why => { if (dead || joined) return; stop(); on.fail(why); };
 
-    const say = o => { out = out.then(() => lock.seal({ ...o, f: me })).then(s => wires.forEach(w => w.up && w.at.send(s))).catch(() => {}); };
+    const say = o => { const n = ++nth; out = out.then(() => lock.seal({ ...o, f: me, n })).then(s => wires.forEach(w => w.up && w.at.send(s))).catch(() => {}); };
     const heard = s => { inn = inn.then(() => lock.open(s)).then(heed).catch(() => {}); }; // 열쇠가 안 맞는 쪽지는 버린다
     const direct = o => { if (dc?.readyState === 'open') dc.send(JSON.stringify(o)); };
     const relay = o => say({ t: 'x', m: o });
 
     function hang(board) { // 귀를 대고 있다가 끊기면 다시 붙는다. 방 번호를 알리러 메신저에 다녀오면 흔히 끊긴다.
-      const w = { up: false, miss: 0, relay: board === mqtt, at: null }; wires.push(w);
+      const w = { up: false, miss: 0, no: false, relay: !!board.carry, at: null }; wires.push(w);
       const down = () => {
         w.up = false;
-        if (joined) { if (w.relay && via === relay) link.lost(); return; }
+        if (joined) { if (via === relay && !wires.some(x => x.relay && x.up)) link.lost(); return; }
         if (dead) return;
         if (!document.hidden) w.miss++;
         if (wires.every(x => !x.up && x.miss > 3)) return fail('연결 서버에 닿지 못했습니다. 인터넷이나 회사 방화벽을 확인해 주세요.');
-        later(open, Math.min(8000, 400 + w.miss * 700));
+        if (!w.no) later(open, Math.min(8000, 400 + w.miss * 700));
       };
+      const refused = () => { w.no = true; w.miss = 9; w.at.close(); }; // 거절한 곳에는 다시 가지 않는다
       const open = () => {
         if (dead || joined) return;
-        try { w.at = board(lock.spot, heard, () => { w.up = true; w.miss = 0; if (isHost && !told) { told = true; on.ready(); } if (note) say(note); }, down); } catch { down(); }
+        try { w.at = board.open(lock.spot, heard, () => { w.up = true; w.miss = 0; if (isHost && !told) { told = true; on.ready(); } if (note) say(note); }, down, refused); } catch { down(); }
       };
       open();
     }
@@ -4619,6 +4936,7 @@ const Net = (() => {
     }
     async function heed(m) {
       if (dead || !m || m.f === me) return;
+      if (joined && m.f === other && m.n) { if (m.n <= heardTo) return; heardTo = m.n; } // 두 중계로 같은 말이 와도 한 번만 듣는다
       if (joined) { if (via === relay && m.f === other) m.t === 'x' ? take(m.m) : m.t === 'relay' && say({ t: 'relayed', to: other }); return; }
       if (isHost && m.t === 'offer') {
         if (m.f === other) { if (note) say(note); return; } // 대답이 닿지 않았나 보다
@@ -4660,7 +4978,7 @@ const Net = (() => {
     (async () => {
       if (!globalThis.crypto?.subtle || !globalThis.RTCPeerConnection) return fail('이 주소에서는 온라인 대전을 쓸 수 없습니다. 파일을 직접 열거나 https 주소로 여세요.');
       lock = await lockOf(code); if (dead) return;
-      hang(ntfy); hang(mqtt);
+      BOARDS.forEach(hang);
       if (!isHost) { later(() => { if (note) fail('그 번호로 열린 방을 찾지 못했습니다. 번호를 다시 확인해 주세요.'); }, 75000); await knock(); }
     })().catch(() => fail(NOWAY));
     return { cancel: () => { if (!joined) stop(); } };
@@ -4679,36 +4997,69 @@ const Home = (() => {
   };
   let root = null, cd = 0;
   const box = (cls, title, ...kids) => h(`section.box.${cls}`, title && h('h2.hd.rev', title), kids);
+  const wx = v => h('span.wx', { html: WX[v], 'aria-hidden': 'true' });
 
   function open() {
     Main.leaveRoom(); clearInterval(cd);
     const id = Store.dayId();
     root = h('div.sheet.home', h('div.leaf'),
-      h('p.folio', h('span', dateLine(id)), h('span', '십자말풀이 전문지'), h('button', { onclick: settings }, '편집국 안내와 설정')),
+      h('p.folio', h('span', dateLine(id), h('i.no', ` 제${Store.issue(id)}호`)), h('span', '십자말풀이 전문지'), h('button', { onclick: settings }, h('span.wide', '편집국 '), '안내와 설정')),
       h('main.page',
         h('header.mast', h('p.kicker', '가로세로 낱말 신문'), h('h1', '두말일보'), h('p.imprint', `제${Store.issue(id)}호 · 하루에 한 판만 싣습니다`)),
-        lead(id), order(), rivals(), roll(id), packs(), record(), howto(), editor(id)));
-    $('#app').replaceChildren(root); document.title = '두말일보 십자말풀이'; scrollTo(0, 0); sync();
+        lead(id), roll(id), order(), rivals(), packs(), record(id), howto(), editor(id)));
+    $('#app').replaceChildren(root); document.title = '두말일보 십자말풀이'; scrollTo(0, 0); sync(); dress(); invited();
     cd = setInterval(() => { if (!root.isConnected) return clearInterval(cd); if (Store.dayId() !== id) open(); }, 20000); // 자정이 지나면 새 신문
   }
 
   /* ── 오늘의 판 ────────────────────────────────────────── */
+  // 요일마다 판의 성격이 달라서 머리기사도 다르다. 같은 제목은 두 주에 한 번 돌아온다.
+  const HEAD = [
+    ['일요일 판은|넓게 펼칩니다', '아홉 칸짜리,|커피 한 잔 거리'], ['월요일은 가볍게|다섯 칸부터', '한 주의 첫 판,|날씨 맑음'],
+    ['뜻은 한글로,|답은 영어로', '화요일마다|영어 판입니다'], ['영어로 묻고|한글로 답합니다', '물음은 영어,|빈칸은 한글'],
+    ['일곱 칸 한글 판,|구름 조금', '말장난이 섞인|목요일 판'], ['금요일 저녁은|영어 일곱 칸', '영어 판이지만|힌트는 한글'],
+    ['토요일 판은|천둥이 칩니다', '이번 주에서|가장 어려운 판']
+  ];
+  const FEAST = { '01-01': '새해 첫 판,|첫 도장 자리', '04-01': '오늘 정답은|모두 사실입니다', '05-05': '어린이날에는|어른도 한 판', '10-09': '오늘은 한글날,|한 자 한 자 또박또박', '12-25': '성탄절에도|신문은 나옵니다', '12-31': '올해의|마지막 빈칸' };
+  function headline(id, got, going) {
+    if (got) return '오늘 판 완료,|내일 또 만납시다';
+    if (going) return '풀다 만 오늘 판이|기다립니다';
+    const no = Store.issue(id), md = id.slice(5), year = +id.slice(0, 4) - 2026, lunar = Moon.lunar(id), e = Moon.phase(id);
+    if (no === 1) return '오늘의 십자말,|첫 판 나왔습니다';
+    if (md === '12-11') return `창간 ${year}주년,|오늘도 한 판`;
+    if (lunar === '1월 1일') return '설날 아침에도|한 판 배달'; if (lunar === '8월 15일') return '한가위입니다,|빈칸도 넉넉하게';
+    return FEAST[md] || (e > 172 && e < 188 ? '보름달 뜨는 밤,|빈칸도 꽉 차기를' : HEAD[Store.week(id)][(no / 7 | 0) % 2]);
+  }
   function lead(id) {
-    const { p, c } = Main.dailyPuzzle(), got = S().daily[id], going = S().saves.daily?.id === id, st = Store.streak();
-    const cv = h('canvas', { role: 'img', 'aria-label': `오늘의 ${p.n}칸 십자말 판` }), side = Math.floor(264 / p.n) * p.n;
-    Paper.printGrid(cv, p, side);
-    const fig = h('div.fig', cv);
-    if (got) { writeOn(cv, p, side); fig.append(h('div', { html: Paper.stamp(['참', '잘했', '어요'], { size: 118 }) })); }
+    const { p, c } = Main.dailyPuzzle(), got = S().daily[id], going = S().saves.daily?.id === id, st = Store.streak(), [name, where] = Moon.say(Moon.phase(id)), lunar = Moon.lunar(id);
+    const look = () => Clip.show(scrap(id)), start = () => turn('zoom', Main.daily, fig);
+    const fig = h('button.fig', { onclick: got ? look : start, 'aria-label': got ? '오려 둔 오늘 판 보기' : `오늘의 ${p.n}칸 십자말 판 풀기` }, h('canvas', { 'aria-hidden': 'true' }), got && h('span', { html: Paper.stamp(['참', '잘했', '어요'], { size: 118 }) }));
     const other = ['solo', 'pack'].filter(k => S().saves[k]);
     return h('section.box.lead',
-      h('h2', (got ? '오늘 판 완료,|내일 또 만납시다' : going ? '풀다 만 오늘 판이|기다립니다' : '오늘의 십자말,|한 판 나왔습니다').split('|').map(t => [h('span', t), ' '])),
-      h('p.sub', `${NAME.day[Store.week(id)]}요일 판 · ${Main.subOf(c)}`),
-      h('div.cols', fig, h('div',
-        got ? h('p', `${saySpan(got.ms)} 만에 풀었습니다. 일일 판은 하루 한 번만 실립니다. 더 풀고 싶으면 새 판을 신청하거나 지난 신문을 펴 보세요.`)
-          : h('p', `${p.slots.length}개 낱말을 채우면 오늘 자리에 개근 도장이 찍힙니다. 하루에 한 판, 하루를 거르면 처음부터 다시 셉니다.`),
-        h('p', h('b', st ? `개근 ${st}일째` : '개근 첫날을 기다립니다'), st && !got ? '. 오늘 판까지 풀면 하루가 더 쌓입니다.' : ''),
-        h('div.go', !got && h('button.btn', { onclick: Main.daily }, going ? '이어서 풀기' : '오늘 판 풀기')))),
-      other.map(k => { const s = S().saves[k]; return h('div.again', h('div', h('b', `풀다 만 ${k === 'pack' ? '지난 신문' : s.pace === 'rush' ? '타임어택' : '판'}`), h('span', `${k === 'pack' ? s.title + ' · ' : ''}${s.sub}`)), h('button.btn.small.line', { onclick: () => Main.resume(k) }, '이어서 풀기')); }));
+      h('h2', headline(id, got, going).split('|').map(t => [h('span', t), ' '])),
+      h('p.sub', `${NAME.day[Store.week(id)]}요일 판 · ${langLine(c.lang, c.clue)} · ${c.n}×${c.n} · `, wx(c.level), NAME.level[c.level]),
+      h('div.cols', fig,
+        h('figure.moon', h('canvas'), h('figcaption', h('b', lunar && h('span', { style: 'white-space:nowrap' }, `음력 ${lunar},`), lunar && ' ', `${name}.`), h('span.wide', ` ${where} 불 켜진 집은 독자 댁.`))),
+        h('div.txt',
+          got ? h('p', `${saySpan(got.ms)} 만에 풀었습니다. 일일 판은 하루 한 번만 실립니다. 더 풀고 싶으면 새 판을 신청하거나 지난 신문을 펴 보세요.`)
+            : h('p', `${p.slots.length}개 낱말을 채우면 오늘 자리에 개근 도장이 찍힙니다. 하루에 한 판, 하루를 거르면 처음부터 다시 셉니다.`),
+          h('p', h('b', st ? `개근 ${st}일째` : '개근 첫날을 기다립니다'), st && !got ? '. 오늘 판까지 풀면 하루가 더 쌓입니다.' : ''),
+          h('div.go', got ? h('button.btn.line', { onclick: look }, '오려 둔 판 보기') : h('button.btn', { onclick: start }, going ? '이어서 풀기' : '오늘 판 풀기')))),
+      other.map(k => { const s = S().saves[k]; return h('div.again', h('div', h('b', `풀다 만 ${k === 'pack' ? '지난 신문' : s.pace === 'rush' ? '타임어택' : '판'}`), h('span', `${k === 'pack' ? s.title + ' · ' : ''}${s.sub}`)), h('button.btn.small.line', { onclick: () => turn('leaf', () => Main.resume(k)) }, '이어서 풀기')); }));
+  }
+  function dress() { // 판과 달 사진은 지면의 너비에 맞춰 찍는다
+    const L = $('.lead', root), id = Store.dayId(), { p } = Main.dailyPuzzle(), small = innerWidth < 700, wide = $('.cols', L).clientWidth;
+    const cv = $('.fig canvas', L), side = Math.floor((small ? Math.min(250, wide * .635) : Math.min(264, wide)) / p.n) * p.n;
+    $('.fig', L).style.width = side + 'px'; Paper.printGrid(cv, p, side); if (S().daily[id]) writeOn(cv, p, side);
+    const w = Math.floor(small ? wide - side - 11 - 7 : wide - 7), hh = Math.round(small ? side - 52 : Math.max(130, Math.min(170, w * .32)));
+    $('.moon canvas', L).replaceWith(Paper.halftone(Moon.scene(w, hh, id, Moon.phase(id)), w, small ? 2.1 : 2.4));
+  }
+  for (const q of ['(min-width:700px)', '(min-width:1080px)']) matchMedia(q).addEventListener?.('change', () => { if (root?.isConnected) dress(); });
+
+  // 개근부의 도장 하나가 오려 둔 판 하나다. 일일 판은 날짜만 알면 언제든 다시 짤 수 있다.
+  function scrap(id) {
+    const got = S().daily[id], c = Main.planOf(id), p = XW.make(c), no = `제${Store.issue(id)}호`, sub = Main.subOf(c), n = got.help || 0;
+    return { daily: true, no, date: dateLine(id), head: [`${saySpan(got.ms)} 만에`, '빈칸을 다 채웠습니다'], sub, p: got.ch === p.sol.join('') ? p : null, red: got.red || [],
+      facts: [['걸린 시간', clock(got.ms)], got.grade && ['등급', got.grade], ['힌트와 채점', `${n}번`]].filter(Boolean), text: [`두말일보 ${no}`, sub, `${saySpan(got.ms)} · 힌트와 채점 ${n}번`, 'www.dobse.com/dumal'].join('\n') };
   }
   function writeOn(cv, p, side) { // 다 푼 판에는 손글씨가 남아 있다
     const go = () => { const x = cv.getContext('2d'), s = side / p.n, r = XW.rng('w' + p.seed); x.fillStyle = Paper.PEN; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${s * .72}px "Gamja Flower","Nanum Pen Script",Gungsuh`; p.sol.forEach((c, i) => { if (c) { x.save(); x.translate((i % p.n + .5) * s, ((i / p.n | 0) + .6) * s); x.rotate((r() - .5) * .16); x.fillText(c, 0, 0); x.restore(); } }); };
@@ -4755,7 +5106,18 @@ const Home = (() => {
     E.room = h('div.room', { hidden: true });
     const form = h('form', { onsubmit: e => { e.preventDefault(); submit(); } }, h('span.scissors', { html: svg('<path d="M4 6.500a2.600 2.600 0 105 0 2.600 2.600 0 10-5 0zM4 17.500a2.600 2.600 0 105 0 2.600 2.600 0 10-5 0zM8.800 8L22 17M8.800 16L22 7" fill="none" stroke="currentColor" stroke-width="1.700"/>') }),
       E.who, E.pace, E.rule, E.rival, E.board, E.hint, E.n, E.lko, E.len, E.level, E.theme, E.sum, E.go, E.room);
-    return box('order', '새 판 신청서', h('p', { style: 'margin:-6px 0 18px' }, '해당하는 곳에 동그라미를 치세요.'), form, h('aside.wanted', h('b', '빈칸 채우실 분 구함'), '경력 무관, 지우개 지참. 낱말을 많이 아는 분보다 이웃한 글자를 잘 보는 분 우대.'));
+    return box('order', '새 판 신청서', h('p', { style: 'margin:-6px 0 18px' }, '해당하는 곳에 동그라미를 치세요.'), form, h('aside.wanted', h('b', '빈칸 채우실 분 구함'), '경력 무관, 지우개 지참. 낱말을 많이 아는 분보다 이웃한 글자를 잘 보는 분 우대.'), E.boy = h('aside.paperboy', { hidden: true }));
+  }
+  // 정기 구독 광고: 홈 화면에 두는 법. 이미 홈 화면에서 열었거나 방법이 없는 곳에는 싣지 않는다.
+  function invited() {
+    const el = E.boy, iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(navigator.userAgent);
+    if (!el || !location.protocol.startsWith('http')) return;
+    el.hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || !(invite || iphone || android); if (el.hidden) return;
+    const share = '<svg class="ios" viewBox="0 0 24 24" aria-label="공유"><path d="M8 9H5v12h14V9h-3M12 15V2.500M7.500 6.500L12 2l4.500 4.500" fill="none" stroke="currentColor" stroke-width="1.900"/></svg>';
+    el.innerHTML = svg('<path d="M9 62L48 9l17 12-39 53z" fill="#efe7d2" stroke="#26211b" stroke-width="2"/><path d="M9 62c-2 6 9 14 17 12M48 9c6-3 18 5 17 12" fill="#d3c7a8" stroke="#26211b" stroke-width="2"/><ellipse cx="17.500" cy="68" rx="6.500" ry="3.400" transform="rotate(35 17.500 68)" fill="#26211b"/><path d="M22 52l12 9M26 47l12 9M41 27l13 9M45 21l13 9M16 58l6 5" stroke="#26211b" stroke-width="1.300"/><path d="M27 37l19 13" stroke="#a81f17" stroke-width="4.500"/>', '0 0 74 80');
+    el.append(h('div', h('b', '정기 구독 받습니다'), h('p', '홈 화면에 두면 앱처럼 열리고, 인터넷이 없는 곳에서도 펼쳐집니다. 구독료는 없습니다.'),
+      invite ? h('button.btn.small', { type: 'button', onclick: async () => { const e = invite; invite = null; e.prompt(); await e.userChoice.catch(() => {}); invited(); } }, '구독 신청')
+        : h('p', { style: 'margin-top:6px;font-weight:700', html: iphone ? `사파리의 ${share} 단추를 누르고 ‘홈 화면에 추가’를 고르세요. 도장은 홈 화면 쪽에서 새로 셉니다.` : '브라우저 메뉴에서 ‘홈 화면에 추가’를 고르세요.' })));
   }
   function sync() {
     const f = F(), vs = f.who !== 'solo', en = f.board === 'en';
@@ -4777,17 +5139,22 @@ const Home = (() => {
   function submit() {
     if (F().who === 'net') return makeRoom();
     const t = E.go.textContent; E.go.textContent = '판 짜는 중'; E.go.disabled = true;
-    setTimeout(() => { try { Main.start(); } finally { E.go.disabled = false; E.go.textContent = t; } }, 30);
+    setTimeout(() => turn('leaf', () => { try { Main.start(); } finally { E.go.disabled = false; E.go.textContent = t; } }), 30);
   }
 
   /* 온라인 방 */
   const ui = {
-    code(c) { E.go.disabled = false; E.room.replaceChildren(h('p', { style: 'text-align:center' }, '친구에게 이 번호를 알려 주세요.'), h('div.code', { 'aria-label': `방 번호 ${c}` }, [...c].map(x => h('i', { style: 'font-style:normal' }, x))), h('p', { style: 'text-align:center' }, '친구가 번호를 넣으면 바로 시작합니다.'), h('div.row', { style: 'margin-top:10px' }, h('button.link', { type: 'button', onclick: () => { F().who = 'bot'; Store.save(); sync(); Main.start(); } }, '안 오면 AI와 먼저 하기'), h('button.link', { type: 'button', onclick: () => { Main.leaveRoom(); roomBox(); } }, '방 닫기'))); },
+    code(c) { E.go.disabled = false; E.room.replaceChildren(h('p', { style: 'text-align:center' }, '친구에게 초대장을 보내거나 이 번호를 알려 주세요.'), h('div.code', { 'aria-label': `방 번호 ${c}` }, [...c].map(x => h('i', { style: 'font-style:normal' }, x))), h('div.row', { style: 'margin-bottom:10px' }, h('button.btn.small', { type: 'button', onclick: () => share(`두말일보에서 한 판 붙어요. 방 번호는 ${c}입니다.\n${location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://www.dobse.com/dumal/'}#${c}`, '초대장을 복사했습니다. 친구에게 붙여 넣어 보내세요.') }, '초대장 보내기')), h('p', { style: 'text-align:center' }, '친구가 들어오면 바로 시작합니다. 이 화면을 띄워 두세요.'), h('div.row', { style: 'margin-top:10px' }, h('button.link', { type: 'button', onclick: () => { F().who = 'bot'; Store.save(); sync(); Main.start(); } }, '안 오면 AI와 먼저 하기'), h('button.link', { type: 'button', onclick: () => { Main.leaveRoom(); roomBox(); } }, '방 닫기'))); },
     near() { E.room.replaceChildren(h('p', { style: 'text-align:center;padding:14px 0' }, '친구를 찾았습니다. 두 기기를 잇는 중입니다.')); },
     wait(slow) { E.room.replaceChildren(h('p', { style: 'text-align:center;padding:10px 0 2px' }, slow ? '아직 대답이 없습니다. 친구가 방 번호 화면을 띄워 두었는지 확인해 주세요.' : '친구의 방을 찾는 중입니다.'), h('div.row', h('button.link', { type: 'button', onclick: () => { Main.leaveRoom(); roomBox(); } }, '그만두기'))); },
     fail(why) { E.go.disabled = false; roomBox(why); }
   };
   function makeRoom() { E.go.disabled = true; E.room.hidden = false; E.room.replaceChildren(h('p', { style: 'text-align:center;padding:14px 0' }, '방을 여는 중입니다.')); Main.hostRoom(F(), ui); }
+  function guest(c) { // 초대장(주소 끝의 #방번호)을 누르고 들어온 친구
+    if (Play.G) return; F().who = 'net'; Store.save(); sync();
+    const d = slip('', h('h2', '초대장이 왔습니다'), h('p', `친구가 ${c}번 방에서 기다립니다. 들어가면 바로 겨루기가 시작됩니다.`), h('div.acts',
+      h('button.btn', { onclick: () => { d.close(); E.room.scrollIntoView({ block: 'center' }); Main.joinRoom(c, ui); } }, '들어가기'), h('button.btn.line', { onclick: () => d.close() }, '나중에')));
+  }
   function roomBox(why) {
     E.room.hidden = false;
     const inp = h('input', { inputmode: 'numeric', maxlength: '6', autocomplete: 'off', 'aria-label': '방 번호 여섯 자리' });
@@ -4799,7 +5166,7 @@ const Home = (() => {
   /* ── 맞수 구함 ─────────────────────────────────────────── */
   function rivals() {
     const rec = k => { const v = S().vs[k]; return v ? `지금까지 ${v.w}승 ${v.l}패${v.d ? ` ${v.d}무` : ''}` : '아직 겨뤄 본 적 없음'; };
-    const go = (who, rival) => () => { const f = F(); f.who = who; if (rival) f.rival = rival; Store.save(); sync(); if (who === 'net') { E.room.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); return; } Main.start(); };
+    const go = (who, rival) => () => { const f = F(); f.who = who; if (rival) f.rival = rival; Store.save(); sync(); if (who === 'net') { E.room.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); return; } turn('leaf', () => Main.start()); };
     return box('rivals', '맞수 구함', h('div.ads',
       Object.entries(BOTS).map(([k, b]) => h('button.ad', { onclick: go('bot', k) }, Paper.portrait(k, 86), h('div', h('b', b.name), h('span', b.say), h('em', rec(k))), h('span', { html: Paper.ring('ad' + k), style: 'display:contents' }))),
       h('button.ad.plain', { onclick: go('seat') }, h('div', h('b', '한 화면에서 둘이'), h('span', '파랑과 빨강이 30초씩 번갈아 한 낱말을 풉니다. 나란히 앉아 하기 좋습니다.')), h('span', { html: Paper.ring('adseat'), style: 'display:contents' })),
@@ -4808,29 +5175,48 @@ const Home = (() => {
 
   /* ── 개근부 ───────────────────────────────────────────── */
   function roll(id) {
-    const [y, m] = id.split('-').map(Number), first = Store.num(`${y}-${String(m).padStart(2, '0')}-01`), days = new Date(y, m, 0).getDate(), off = (first + 4) % 7, rows = [];
+    const [y, m] = id.split('-').map(Number), first = Store.num(`${y}-${String(m).padStart(2, '0')}-01`), days = new Date(y, m, 0).getDate(), off = (first + 4) % 7, rows = [], today = Store.num(id);
     for (let i = 0; i < Math.ceil((off + days) / 7); i++) rows.push(h('tr', Array.from({ length: 7 }, (_, k) => {
       const d = i * 7 + k - off + 1; if (d < 1 || d > days) return h('td.off');
-      const did = Store.idOf(first + d - 1), got = S().daily[did];
-      return h('td' + (did === id ? '.today' : ''), { html: d + (got ? Paper.stamp(['참'], { size: 40, turn: (d * 37 % 24) - 12, fs: 46 }) : ''), 'aria-label': `${d}일 ${got ? '출석' : ''}` });
+      const did = Store.idOf(first + d - 1), got = S().daily[did], ahead = first + d - 1 - today, c = WEEK[k], cls = 'td' + (did === id ? '.today' : '');
+      if (got) return h(cls, h('button', { onclick: () => Clip.show(scrap(did)), 'aria-label': `${d}일 출석. 오려 둔 판 보기`, html: d + Paper.stamp(['참'], { size: 40, turn: (d * 37 % 24) - 12, fs: 46 }) }));
+      if (ahead < 0 || ahead > 6) return h(cls, d);
+      const say = `${m}월 ${d}일 ${NAME.day[k]}요일은 ${Main.subOf(c)}${ahead ? '' : ', 바로 오늘입니다'}.`; // 앞으로 이레 치 예보: 난이도가 곧 날씨다
+      return h(cls, h('button', { onclick: () => toast(say, 3200), 'aria-label': say }, d, wx(c.level)));
     })));
     const got = Object.keys(S().daily).filter(k => k.startsWith(id.slice(0, 7))).length, st = Store.streak();
-    return box('roll', '개근부', h('table', h('caption', `${y}년 ${m}월, ${got}일 출석`), h('thead', h('tr', NAME.day.map(d => h('th', { scope: 'col' }, d)))), h('tbody', rows)),
+    return box('roll', '개근부와 날씨', h('table', h('caption', `${y}년 ${m}월, ${got}일 출석`), h('thead', h('tr', NAME.day.map(d => h('th', { scope: 'col' }, d)))), h('tbody', rows)),
+      h('p.legend', [1, 2, 3].map(v => h('span', { html: WX[v] + NAME.level[v] })), got ? h('span', '도장을 누르면 그날 판이 나옵니다.') : ''),
       h('p.say', h('b', st ? `개근 ${st}일째` : '첫 도장을 기다립니다'), h('br'), `${Store.bestStreak() > st ? `가장 긴 개근은 ${Store.bestStreak()}일입니다. ` : ''}하루에 하나만 늘고, 하루를 거르면 처음부터 셉니다.`));
   }
 
   /* ── 지난 신문, 기록, 안내 ───────────────────────────────── */
   function packs() {
-    return box('packs', '지난 신문', h('ul', PACKS.map((k, i) => h('li', h('button', { onclick: () => Main.pack(i) }, h('i', `제${i + 1}집`), h('div', h('b', k.t), h('small', `${NAME.theme[k.c.theme]} · ${langLine(k.c.lang, k.c.clue)} · ${k.c.n}×${k.c.n} ${NAME.level[k.c.level]}`)), S().packs[k.id] ? h('span', { html: Paper.stamp(['완독'], { shape: 'round', size: 46, turn: -14, fs: 34 }) }) : h('span'))))));
+    return box('packs', '지난 신문', h('ul', PACKS.map((k, i) => h('li', h('button', { onclick: () => turn('leaf', () => Main.pack(i)) }, h('i', `제${i + 1}집`), h('div', h('b', k.t), h('small', `${NAME.theme[k.c.theme]} · ${langLine(k.c.lang, k.c.clue)} · ${k.c.n}×${k.c.n} ${NAME.level[k.c.level]}`)), S().packs[k.id] ? h('span', { html: Paper.stamp(['완독'], { shape: 'round', size: 46, turn: -14, fs: 34 }) }) : h('span'))))));
   }
-  function record() {
+  function answer(id) { // 어제 정답. 신문답게 거꾸로 싣는다
+    const y = Store.idOf(Store.num(id) - 1); if (Store.issue(y) < 1) return null;
+    const p = XW.make(Main.planOf(y)), side = Math.floor(168 / p.n) * p.n, s = side / p.n, cv = h('canvas'), put = () => {
+      Paper.printGrid(cv, p, side); const x = cv.getContext('2d'); x.fillStyle = Paper.INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${s * .5}px "Noto Serif KR",Batang,serif`;
+      p.sol.forEach((c, i) => { if (c) x.fillText(c, (i % p.n + .56) * s, ((i / p.n | 0) + .6) * s); });
+    };
+    put(); document.fonts?.load('700 14px "Noto Serif KR"', p.sol.join('')).then(put, () => {});
+    return h('div.answer', h('button', { 'aria-pressed': 'false', 'aria-label': '어제 정답 바로 보기', onclick: e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); Snd.play('paper'); } }, cv), h('div', h('b', '어제 정답'), h('p', `제${Store.issue(y)}호의 답입니다. 실수로 보는 일이 없게 거꾸로 실었습니다. 누르면 바로 섭니다.`)));
+  }
+  function record(id) {
     const t = S().total, best = ['ko', 'en'].flatMap(l => [5, 7, 9, 11].flatMap(n => [1, 2, 3].map(v => [l, n, v, S().best[`${l}${n}${v}`]]))).filter(b => b[3]);
-    return box('record', '독자 기록', h('dl', [['푼 판', `${t.boards}판`], ['힌트 없이 푼 판', `${t.clean}판`], ['맞힌 낱말', `${t.words}개`], ['타임어택 최고', t.rush ? `${t.rush}낱말` : '아직 없음'], ...best.map(([l, n, v, ms]) => [`${NAME.lang[l]} ${n}×${n} ${NAME.level[v]} 최단`, saySpan(ms)])].map(([a, b]) => [h('dt', a), h('dd', b)])), h('p', { style: 'font-size:14px;color:var(--ink-2);margin-top:10px' }, '기록은 이 기기의 이 브라우저에만 남습니다.'));
+    return box('record', '독자 기록', h('dl', [['푼 판', `${t.boards}판`], ['힌트 없이 푼 판', `${t.clean}판`], ['맞힌 낱말', `${t.words}개`], ['타임어택 최고', t.rush ? `${t.rush}낱말` : '아직 없음'], ...best.map(([l, n, v, ms]) => [`${NAME.lang[l]} ${n}×${n} ${NAME.level[v]} 최단`, saySpan(ms)])].map(([a, b]) => [h('dt', a), h('dd', b)])), h('p', { style: 'font-size:14px;color:var(--ink-2);margin-top:10px' }, '기록은 이 기기의 이 브라우저에만 남습니다.'), answer(id));
   }
   const howto = () => box('howto', '푸는 법', h('ul', [
-    ['칸을 고르고 바로 치면 됩니다. 한글 판에서도 ', h('kbd', '한/영'), ' 키는 누르지 않아도 됩니다.'],
-    ['같은 칸을 다시 누르거나 ', h('kbd', 'Space'), '를 누르면 가로와 세로가 바뀝니다.'],
-    [h('kbd', 'Tab'), ' 또는 ', h('kbd', 'Enter'), '로 다음 열쇠, ', h('kbd', 'Shift'), '를 같이 누르면 앞 열쇠로 갑니다.'],
+    ...(matchMedia('(hover: none) and (pointer: coarse)').matches ? [
+      ['칸을 고르고 아래 자판으로 치면 됩니다. 쌍자음은 ', h('kbd', '쌍자'), '를 먼저 누르세요.'],
+      ['같은 칸을 한 번 더 누르면 가로와 세로가 바뀝니다.'],
+      ['열쇠 양옆의 세모로 앞뒤 열쇠를 오갑니다. 모든 열쇠는 ', h('kbd', '열쇠'), ' 단추에 있습니다.']
+    ] : [
+      ['칸을 고르고 바로 치면 됩니다. 한글 판에서도 ', h('kbd', '한/영'), ' 키는 누르지 않아도 됩니다.'],
+      ['같은 칸을 다시 누르거나 ', h('kbd', 'Space'), '를 누르면 가로와 세로가 바뀝니다.'],
+      [h('kbd', 'Tab'), ' 또는 ', h('kbd', 'Enter'), '로 다음 열쇠, ', h('kbd', 'Shift'), '를 같이 누르면 앞 열쇠로 갑니다.']
+    ]),
     ['확실하지 않으면 연필로 쓰세요. 채점하면 틀린 글자에 빨간 줄이 그어집니다.'],
     ['타임어택은 낱말을 맞힐 때마다 5초 넘게 벌고, 12초 안에 이어서 맞히면 더 법니다.'],
     ['대전에서 틀린 낱말을 채우면 연필심이 부러져 3초를 쉽니다.']
@@ -4849,10 +5235,10 @@ const Home = (() => {
       row('채운 칸 건너뛰기', '글자를 쓰면 다음 빈칸으로 갑니다.', sw('skip', [[true, '켬'], [false, '끔']])),
       row('맞힌 낱말 바로 알려주기', null, sw('auto', [['easy', '쉬움만'], ['all', '늘'], ['off', '안 함']])),
       row('휴대전화 자판', '천지인 등을 쓰려면 기기 자판을 고르세요.', sw('kbd', [['paper', '신문 자판'], ['sys', '기기 자판']])),
-      h('p', { style: 'margin-top:14px;font-size:15px' }, '이 신문은 파일 하나로 되어 있습니다. 기록은 이 브라우저에만 남고 어디로도 보내지 않습니다. 인터넷은 손글씨 글꼴을 받을 때와 온라인 대전을 할 때만 씁니다.'),
+      h('p', { style: 'margin-top:14px;font-size:15px' }, '기록은 이 브라우저에만 남고 어디로도 보내지 않습니다. 한 번 펼친 뒤에는 인터넷이 없어도 날마다 새 판이 나옵니다. 인터넷은 글꼴을 받을 때와 온라인 대전을 할 때만 씁니다.'),
       h('div.acts', h('button.btn', { onclick: () => d.close() }, '닫기'), h('button.btn.line', { onclick: e => { if (!e.currentTarget.dataset.sure) { e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = '정말 모두 지우기'; return; } Store.wipe(); d.close(); open(); toast('기록을 모두 지웠습니다.'); } }, '기록 지우기')));
   }
-  return { open, settings };
+  return { open, settings, invited, scrap, guest };
 })();
 
 /* main.js — 신청서를 판으로 바꾸고, 화면을 오가고, 온라인 방을 다룬다 */
@@ -4885,14 +5271,14 @@ const Main = (() => {
     const rule = f.who === 'seat' ? 'land' : f.rule;
     Play.open({ ...base, kind: 'vs', rule, rival: f.who === 'seat' ? seatRival() : botRival(f.rival), title: NAME.rule[rule] });
   }
-  const today = () => { const id = Store.dayId(), c = { ...WEEK[Store.week(id)], theme: 'all', seed: 'daily-' + id }; return { id, c }; };
+  const planOf = id => ({ ...WEEK[Store.week(id)], theme: 'all', seed: 'daily-' + id }); // 날짜가 곧 씨앗이라 누구에게나 같은 판이 실린다
   let cache = {};
-  function dailyPuzzle() { const { id, c } = today(); if (cache.id !== id) cache = { id, p: XW.make(c), c }; return cache; }
+  function dailyPuzzle() { const id = Store.dayId(), c = planOf(id); if (cache.id !== id) cache = { id, p: XW.make(c), c }; return cache; }
   function daily() {
     const { id, p, c } = dailyPuzzle();
     if (S().daily[id]) return;
     if (S().saves.daily?.id === id) return resume('daily');
-    last = daily; Play.open({ kind: 'daily', id, p, title: `제${Store.issue(id)}호`, sub: `${NAME.day[Store.week(id)]}요일 · ${subOf(c)}` });
+    last = daily; Play.open({ kind: 'daily', id, p, title: `제${Store.issue(id)}호 · ${NAME.day[Store.week(id)]}요일`, sub: subOf(c) });
   }
   function pack(i) {
     const k = PACKS[i]; last = () => pack(i);
@@ -4936,11 +5322,11 @@ const Main = (() => {
       if (m.k === 'setup') {
         const ok = [5, 7, 9, 11].includes(m.rows?.length) && m.rows.every(r => typeof r === 'string' && [...r].length === m.rows.length) && DBOK(m.cfg), p = ok && XW.fromRows(m.rows, m.cfg);
         if (p && p.slots.length === m.clues.length) p.slots.forEach((s, i) => { s.c = String(m.clues[i]); });
-        if (!p || sum(p) !== m.sum) { link.send({ k: 'odd' }); toast('두 사람의 두말일보가 서로 다른 판입니다. 같은 파일로 열어 주세요.', 5000); return; }
+        if (!p || sum(p) !== m.sum) { link.send({ k: 'odd' }); toast('두 사람의 두말일보가 서로 다른 판입니다. 둘 다 새로 고친 뒤 다시 만나 주세요.', 5000); return; }
         const rule = m.rule === 'race' ? 'race' : 'land';
         mine = yours = false; conf = { kind: 'vs', rule, p, title: `친구와 ${NAME.rule[rule]}`, sub: subOf(m.cfg), rival }; link.send({ k: 'ready' });
       } else if (m.k === 'ready') { link.send({ k: 'go' }); begin(); } else if (m.k === 'go') begin();
-      else if (m.k === 'odd') toast('두 사람의 두말일보가 서로 다른 판입니다. 같은 파일로 열어 주세요.', 5000);
+      else if (m.k === 'odd') toast('두 사람의 두말일보가 서로 다른 판입니다. 둘 다 새로 고친 뒤 다시 만나 주세요.', 5000);
       else if (m.k === 'again') { yours = true; if (mine) { if (host) deal(); } else toast('친구가 한 판 더 하자고 합니다.', 4000); } else Play.hear(m);
     };
     link.gone = () => {
@@ -4952,12 +5338,18 @@ const Main = (() => {
     wire = { link }; toast('친구가 왔습니다.');
     if (host) deal();
   }
-  return { start, daily, dailyPuzzle, pack, resume, again, next, hostRoom, joinRoom, leaveRoom, subOf, cfgOf };
+  return { start, daily, dailyPuzzle, planOf, pack, resume, again, next, hostRoom, joinRoom, leaveRoom, subOf, cfgOf };
 })();
 
 Paper.textures();
 Snd.on = Store.d.set.snd;
 Home.open();
+const called = () => { const c = /^#(\d{6})$/.exec(location.hash)?.[1]; if (c) { history.replaceState(null, '', location.pathname); Home.guest(c); } return c; };
+if (!called()) arrive();
+addEventListener('hashchange', called);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setTimeout(async () => { // 인터넷이 없어도 펼쳐지게. 첫날 받은 글꼴 조각도 함께 넣어 둔다
+  const c = await caches.open('dumal-fonts'); for (const { name } of performance.getEntriesByType('resource')) if (/^https:\/\/fonts\.g/.test(name) && !await c.match(name)) await c.add(name).catch(() => {});
+}, 5000)).catch(() => {});
 
 </script>
 </body>

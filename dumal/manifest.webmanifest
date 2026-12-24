@@ -1,0 +1,18 @@
+{
+  "id": "/dumal/",
+  "name": "두말일보 십자말풀이",
+  "short_name": "두말일보",
+  "description": "한글과 영어로 푸는 종이 신문 십자말풀이. 하루에 한 판.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f4a3a",
+  "theme_color": "#1f4a3a",
+  "lang": "ko",
+  "categories": ["games", "news"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
