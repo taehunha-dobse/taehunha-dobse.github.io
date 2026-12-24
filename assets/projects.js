@@ -38,7 +38,7 @@ window.DProjects = [
   { ko: '사우디 포시즌스 호텔', en: 'Four Seasons Hotel, Saudi Arabia', c: 'sa', fl: 31, h: 156, st: 'RC+S', yr: '2016', b: ['round', 44, 26, 4] },
   { ko: 'Permata Sapura Tower', en: 'Permata Sapura Tower', was: ['KLCC Lot 91', 'KLCC Lot 91'], at: ['쿠알라룸푸르', 'Kuala Lumpur'], c: 'my', fl: 53, h: 252.5, st: 'RC+S', yr: '2016', b: ['round', 48, 38, 6, .94] },
   { ko: 'KLCC Lot 185', en: 'KLCC Lot 185', at: ['쿠알라룸푸르', 'Kuala Lumpur'], c: 'my', fl: 78, h: 371, st: 'RC+S', yr: '2017', b: ['lot185'] },
-  { ko: '기흥역 지웰 푸르지오', en: 'Giheung Station Jiwell Prugio', was: ['지웰시티 푸르지오', 'Jiwell City Prugio'], at: ['용인', 'Yongin'], c: 'kr', fl: 38, h: null, st: 'RC', yr: '2017', b: ['notch', 38, 26] },
+  { ko: '기흥역 센트럴 푸르지오', en: 'Giheung Station Central Prugio', at: ['용인', 'Yongin'], c: 'kr', fl: 49, h: 157, st: 'RC', yr: '2017', b: ['notch', 38, 26] },
   { ko: '중동 센트럴파크 푸르지오', en: 'Jung-dong Central Park Prugio', at: ['부천', 'Bucheon'], c: 'kr', fl: 49, h: 158, st: 'RC', yr: '2017', b: ['notch', 36, 30] },
   { ko: '범어 센트럴 푸르지오', en: 'Beomeo Central Prugio', was: ['범어동 주상복합', 'Beomeo-dong mixed-use tower'], at: ['대구', 'Daegu'], c: 'kr', fl: 49, h: 182, st: 'RC', yr: '2017', b: ['notch', 34, 32] },
   { ko: '시흥 센트럴 푸르지오', en: 'Siheung Central Prugio', at: ['시흥', 'Siheung'], c: 'kr', fl: 49, h: 159, st: 'RC', yr: '2017', b: ['notch', 40, 24] },
