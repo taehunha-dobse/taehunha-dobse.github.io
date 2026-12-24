@@ -48,7 +48,7 @@ window.DProjects = [
   { ko: '안양 생활숙박시설', en: 'Anyang Serviced Residence', at: ['안양', 'Anyang'], c: 'kr', fl: 39, h: 175, st: 'RC', yr: '2020', b: ['round', 36, 26, 3] },
   { ko: '산성역 헤리스톤', en: 'Sanseong Station Heristone', was: ['성남 산성 프로젝트', 'Seongnam Sanseong Project'], at: ['성남', 'Seongnam'], c: 'kr', fl: 29, h: 84, st: 'RC', yr: '2023', b: ['notch', 40, 20] },
   { ko: '블랑 써밋 74', en: 'Blanc Summit 74', at: ['부산', 'Busan'], c: 'kr', fl: 69, h: 252, st: 'SRC', yr: '2023–24', b: ['notch', 38, 32] },
-  { ko: '부산롯데타워', en: 'Lotte Tower Busan', at: ['부산', 'Busan'], c: 'kr', fl: 67, h: 342.5, st: 'SRC', yr: '2024–25', note: ['asap 개발사 ES연구소와 협업', 'With ES, the developer of asap'], star: 1, b: ['busan'] }
+  { ko: '부산롯데타워', en: 'Lotte Tower Busan', at: ['부산', 'Busan'], c: 'kr', fl: 67, h: 342.5, st: 'SRC', yr: '2024–25', star: 1, b: ['busan'] }
 ];
 window.DCountries = {
   kr: ['대한민국', 'Korea'], my: ['말레이시아', 'Malaysia'], sg: ['싱가포르', 'Singapore'],
