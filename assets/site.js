@@ -4,7 +4,7 @@
   const doc = document, root = doc.documentElement;
   const $ = (s, r = doc) => r.querySelector(s), $$ = (s, r = doc) => Array.from(r.querySelectorAll(s));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const narrow = window.matchMedia('(max-width: 860px)');
+  const narrow = window.matchMedia('(max-width: 860px)'), upright = window.matchMedia('(max-width: 860px) and (orientation: portrait)');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
   const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const r1 = v => Math.round(v * 10) / 10;
@@ -83,7 +83,13 @@
     const HOLD = [[0, .08], [.92, 1.1], [1.92, 2.06], [2.9, 3.05]];     // scene position while each text is pinned
     let pts = [], vh = 1;
     const measure = () => {
-      vh = ins[0].offsetHeight; pts = [];
+      pts = [];
+      if (upright.matches) {       // phones: the picture stays on top and the words pass below it
+        const room = window.innerHeight - view.offsetHeight;
+        beats.forEach((b, i) => pts.push([b.offsetTop - (i ? room * .42 : 0), HOLD[i][0]], [b.offsetTop + texts[i].offsetHeight * (i ? .5 : .3), HOLD[i][1]]));
+        return;
+      }
+      vh = ins[0].offsetHeight;
       beats.forEach((b, i) => pts.push([b.offsetTop, HOLD[i][0]], [b.offsetTop + Math.max(1, b.offsetHeight - vh), HOLD[i][1]]));
     };
     const goal = () => {
@@ -93,6 +99,7 @@
       return pts[pts.length - 1][1];
     };
     const fades = () => {
+      if (upright.matches) { texts.forEach(t => { css(t, 'opacity', '1'); css(t, 'visibility', 'visible'); }); return; }
       const y = window.scrollY - sec.offsetTop;
       texts.forEach((t, i) => {
         const a = pts[2 * i][0], b = pts[2 * i + 1][0];
@@ -107,7 +114,7 @@
       css(dayV, 'opacity', String(ramp(2.25, 2.72, q)));
       css(note, 'opacity', String(1 - ramp(2.12, 2.3, q)));
       const t = q > 2.46 ? 'day' : 'dark';
-      if (t !== stageTone) { stageTone = t; retone(); }
+      if (t !== stageTone) { stageTone = t; sec.classList.toggle('is-day', t === 'day'); retone(); }
     };
     measure(); fades();
     if (reduce) replay.hidden = true;
@@ -152,7 +159,7 @@
       const gap = now - last; last = now;
       const dt = Math.min(.05, gap / 1000), to = goal();
       if (reduce) q = HOLD.reduce((b, h, i) => (Math.abs(to - i) < Math.abs(to - b) ? i : b), 0);
-      else q += (to - q) * (1 - Math.exp(-dt * 7));
+      else q += (to - q) * (1 - Math.exp(-dt * (upright.matches ? 3.6 : 7)));
       if (Math.abs(to - q) < .0004) q = to;
       px += (tx - px) * (1 - Math.exp(-dt * 4)); py += (ty - py) * (1 - Math.exp(-dt * 4));
       if (!reduce) { clock += dt; if (rise < 1 && q < .5) rise = Math.min(1, rise + dt * (1 - RISE0) / SECS); }
@@ -163,7 +170,7 @@
       const calm = q === to && rise >= 1 && Math.abs(tx - px) < .004;
       odd = !odd;
       if (calm && (odd || (reduce && T.done === q + ':' + canvas.clientWidth + ':' + canvas.clientHeight))) return;
-      const st = window.DTower.state(q, clock, rise, window.DTower.frame(!narrow.matches));
+      const st = window.DTower.state(q, clock, rise, window.DTower.frame(upright.matches ? 'top' : 'side'));
       st.cam.az += px * .05; st.cam.eye -= py * 1.6;
       T.render(st); drawMarks(st);
       T.done = q + ':' + canvas.clientWidth + ':' + canvas.clientHeight;
@@ -176,9 +183,9 @@
     const start = () => {
       try { T = window.DTower.create(canvas, { small: narrow.matches }); } catch (e) { console.warn(e); T = null; }
       if (!T) { plain(); window.addEventListener('scroll', () => { q = goal(); fades(); if (stageTone !== 'dark') { stageTone = 'dark'; retone(); } }, { passive: true }); return; }
-      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); T = null; plain(); css(dayV, 'opacity', '0'); css(dim, 'opacity', '1'); });
+      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); T = null; plain(); css(dayV, 'opacity', '0'); css(dim, 'opacity', '1'); sec.classList.remove('is-day'); stageTone = 'dark'; retone(); });
       q = goal(); if (q > .5) rise = 1;
-      const st = window.DTower.state(q, clock, rise, window.DTower.frame(!narrow.matches));
+      const st = window.DTower.state(q, clock, rise, window.DTower.frame(upright.matches ? 'top' : 'side'));
       try { T.render(st); } catch (e) { console.warn(e); T = null; plain(); return; }
       root.classList.add('gl');
       new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; wake(); }).observe(view);

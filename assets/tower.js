@@ -531,7 +531,7 @@ window.DTower = (() => {
     const resize = () => {
       const cw = canvas.clientWidth, ch = canvas.clientHeight;
       if (!cw || !ch) return false;
-      let k = Math.min(window.devicePixelRatio || 1, 2) * quality;
+      let k = Math.min(window.devicePixelRatio || 1, small ? 3 : 2) * quality;
       const cap = small ? 1.5e6 : 3.1e6;
       k = Math.min(k, Math.sqrt(cap * quality / (cw * ch)));
       const w = Math.max(2, Math.round(cw * k)), h = Math.max(2, Math.round(ch * k));
@@ -644,7 +644,7 @@ window.DTower = (() => {
   const DUSK = SKY.dusk, DARK = SKY.dark, DAWN = SKY.dawn;
   function state(q, time, rise, box) {
     // rise: 0..1 progress of the opening time-lapse; box: how the tower sits in the frame
-    const e = rise < 1 ? rise : 1, wide = box.wide;
+    const e = rise < 1 ? rise : 1;
     const back = ramp(.18, .46, q), again = clamp((q - .44) / .48), ana = ramp(.30, .46, q);
     const s0 = N * e;
     const s = q < .44 ? s0 * (1 - back) : N * (again * (2 - again) * .35 + again * .65);
@@ -659,8 +659,8 @@ window.DTower = (() => {
     const fitEnd = box.fit, tall = 64;
     const cam = {
       x: mix(0, 1.2, z), cx: box.cx, eye: mix(5, 15, z),
-      fit: mix(wide ? 30 : 34, fitEnd, z),
-      mid: mix(wide ? 15.6 : 6, box.mid, z),
+      fit: mix(box.near, fitEnd, z),
+      mid: mix(box.nearMid, box.mid, z),
       az: -.62 + .16 * z + .22 * ramp(.3, 1, q) - .55 * ramp(1.2, 2, q) + .62 * ramp(2.1, 3, q) + .012 * Math.sin(time * .21)
     };
     return {
@@ -674,8 +674,9 @@ window.DTower = (() => {
     };
   }
 
-  // how the tower sits in the frame, wide screens and phones
-  const frame = wide => (wide ? { wide, cx: .36, fit: 78, mid: 40.4 } : { wide, cx: .04, fit: 96, mid: 20 });
+  // how the tower sits in the frame: beside the words, or in a picture of its own above them (phones held upright)
+  const FRAME = { side: { cx: .36, near: 30, nearMid: 15.6, fit: 78, mid: 40.4 }, top: { cx: .07, near: 31, nearMid: 14.2, fit: 73, mid: 34.4 } };
+  const frame = kind => FRAME[kind];
 
   return { create, state, frame, bend, move, N, TIERS, SV, SH };
 })();

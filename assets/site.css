@@ -1,7 +1,7 @@
 /* dobse.com */
 :root {
   --blue: #0070c0; --ink: #0b1524; --ink2: #46566a; --ink3: #5f6e82; --line: #dbe3eb; --mist: #f2f6fa; --night: #050c17;
-  --pad: clamp(20px, 5.2vw, 84px); --max: 1360px; --bar: 76px; --gap: clamp(96px, 12vw, 184px);
+  --pad: max(clamp(20px, 5.2vw, 84px), calc(env(safe-area-inset-left, 0px) + 8px), calc(env(safe-area-inset-right, 0px) + 8px)); --max: 1360px; --bar: 76px; --gap: clamp(96px, 12vw, 184px);
   --sans: "Wanted Sans Variable", "Wanted Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
@@ -66,6 +66,7 @@ figcaption { font-size: 14px; line-height: 1.65; color: var(--ink3); }
 .bar[data-tone="day"] .bar__logo:hover { background: none; }
 .bar[data-tone="day"] .bar__lang, .bar[data-tone="light"] .bar__lang { border-color: rgba(11, 21, 36, .24); }
 .bar[data-tone="light"] { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+.bar[data-tone="night"] { background: rgba(7, 19, 38, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .bar[data-tone="blue"] { background: rgba(0, 112, 192, .84); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 
 /* ---------- opening ---------- */
@@ -316,13 +317,7 @@ figcaption th:first-child, figcaption td:first-child { text-align: left; padding
   .bar.open .bar__menu i { transform: translateY(4px) rotate(45deg); }
   .bar.open .bar__menu i + i { transform: translateY(-4px) rotate(-45deg); }
 
-  .stage__dim { background: linear-gradient(180deg, rgba(4, 10, 20, .34) 0, rgba(4, 10, 20, 0) 18%, rgba(4, 10, 20, 0) 34%, rgba(4, 10, 20, .74) 64%, rgba(4, 10, 20, .92) 100%); }
-  .stage__day { background: linear-gradient(180deg, rgba(238, 245, 250, 0) 28%, rgba(238, 245, 250, .84) 57%, rgba(238, 245, 250, .985) 70%, rgba(238, 245, 250, .985) 100%); }
-  .beat__in { align-items: flex-end; padding-bottom: 66px; }
-  .beat__text { width: 100%; }
-  .beat__text h1 { font-size: clamp(34px, 9.6vw, 46px); }
-  .beat__text h2 { font-size: clamp(32px, 8.8vw, 42px); }
-  .beat__text p { margin-top: 16px; font-size: 16px; line-height: 1.68; }
+  .beat__text p { margin-top: 14px; font-size: 16px; line-height: 1.68; }
   .acts { margin-top: 22px; gap: 22px; }
   .btn { min-height: 50px; padding: 0 26px; }
   .beat .scale { margin-top: 18px; }
@@ -388,7 +383,61 @@ figcaption th:first-child, figcaption td:first-child { text-align: left; padding
   .mates ul { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .foot p:last-child { margin-left: 0; }
   .end { padding-top: 124px; background: linear-gradient(#071326 32%, rgba(7, 19, 38, 0) 60%), url(night.jpg) 69% 100% / auto 72% no-repeat #071326; }
-  .foot { margin-top: 330px; }
+  /* the last lines stand on plain ground, below the picture */
+  .foot { margin-top: 330px; max-width: none; padding-top: 8px; background: #071326; gap: 6px 26px; }
+  .foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 96px; background: linear-gradient(rgba(7, 19, 38, 0), #071326); }
+}
+
+/* phones held upright: the picture keeps the top of the screen, the words pass below it and never over it */
+@property --panel { syntax: "<color>"; inherits: true; initial-value: #07101f; }
+@media (max-width: 860px) and (orientation: portrait) {
+  .stage { --pic: 44vh; --pic: 44svh; --panel: #07101f; background: var(--panel); transition: --panel .5s, color .5s; }
+  .stage.is-day { --panel: #eef5fa; color: var(--ink); }
+  .stage__view { height: var(--pic); z-index: 3; overflow: visible; }
+  .stage__view::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(transparent, var(--panel)); pointer-events: none; }
+  .stage__view::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 24px; background: linear-gradient(var(--panel), transparent); pointer-events: none; }
+  .stage__dim { background: linear-gradient(180deg, rgba(4, 10, 20, .5) 0, rgba(4, 10, 20, 0) 36%); }
+  .stage__day { display: none; }
+  .stage__note { bottom: 4px; }
+  .stage__note > span { max-width: 8.4em; line-height: 1.45; }
+  .beats { margin-top: 0; z-index: 1; }
+  .beat, .beat--hero { height: auto; min-height: 78vh; min-height: 78svh; }
+  .beat--day { min-height: calc(100vh - var(--pic)); min-height: calc(100svh - var(--pic)); }
+  .beat__in { position: static; display: block; height: auto; padding: 20px var(--pad) 40px; }
+  .beat__text { width: auto; }
+  .beat__text h1 { font-size: clamp(32px, 9.1vw, 58px); }
+  .beat__text h2 { font-size: clamp(32px, 8.8vw, 52px); }
+  .beat .beat__text { color: inherit; }
+  .beat .beat__text p { color: rgba(255, 255, 255, .86); transition: color .5s; }
+  .is-day .beat .beat__text p { color: #2b3b4f; }
+}
+
+/* phones on their side: words left, picture right, as on a wide screen */
+@media (max-width: 860px) and (orientation: landscape) {
+  .beat__in { padding-bottom: 20px; }
+  .beat__text { width: 52%; }
+  .beat__text h1, .beat__text h2 { font-size: clamp(24px, 8.4vh, 42px); }
+  .beat__text p { margin-top: 10px; font-size: 14px; line-height: 1.6; }
+  .acts, .beat .scale { margin-top: 14px; }
+  .btn { min-height: 44px; }
+  .stage__note { left: auto; bottom: 8px; flex-direction: column-reverse; align-items: flex-end; gap: 0; text-align: right; }
+  .stage__note > span { max-width: 8.4em; }
+  .bar__nav { flex-direction: row; flex-wrap: wrap; align-content: center; gap: 4px 30px; padding: 70px var(--pad) 24px; }
+  .bar__nav a { font-size: 26px; padding: 8px 0; }
+}
+/* the same, when the browser's own bars leave very little height */
+@media (max-width: 860px) and (orientation: landscape) and (max-height: 330px) {
+  :root { --bar: 54px; }
+  .beat__in { padding-bottom: 10px; }
+  .beat__text { width: 54%; }
+  .beat__text h1, .beat__text h2 { font-size: 20px; line-height: 1.26; }
+  .beat__text p { margin-top: 7px; font-size: 12.5px; line-height: 1.5; }
+  .acts, .beat .scale { margin-top: 10px; }
+  .acts { flex-wrap: nowrap; gap: 18px; white-space: nowrap; }
+  .btn { min-height: 40px; padding: 0 20px; }
+  html[data-lang="en"] .beat--hero .beat__text { width: 50%; }
+  .beat--hero h1 [lang="en"] br { display: none; }
+  html[data-lang="en"] .beat--hero .beat__text p { font-size: 12px; line-height: 1.46; }
 }
 @media (max-height: 640px) and (min-width: 861px) {
   .beat__text h1 { font-size: 44px; }
