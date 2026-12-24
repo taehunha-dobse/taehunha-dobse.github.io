@@ -1,0 +1,24 @@
+The files in this folder are unmodified copies of open-source releases.
+
+tesseract.min.js, worker.min.js
+  Tesseract.js 5.1.1, Apache License 2.0
+  https://github.com/naptha/tesseract.js
+  They also contain:
+    regenerator-runtime, Copyright (c) 2014-present, Facebook, Inc., MIT License
+      https://github.com/facebook/regenerator/blob/main/LICENSE
+    buffer (The buffer module from node.js, for the browser), Feross Aboukhadijeh, MIT License
+      https://github.com/feross/buffer
+    ieee754, Feross Aboukhadijeh, BSD-3-Clause License
+      https://github.com/feross/ieee754
+    zlib.js 2012, imaya, MIT License
+      https://github.com/imaya/zlib.js
+
+tesseract-core-lstm.wasm.js, tesseract-core-simd-lstm.wasm.js
+  tesseract.js-core 5.1.1 (Tesseract OCR compiled to WebAssembly), Apache License 2.0
+  https://github.com/naptha/tesseract.js-core
+
+eng.traineddata.gz
+  Tesseract English data, 4.0.0 best, integer version (@tesseract.js-data/eng), Apache License 2.0
+  https://github.com/tesseract-ocr/tessdata_best
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
