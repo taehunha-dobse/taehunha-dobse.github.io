@@ -96,7 +96,7 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .opt[aria-checked=true] .ring, .opt[aria-pressed=true] .ring { opacity: 1; --p: 360deg; transition: --p .32s ease-out; }
 
 /* ── 1면 ──────────────────────────────────────────────── */
-.home { max-width: 1240px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom)); }
+.home { max-width: 1240px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .folio { display: flex; flex-wrap: wrap; gap: 2px 18px; justify-content: space-between; font-size: 14px; color: var(--ink-2); border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
 .folio i { font-style: normal; } .folio button { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; padding: 0 4px; margin: -5px 0; }
 .mast { position: relative; display: grid; place-items: center; margin: 10px 0 16px; padding: 10px; border: 10px solid; border-image: var(--orn) 10 / 10px round; background: var(--waves); }
@@ -319,25 +319,49 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 
 @media (max-width: 759px), (max-height: 539px) { .lockup, .clock .prn, .tool.er { display: none; } .tool { min-width: 0; font-size: 15px; } .meta, .meta b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .meta { font-size: 13px; } }
 @media (max-width: 759px) and (min-height: 605px), (max-width: 359px) { /* 세운 휴대전화: 열쇠는 번호 아래에 온 너비로 싣는다 */
-  .now { min-height: 80px; grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .now { min-height: 90px; grid-template-columns: 40px minmax(0, 1fr) 40px; } .now.long p { font-size: 15px; line-height: 1.24; }
   .now p { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "b n c" "t t t"; gap: 4px 9px; align-content: center; line-height: 1.32; }
   .now p b { grid-area: b; font-size: 15px; padding: 3px 7px 4px; } .now p small { grid-area: n; } .now p .cho { grid-area: c; } .now p span { grid-area: t; }
 }
-@media (max-width: 559px) and (max-height: 604px) { /* 키가 작은 휴대전화: 자판 아랫줄까지 한 화면에 */
-  .now { min-height: 50px; grid-template-columns: 36px minmax(0, 1fr) 36px; } .now p { font-size: 16px; line-height: 1.28; gap: 3px 8px; padding: 3px 0 4px; } .now p b { font-size: 14px; padding: 3px 6px 4px; } .field, .keys { gap: 5px; } .tool { min-height: 40px; } .keys button { height: 41px; }
+@media (max-width: 559px) and (max-height: 604px) { /* 키가 작은 휴대전화. 글자를 크게 보는 아이폰의 사파리는 위아래 막대를 빼면 높이가 498뿐이다. 도구를 머리 줄로 올리고 남는 자리를 자판과 판에 준다 */
+  .play { padding: calc(2px + env(safe-area-inset-top)) 10px max(7px, env(safe-area-inset-bottom)); }
+  .field, .keys { gap: 5px; } .keys { margin-top: auto; } .keys button { height: clamp(38px, calc((100dvh - 360px) / 3), 50px); }
+  .head { min-height: 42px; }
+  .now { min-height: 54px; } .now p { font-size: 16px; line-height: 1.36; }
+  .play:not(.vs) .tools { top: -42px; }
+  .play.vs { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 3px 8px; } .play.vs > .field { grid-column: 1 / -1; } .play.vs .meta { display: none; } .play.vs .head { grid-template-columns: auto 0 auto; gap: 0; }
+  .score { margin: 0; gap: 2px 8px; } .score .photo, .score canvas { display: none; } .side { font-size: 13px; gap: 6px; } .side b { font-size: 25px; } .score .left { font-size: 21px; } .bar { height: 9px; }
+  .play.vs .tool { min-height: 36px; padding: 2px 6px 3px; font-size: 14px; } .play.vs .keys button { height: clamp(38px, calc((100dvh - 372px) / 3), 48px); }
 }
 @media (max-width: 759px) and (min-height: 750px) { /* 키가 큰 휴대전화: 남는 자리에 엇갈린 열쇠를 함께 보여 준다 */
   .cross { order: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; min-height: 42px; padding: 3px 8px 4px; font-size: 15px; line-height: 1.35; color: var(--ink-2); border-bottom: 1px solid #26211b66; }
   .cross b { color: var(--ink); white-space: nowrap; } .cross span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .keys button { height: 50px; }
 }
 @media (min-width: 560px) and (max-height: 539px) { /* 휴대전화를 눕히면 판은 왼쪽, 열쇠와 자판은 오른쪽 */
-  .play { height: 100dvh; min-height: 0; padding: 2px 14px 10px; }
+  .play { --l: max(14px, env(safe-area-inset-left)); --r: max(14px, env(safe-area-inset-right)); height: 100dvh; min-height: 0; padding: 2px var(--r) max(10px, env(safe-area-inset-bottom) - 6px) var(--l); }
+  .play:not(.vs) .head { position: absolute; z-index: 2; top: 2px; right: var(--r); left: calc(var(--l) + var(--side) + 16px); } .play:not(.vs) .now { margin-top: 42px; } /* 머리 줄도 오른쪽으로. 판은 종이 높이를 다 쓴다 */
   .field { display: grid; grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 6px 16px; }
   .board { grid-area: 1 / 1 / 4 / 2; }
-  .now, .tools, .keys { grid-column: 2; max-width: none; } .now { min-height: 48px; } .now p { font-size: 17px; line-height: 1.3; }
+  .now, .tools, .keys { grid-column: 2; max-width: none; } .now { min-height: 56px; } .now p { font-size: 17px; line-height: 1.3; }
   .keys { grid-row: 3; align-self: end; gap: 5px; } .keys button { height: min(46px, 13.2vh); max-width: none; }
   .play.vs { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 16px; } .play.vs > .field { grid-column: 1 / -1; }
   .score { margin: 0; max-width: none; } .score .photo { display: none; } .side b { font-size: 27px; }
+}
+@media (min-width: 560px) and (max-height: 319px) { /* 눕힌 휴대전화의 사파리: 막대를 빼면 높이가 260쯤이다 */
+  .field { gap: 5px 16px; } .now { min-height: 48px; } .now p { font-size: 16px; line-height: 1.25; } .keys button { height: clamp(34px, calc((100dvh - 128px) / 3), 44px); }
+  .play:not(.vs) .tools { top: 0; }
+  .play.vs .head { min-height: 38px; } .play.vs .tool { min-height: 32px; padding: 1px 8px 2px; } .play.vs .keys { gap: 4px; } .play.vs .keys button { height: clamp(26px, calc((100dvh - 172px) / 3), 40px); }
+}
+@media (max-width: 559px) and (max-height: 604px), (min-width: 560px) and (max-height: 539px) { /* 낮은 화면은 모두: 열쇠는 번호부터 글자 수까지 한 줄로 흐르게 싣고, 세 줄이 되면 작은 활자로 */
+  .now { grid-template-columns: 34px minmax(0, 1fr) 34px; } .now p { display: block; align-self: center; padding: 1px 0 2px; } .now p b { display: inline-block; font-size: 14px; padding: 2px 6px 4px; margin-right: 7px; } .now p small { margin-left: 6px; } .now p .cho { font-size: 20px; margin-left: 6px; }
+  .now.long p { font-size: 13.5px; line-height: 1.24; padding: 1px 0; } .now.long p b { font-size: 12.5px; padding: 1px 5px 2px; } .now.long p small { font-size: 12.5px; }
+}
+@media (max-width: 559px) and (max-height: 604px), (min-width: 560px) and (max-height: 319px) { /* 더 낮으면 도구를 머리 줄 가운데로 올린다 */
+  .head { gap: 4px; } .back { min-width: 34px; min-height: 42px; } .back span { display: none; } .clock time { font-size: 23px; min-width: 2.6em; } .clock button { width: 34px; height: 42px; }
+  .play:not(.vs) .meta { visibility: hidden; }
+  .play:not(.vs) .tools { position: absolute; z-index: 2; left: 38px; right: 100px; width: auto; margin: 0; gap: 2px; }
+  .play:not(.vs) .tool { flex-direction: column; gap: 3px; min-height: 42px; padding: 2px 0 1px; border: 0; font-size: 12px; line-height: 1; } .play:not(.vs) .tool svg { width: 19px; height: 19px; }
+  .play:not(.vs) .menu { bottom: auto; top: calc(100% + 3px); }
 }
 @media (min-width: 760px) and (min-height: 540px) {
   .play { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(250px, 36%); gap: 4px 24px; height: 100dvh; min-height: 0; padding: 8px 26px 24px; margin-right: 16px; }
@@ -346,7 +370,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
   .play.vs > .head { grid-column: 1; } .play.vs > .score { grid-column: 2; max-width: none; margin: 0 0 6px; padding-bottom: 7px; border-bottom: 3px double var(--ink); align-content: end; }
   .head { gap: 4px 18px; border-bottom: 3px double var(--ink); padding-bottom: 6px; margin-bottom: 6px; }
   .lockup { font-size: 27px; } .lockup i { width: 37px; height: 37px; }
-  .now { order: 0; min-height: 58px; } .now p { font-size: 19px; }
+  .now { order: 0; min-height: 65px; } .now p { font-size: 19px; }
   .now, .tools { max-width: max(var(--side), 470px); }
   .clues { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 0; border-left: 1px solid #26211b77; padding-left: 22px; margin-left: -2px; }
   .clues section { overflow: auto; scrollbar-width: thin; scrollbar-color: #26211b77 #0000; min-height: 0; }
@@ -376,7 +400,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 }
 
 /* ── 배달과 장 넘기기 ──────────────────────────────────── */
-.arrive { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: radial-gradient(120% 90% at 70% 0, #2b5c49, transparent 70%), var(--grain, none), var(--desk); }
+.arrive { position: fixed; inset: 0; z-index: 100; overflow: hidden; box-shadow: 0 170px 0 var(--desk); background: radial-gradient(120% 90% at 70% 0, #2b5c49, transparent 70%), var(--grain, none), var(--desk); }
 .arrive .fall { position: absolute; inset: 0; transform-origin: 50% 25vh; }
 .arrive .up { position: absolute; inset: 0 0 auto; overflow: hidden; } .arrive .low { position: absolute; inset: auto 0 0; overflow: hidden; transform-origin: 50% 0; backface-visibility: hidden; }
 .arrive .low::after { content: ""; position: absolute; inset: 0; background: #140d05; opacity: 0; animation: lit .46s .44s ease-out backwards; }
@@ -395,7 +419,7 @@ html[data-turn=back]::view-transition-old(root) { animation: under .5s ease-out 
 @keyframes under { from { filter: brightness(.6); } }
 
 /* 밤에는 스탠드를 켜고 읽는다 */
-@media (prefers-color-scheme: dark) { body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; background: radial-gradient(115% 85% at 68% 4%, #ffcf7a10, #1f130326 45%, #0e070066 100%); } .slip { filter: brightness(.87); } }
+@media (prefers-color-scheme: dark) { body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; background: radial-gradient(115% 85% at 68% 4%, #ffcf7a10, #1f130326 45%, #0e070066 100%); box-shadow: 0 170px 0 #0e070066; } /* 그림자는 사파리 아래 막대 뒤까지 그늘을 잇는다 */ .slip { filter: brightness(.87); } }
 
 /* ── 책상 위에 올려놓는 종이(대화상자) ──────────────────────── */
 dialog { border: 0; padding: 0; background: none; margin: auto; max-width: min(94vw, 560px); width: 100%; max-height: 94dvh; color: inherit; overflow: visible; }
@@ -405,11 +429,12 @@ dialog::backdrop { background: #0d1f18a8; }
 .slip h2 { font-size: 30px; margin-bottom: 8px; } .slip .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .slip .acts .btn { flex: 1 1 auto; }
 .extra { text-align: center; } .extra .top { display: flex; justify-content: center; align-items: center; gap: 12px; white-space: nowrap; border-bottom: 3px double var(--ink); padding-bottom: 8px; margin-bottom: 14px; font-size: 15px; }
 .extra .top b { font: 400 38px/1 var(--title); padding: 4px 12px 8px; letter-spacing: .16em; text-indent: .16em; }
+@media (max-width: 379px) { .extra .top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; white-space: normal; font-size: 14px; line-height: 1.35; } .extra .top b { font-size: 34px; white-space: nowrap; } } /* 좁은 화면: 날짜는 두 줄로 */
 .extra h2 { font-size: clamp(34px, 9vw, 50px); line-height: 1.12; margin-bottom: 6px; }
 .extra .big { font: 400 62px/1.05 var(--title); } .extra .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0; margin: 12px 0; font-size: 16px; } .extra .facts b { font-size: 18px; }
-.extra .sealbox { position: relative; height: 0; z-index: 1; } .extra .seal { position: absolute; right: 0; top: -14px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; }
+.extra .sealbox { position: relative; height: 0; z-index: 1; } .extra .seal { position: absolute; right: 0; top: -14px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; } @media (max-width: 379px) { .extra .seal { right: -14px; top: -20px; scale: .86; } }
 @keyframes thump { from { opacity: 0; transform: scale(2.1); } }
-.extra .pair { display: flex; justify-content: center; gap: 34px; align-items: center; margin: 12px 0; } .extra .pair .photo { margin: 0 auto 8px; } .extra .pair b { font: 400 52px/1 var(--title); display: block; } .extra .pair .mug { position: relative; } .extra .pair .mug .photo { opacity: .42; outline: 0; } .extra .pair .mug .stamp { position: absolute; left: 50%; top: 44%; margin: -46px 0 0 -46px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; } .extra .pair .a { color: var(--blue); } .extra .pair .b { color: var(--red); }
+.extra .pair { display: flex; justify-content: center; gap: clamp(10px, 6vw, 34px); align-items: center; margin: 12px 0; } .extra .pair > * { flex: none; white-space: nowrap; } .extra .pair .photo { margin: 0 auto 8px; } .extra .pair b { font: 400 52px/1 var(--title); display: block; } .extra .pair .mug { position: relative; } .extra .pair .mug .photo { opacity: .42; outline: 0; } .extra .pair .mug .stamp { position: absolute; left: 50%; top: 44%; margin: -46px 0 0 -46px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; } .extra .pair .a { color: var(--blue); } .extra .pair .b { color: var(--red); }
 .setrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid #26211b55; padding: 6px 0; gap: 0 14px; }
 .listall { display: grid; gap: 16px; } .listall .clues { display: block; }
 .scrap { padding: 16px 16px 20px; } .scrap .pic { display: grid; place-items: center; min-height: 220px; } .scrap img { display: block; max-width: 100%; width: auto; height: auto; max-height: min(calc(100dvh - 250px), 640px); }
@@ -4226,10 +4251,10 @@ const Play = (() => {
     const f = V.field, n = G.n, lying = getComputedStyle(f).display === 'grid'; // 눕힌 휴대전화에서는 열쇠와 자판이 판 옆으로 간다
     V.board.style.display = 'none';
     const kids = lying ? [] : [...f.children].filter(e => e.offsetHeight && getComputedStyle(e).position !== 'absolute' && getComputedStyle(e).position !== 'fixed');
-    const used = kids.reduce((a, e) => a + e.offsetHeight + 8, 0) + 4, w = lying ? f.clientWidth * .46 : f.clientWidth - 8, hh = f.clientHeight - used;
+    const gap = parseFloat(getComputedStyle(f).rowGap) || 0, used = kids.reduce((a, e) => a + e.offsetHeight + gap, 0) + 4, w = lying ? f.clientWidth * .46 : f.clientWidth - 8, hh = f.clientHeight - used;
     V.board.style.display = '';
     const over = $$('section', V.clues).reduce((a, s) => Math.max(a, $('ol', s).offsetHeight + 40), 0); V.two.hidden = true; V.two.hidden = V.clues.clientHeight - over < 136; // 자리가 남을 때만 토막 기사를 싣는다
-    const side = Math.max(n, Math.floor(Math.max(Math.min(w, 236), Math.min(w, hh, 680)) / n) * n);
+    const side = Math.max(n, Math.floor(Math.max(Math.min(w, 236, n * (lying ? 16 : 26)), Math.min(w, hh, 680)) / n) * n); // 화면이 낮으면 판이 줄어들고, 자판은 늘 화면 안에 남는다
     if (side === V.side) return;
     V.side = side; V.root.style.setProperty('--side', side + 'px'); V.root.style.setProperty('--u', (U * n / side).toFixed(3));
     Paper.printGrid(V.print, G.p, side);
@@ -4562,7 +4587,7 @@ const Play = (() => {
       if (G.bad[i] && !hide) { const x = i % p.n, y = i / p.n | 0; mark(Paper.stroke((x + .86) * U, (y + .12) * U, (x + .14) * U, (y + .88) * U, i, .02), 'x').dataset.x = i; }
     }
     V.nowB.textContent = label(w); V.nowN.textContent = `${w.cells.length}글자`;
-    if (V.nowT.textContent !== (hide ? '' : w.c)) V.nowT.textContent = hide ? '' : w.c;
+    if (V.nowT.textContent !== (hide ? '' : w.c)) { V.nowT.textContent = hide ? '' : w.c; V.now.classList.remove('long'); const lines = V.nowT.offsetHeight / parseFloat(getComputedStyle(V.nowT).lineHeight); if (lines > 2.6 || V.nowN.getBoundingClientRect().top - V.nowB.getBoundingClientRect().top > 36) V.now.classList.add('long'); } // 세 줄이 되는 긴 열쇠는 작은 활자로 줄인다. 열쇠 자리의 높이가 바뀌면 판이 흔들린다
     V.nowC.textContent = G.help.cho[w.i] ? (p.lang === 'ko' ? XW.chosung(w.w) : w.w[0] + '…') : '';
     const cross = p.at[G.cur][1 - G.dir], bx = beyond();
     V.cross.style.visibility = bx && !hide ? '' : 'hidden'; if (bx) { V.crossB.textContent = `${bx.i === cross ? '엇갈린' : '다음'} ${label(bx)}`; V.crossT.textContent = hide ? '' : bx.c; }
