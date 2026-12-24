@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>카트미터</title>
 <meta name="description" content="가격표를 비추면 합계가 쌓이고, 목표 금액을 넘기면 알려 줍니다.">
 <meta property="og:title" content="카트미터">
 <meta property="og:description" content="가격표를 비추면 합계가 쌓이고, 목표 금액을 넘기면 알려 줍니다.">
 <meta property="og:image" content="https://www.dobse.com/cartmeter/icon-512.png">
-<meta name="theme-color" content="#1A1A4A">
+<meta name="theme-color" content="#2a2272">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="카트미터">
@@ -18,43 +18,100 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 숫자 0~9. 이 앱에 쓰려고 그린 글자다 (dobse 로고처럼 가운데에 가는 줄이 있다) -->
+<svg class="defs" aria-hidden="true"><symbol id="strip" viewBox="0 0 66 1280"></symbol></svg>
+
 <header id="meter">
-  <div class="row">
-    <div><small>합계</small><b id="total">0</b><span class="won">원</span></div>
-    <button id="budgetBtn" class="ghost"><small>목표</small><span id="budget">설정</span></button>
+  <div id="tank">
+    <div id="face">
+      <div class="txt">
+        <p class="top"><b>카트미터</b><span class="goal"></span></p>
+        <p class="num" aria-hidden="true"></p>
+        <p class="left" id="left"></p>
+      </div>
+    </div>
+    <div id="limit"></div>
+    <div id="wet" aria-hidden="true"></div>
+    <svg id="skin" aria-hidden="true"><path/></svg>
   </div>
-  <div class="bar"><i id="fill"></i></div>
-  <div id="left" class="left">목표 금액을 정해 주세요</div>
+  <output id="total" class="sr">0</output>
+  <button id="budgetBtn" aria-label="목표 금액 정하기"></button>
 </header>
 
-<section id="cam">
+<section id="cam" aria-label="가격표 읽기">
   <video id="video" playsinline muted autoplay></video>
-  <div id="guide"><span></span></div>
-  <div id="status">카메라 켜는 중…</div>
-  <button id="pauseBtn" class="chip">일시정지</button>
-  <button id="modeBtn" class="chip mode">AI</button>
-  <button id="shotBtn" class="shot" aria-label="찍기"><span></span></button>
+  <div id="guide"><i></i><i></i><i></i><i></i></div>
+  <div id="modes" role="group" aria-label="읽는 방법" hidden>
+    <button data-m="ai">사진 찍기</button><button data-m="ocr">숫자 자동</button>
+  </div>
+  <div class="keys2">
+    <button id="torchBtn" aria-pressed="false" hidden>조명</button>
+    <button id="pauseBtn" hidden>쉬기</button>
+  </div>
+  <p id="status" role="status">카메라 켜는 중…</p>
 </section>
 
-<div id="toast" hidden>
-  <span id="toastMsg"></span>
-  <button id="altBtn" class="chip">다른 숫자</button>
-  <button id="undoBtn" class="chip warn">취소</button>
-</div>
-<div id="alts" hidden></div>
-
 <main>
-  <div class="listhead">
-    <span id="count">0개</span>
-    <span>
-      <button id="addBtn" class="chip">+ 직접 입력</button>
-      <button id="shareBtn" class="chip">기록</button>
-      <button id="setBtn" class="chip">설정</button>
-      <button id="resetBtn" class="chip warn">새 장보기</button>
-    </span>
+  <div class="head"><h2>장바구니</h2><span id="count">0개</span></div>
+  <div id="empty">
+    <svg viewBox="84 122 350 296" aria-hidden="true"><path class="w" d="M188.8 262H393.3L375 330H205Z"/><path class="c" d="M112 150H160L205 330H375L405 205H174"/><circle cx="225" cy="382" r="24"/><circle cx="355" cy="382" r="24"/></svg>
+    <p><b id="emptyMsg">가격표를 네모 안에 비추면 저절로 담겨요</b><span>목표 금액을 정하면 위에서 차오르는 게 보여요.</span></p>
   </div>
   <ul id="list"></ul>
 </main>
+
+<div id="toast" hidden>
+  <p id="toastMsg" role="status"></p>
+  <div id="alts"></div>
+  <button id="undoBtn">취소</button>
+</div>
+
+<nav id="dock" aria-label="메뉴">
+  <button id="addBtn">직접 입력</button>
+  <button id="pastBtn">기록</button>
+  <button id="shotBtn" aria-label="찍기"><span></span></button>
+  <button id="setBtn">설정</button>
+  <button id="endBtn">마치기</button>
+</nav>
+
+<!-- 숫자판: 직접 입력 · 고치기 · 목표 금액이 함께 쓴다 -->
+<dialog id="pad" class="sheet" aria-labelledby="padTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="padTitle"></h2><button class="x">닫기</button></div>
+  <input id="padName" type="text" autocomplete="off" enterkeyhint="done" maxlength="60" aria-label="상품 이름" placeholder="상품 이름 (안 써도 돼요)">
+  <output id="padNum"></output>
+  <div id="padChips" class="chips"></div>
+  <div class="keys">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="00">00</button><button data-k="0">0</button><button data-k="x" aria-label="한 자리 지우기">지움</button>
+  </div>
+  <div class="acts"><button id="padDel" class="line"></button><button id="padOk" class="main"></button></div>
+</div></dialog>
+
+<dialog id="end" class="sheet" aria-labelledby="endTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="endTitle">오늘 장보기</h2><button class="x">닫기</button></div>
+  <p class="num big" id="endNum"></p>
+  <p id="endMsg"></p>
+  <div class="acts col"><button id="endOk" class="main">기록에 남기고 새로 시작</button></div>
+</div></dialog>
+
+<dialog id="past" class="sheet tall" aria-labelledby="pastTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="pastTitle">지난 장보기</h2><button class="x">닫기</button></div>
+  <div id="pastBody"></div>
+</div></dialog>
+
+<dialog id="set" class="sheet tall" aria-labelledby="setTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="setTitle">설정</h2><button class="x">닫기</button></div>
+  <h3>상품 이름까지 읽기</h3>
+  <p>서버 암호를 넣으면 가격표를 찍어 상품 이름, 가격, 행사를 한 번에 읽습니다. 암호가 없으면 숫자만 읽습니다.</p>
+  <label>서버 암호<input id="setToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>서버 주소<input id="setServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label class="sw"><span>담을 때 소리 내기</span><input id="setSound" type="checkbox" role="switch"></label>
+  <div id="howto"><h3>앱처럼 쓰기</h3><p id="howtoMsg"></p></div>
+  <p class="note">장보기 기록은 이 휴대폰에만 저장됩니다.</p>
+  <div class="acts col"><button id="setOk" class="main">저장</button></div>
+</div></dialog>
 
 <script src="lib/tesseract.min.js" defer></script>
 <script src="app.js" defer></script>
