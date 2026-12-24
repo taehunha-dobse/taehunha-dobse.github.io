@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dobse — 초고층 건물 시공 중 변위 관리</title>
+<meta name="description" content="dobse는 초고층 건물의 시공 중 변위(기둥 축소량·수직도)를 예측하고 관리하는 전문 컨설팅 회사입니다. 정밀 시공단계해석 asap, 콘크리트 장기거동 시험, 현장 모니터링.">
+<meta name="theme-color" content="#0a1a33">
+<link rel="canonical" href="https://www.dobse.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dobse">
+<meta property="og:url" content="https://www.dobse.com/">
+<meta property="og:title" content="dobse — 초고층 건물 시공 중 변위 관리">
+<meta property="og:description" content="건물이 올라가는 동안 높이는 줄어들고 기울기는 증가합니다. 독자 기술과 20년 넘는 프로젝트 경험으로 예측하고, 측정하고, 바로잡아 줍니다.">
+<meta property="og:image" content="https://www.dobse.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script defer src="assets/gl.js"></script>
+<script defer src="assets/tower.js"></script>
+<script defer src="assets/model.js"></script>
+<script defer src="assets/projects.js"></script>
+<script defer src="assets/city.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#why"><span lang="ko">본문 바로가기</span><span lang="en">Skip to content</span></a>
+
+<header class="bar" id="bar" data-tone="dark">
+  <a class="bar__logo" href="#top" aria-label="dobse"><img src="assets/dobse-logo.png" alt="dobse" width="1213" height="332"></a>
+  <nav class="bar__nav" id="nav" aria-label="Main">
+    <a href="#why"><span lang="ko">시공 중 변위</span><span lang="en">Why it matters</span></a>
+    <a href="#technology"><span lang="ko">기술</span><span lang="en">Technology</span></a>
+    <a href="#projects"><span lang="ko">실적</span><span lang="en">Projects</span></a>
+    <a href="#company"><span lang="ko">회사</span><span lang="en">Company</span></a>
+    <a href="#contact"><span lang="ko">문의</span><span lang="en">Contact</span></a>
+  </nav>
+  <button class="bar__lang" type="button" id="lang">EN</button>
+  <button class="bar__menu" type="button" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main>
+<!-- the opening: one tower, from dusk to the next morning -->
+<section class="stage" id="top">
+  <div class="stage__view" id="stage-view">
+    <canvas id="tower" aria-hidden="true"></canvas>
+    <div class="stage__dim" aria-hidden="true"></div>
+    <div class="stage__day" aria-hidden="true"></div>
+    <div class="marks" id="marks" aria-hidden="true">
+      <svg><path id="mk-line"/><circle id="mk-a" r="3"/><circle id="mk-b" r="3"/></svg>
+      <span id="mk-lean"><span lang="ko">기울어짐</span><span lang="en">lean</span></span>
+      <span id="mk-drop"><span lang="ko">높이 감소</span><span lang="en">shorter</span></span>
+      <span id="mk-floor"></span>
+    </div>
+    <p class="stage__note" id="stage-note"><span lang="ko">변형은 잘 보이도록 과장했습니다</span><span lang="en">Movement exaggerated for clarity</span><button type="button" id="replay"><span lang="ko">처음부터 보기</span><span lang="en">Play again</span></button></p>
+  </div>
+  <div class="beats">
+    <div class="beat beat--hero"><div class="beat__in"><div class="beat__text">
+      <h1><span lang="ko">건물이 올라가는 동안<br>높이는 줄어들고<br>기울기는 증가합니다</span><span lang="en">As a tower rises,<br>it gets shorter<br>and leans further</span></h1>
+      <p lang="ko">초고층 건물은 짓는 동안에도 움직입니다. dobse는 독자 기술과 20년 넘게 쌓은 프로젝트 경험으로 이 변위를 미리 예측하고, 측정하고, 바로잡아 줍니다.</p>
+      <p lang="en">Supertall buildings move while they are being built. dobse predicts that movement, measures it and puts it right, with its own technology and more than twenty years of project experience.</p>
+      <div class="acts">
+        <a class="btn" href="#contact"><span lang="ko">문의하기</span><span lang="en">Get in touch</span></a>
+        <a class="link" href="#projects"><span lang="ko">수행 실적 44건</span><span lang="en">See 44 projects</span></a>
+      </div>
+    </div></div></div>
+    <div class="beat"><div class="beat__in"><div class="beat__text">
+      <h2><span lang="ko">짓기 전에<br>먼저 계산합니다</span><span lang="en">First, <br>we calculate</span></h2>
+      <p lang="ko">층을 하나 올릴 때마다 아래층은 조금씩 눌리고, 콘크리트는 몇 년에 걸쳐 더 줄어듭니다. 해석 프로그램 asap은 현장 공정표를 직접 받아 층이 올라가는 순서대로 계산합니다.</p>
+      <p lang="en">Every new floor presses on the ones below, and concrete goes on shortening for years. asap, our analysis software, reads the site schedule directly and calculates in the order the floors go up.</p>
+      <p class="scale"><i aria-hidden="true"></i><span lang="ko">적게 움직인 곳</span><span lang="en">moved a little</span><span lang="ko">많이 움직인 곳</span><span lang="en">moved the most</span></p>
+    </div></div></div>
+    <div class="beat"><div class="beat__in"><div class="beat__text">
+      <h2><span lang="ko">실제로 움직인 만큼<br>잽니다</span><span lang="en">Then we measure <br>what really moved</span></h2>
+      <p lang="ko">기둥에 붙인 변형률 센서와 3차원 레이저스캔으로 실제 변위를 확인합니다. 잰 값을 계산과 견주고, 그 결과를 해석에 다시 넣습니다.</p>
+      <p lang="en">Strain gauges on the columns and 3D laser scans show how the structure has actually moved. We compare the readings with the calculation and feed the result back into the analysis.</p>
+    </div></div></div>
+    <div class="beat beat--day"><div class="beat__in"><div class="beat__text">
+      <h2><span lang="ko">다음 층에서<br>바로잡아 줍니다</span><span lang="en">And put it right <br>on the next floor</span></h2>
+      <p lang="ko">줄어들 만큼 미리 높이고, 기울어질 만큼 미리 반대로 옮겨 시공합니다. 다 지었을 때 설계한 모습에 맞도록 층마다 보정량을 정합니다.</p>
+      <p lang="en">Each floor is built a little higher and a little the other way, by the amount it is going to move, so that the finished tower matches the design.</p>
+    </div></div></div>
+  </div>
+</section>
+
+<!-- why it matters: a live example calculation -->
+<section class="calc" id="why" data-tone="blue">
+  <div class="wrap">
+    <h2 class="rv"><span lang="ko">낮은 건물에서는 무시해도 됩니다.<br>초고층에서는 그럴 수 없습니다.</span><span lang="en">In a low building you can ignore it. <br>In a supertall you cannot.</span></h2>
+    <div class="calc__grid">
+      <div class="calc__side rv">
+        <p lang="ko">시공 중 변위는 건물 형상, 재료 특성, 시공 순서 때문에 구조물의 높이가 줄어들고 기울어지는 현상입니다. 착공 때부터 생기며, 콘크리트 건물에서는 준공 후에도 상당 기간 이어질 수 있습니다. 구조 안전과 정밀 시공, 준공 후 사용성에 영향을 미치므로 미리 예측하고 대응해야 합니다.</p>
+        <p lang="en">Construction-stage displacement is the shortening and leaning of a structure caused by its shape, its materials and the order in which it is built. It begins with construction and, in concrete buildings, can continue long after completion. It affects structural safety, construction accuracy and serviceability, so it has to be predicted and dealt with in advance.</p>
+        <div class="calc__out" aria-live="off">
+          <p class="calc__big"><b id="calc-mm">0</b> mm</p>
+          <p id="calc-cap"></p>
+        </div>
+        <div class="slide">
+          <label for="calc-n"><span lang="ko">층수</span><span lang="en">Floors</span><output id="calc-nv" for="calc-n"></output></label>
+          <input type="range" id="calc-n" min="10" max="100" step="1" value="60">
+        </div>
+        <div class="slide">
+          <label for="calc-t"><span lang="ko">시간</span><span lang="en">Time</span><output id="calc-tv" for="calc-t"></output></label>
+          <input type="range" id="calc-t" min="0" max="1000" step="1" value="1000">
+          <p class="slide__ends" aria-hidden="true"><span><span lang="ko">착공</span><span lang="en">Start</span></span><span class="m" id="calc-m"><span lang="ko">준공</span><span lang="en">Completion</span></span><span class="e"><span lang="ko">30년 뒤</span><span lang="en">30 years on</span></span></p>
+        </div>
+      </div>
+      <figure class="calc__fig rv">
+        <div class="calc__plot"><svg id="calc" role="img" aria-label="층별 기둥 축소량 예시 계산 그래프"></svg><div class="tip" id="calc-tip" hidden></div></div>
+        <ul class="calc__key">
+          <li><i class="k1"></i><span lang="ko">탄성 <em>바로 눌린 만큼</em></span><span lang="en">Elastic <em>pressed at once</em></span></li>
+          <li><i class="k2"></i><span lang="ko">크리프 <em>오래 눌려 더 줄어든 만큼</em></span><span lang="en">Creep <em>pressed for years</em></span></li>
+          <li><i class="k3"></i><span lang="ko">건조수축 <em>마르면서 줄어든 만큼</em></span><span lang="en">Shrinkage <em>as it dries</em></span></li>
+        </ul>
+        <figcaption>
+          <p lang="ko">각 층 바닥을 타설한 뒤 그 아래 기둥들이 더 줄어드는 양을 가상의 철근콘크리트 건물로 계산한 예입니다. 설계에는 쓸 수 없습니다. 층고 4 m, 골조 6일/층, 준공은 골조 완료 후 370일, 기둥 fck 60/50/40 MPa, 상대습도 70%, fib Model Code 2010, 철근 효과는 단순화.</p>
+          <p lang="en">An example for a hypothetical reinforced-concrete tower: how much the columns below each floor shorten after that floor is cast. Not for design. 4 m storeys, 6-day floor cycle, completion 370 days after topping out, columns fck 60/50/40 MPa, RH 70%, fib Model Code 2010, reinforcement simplified.</p>
+          <details><summary><span lang="ko">숫자로 보기</span><span lang="en">Show the numbers</span></summary><table id="calc-table"></table></details>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- technology -->
+<section class="tech" id="technology" data-tone="light">
+  <div class="wrap">
+    <div class="asap">
+      <h2 class="rv"><span lang="ko">계산하고, 시험하고,<br>재서 맞춥니다</span><span lang="en">Calculate, test, <br>measure, compare</span></h2>
+      <div class="asap__text rv">
+        <h3><b class="mark">asap</b><span lang="ko">정밀 시공단계해석 소프트웨어</span><span lang="en">Precision construction-stage analysis software</span></h3>
+        <p lang="ko">초고층건물의 시공 단계와 준공 후 변위를 정밀하게 예측하기 위해 2007년부터 개발해 온 도구입니다. 복잡한 공정을 반영한 4차원 구조해석과 콘크리트 장기거동의 영향을 함께 고려합니다.</p>
+        <p lang="en">Developed since 2007 for one purpose: to predict how supertall buildings move, through construction and after completion. It runs 4D structural analysis that follows the real construction sequence and accounts for the long-term behavior of concrete.</p>
+        <p lang="ko">시공 중 조치를 반영해 다시 해석하고 현장 모니터링 결과와 비교하므로, 공사가 진행될수록 예측을 더 믿을 수 있습니다.</p>
+        <p lang="en">We re-run the analysis to reflect what was done on site and check it against monitoring data, so the prediction becomes more reliable as construction proceeds.</p>
+        <ul class="plain">
+          <li><span lang="ko">현장 공정표를 직접 입력하고 최적 보정량을 산출합니다</span><span lang="en">Takes site schedules directly and works out the optimal compensation</span></li>
+          <li><span lang="ko">이탈리아 토리노 공대(Politecnico di Torino)가 이론을 검증했습니다</span><span lang="en">Theory verified by Politecnico di Torino, Italy</span></li>
+          <li><span lang="ko">국내 소프트웨어 등록을 마치고 상용으로 판매하고 있습니다</span><span lang="en">Registered in Korea and sold commercially</span></li>
+        </ul>
+      </div>
+      <figure class="asap__fig rv">
+        <div class="asap__crop"><img src="assets/photos/asap-screen.jpg" width="1200" height="1021" loading="lazy" alt="asap으로 계산한 초고층 건물의 변위. 아래는 파랗고 위로 갈수록 초록, 노랑으로 바뀐다"></div>
+        <figcaption><span lang="ko">asap 해석 결과. 파란 곳은 적게, 노란 곳은 많이 움직였습니다. 회색 선은 변형 전 모습입니다.</span><span lang="en">Output from asap. Blue parts moved a little, yellow parts more. The grey lines show the shape before movement.</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="versus rv">
+      <h3><span lang="ko">일반 구조해석 프로그램과 다른 점</span><span lang="en">How it differs from general analysis programs</span></h3>
+      <table>
+        <thead><tr><td></td><th scope="col"><span lang="ko">일반 프로그램</span><span lang="en">General programs</span></th><th scope="col" class="us">asap</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span lang="ko">정확도</span><span lang="en">Accuracy</span></th>
+            <td data-t="일반 프로그램" data-e="General programs"><span lang="ko">정확도 산출 공개 자료 없음. 실제 발생 변위를 과대평가하는 경향</span><span lang="en">No published accuracy data; tend to overestimate actual displacement</span></td>
+            <td class="us" data-t="asap"><span lang="ko">다양한 재료모델 이론식과 99% 일치. 다수 현장 계측 결과와 비교해 시공 오차 한도 내 정확도 확보</span><span lang="en">Matches theoretical material models to 99%; agrees with many site measurements within construction tolerance</span></td></tr>
+          <tr><th scope="row"><span lang="ko">신뢰도</span><span lang="en">Reliability</span></th>
+            <td data-t="일반 프로그램" data-e="General programs"><span lang="ko">공개된 검증 자료 없음. 프로그램마다 결과가 다름</span><span lang="en">No public validation; results differ by program</span></td>
+            <td class="us" data-t="asap"><span lang="ko">해외 학술 그룹의 이론 검증 완료 (Creep Research Group, Politecnico di Torino)</span><span lang="en">Theory verified by an international research group (Creep Research Group, Politecnico di Torino)</span></td></tr>
+          <tr><th scope="row"><span lang="ko">사용성</span><span lang="en">Usability</span></th>
+            <td data-t="일반 프로그램" data-e="General programs"><span lang="ko">교량 시공단계해석에 맞춰져 있어 초고층의 복잡한 시공 순서를 반영하기 어려움</span><span lang="en">Built around bridge construction stages; hard to follow the complex sequence of a tall building</span></td>
+            <td class="us" data-t="asap"><span lang="ko">초고층 해석에 최적화. 골조·후속 공정표 직접 입력, PRE/POST 기능, 지반 침하와 상부 구조 거동 연동, 경제성과 시공성을 고려한 최적 보정량 산출</span><span lang="en">Optimized for tall buildings: direct input of frame and follow-on schedules, pre/post-processing, foundation settlement coupled with the superstructure, compensation that balances cost and buildability</span></td></tr>
+          <tr><th scope="row"><span lang="ko">현장 적용</span><span lang="en">On site</span></th>
+            <td data-t="일반 프로그램" data-e="General programs"><span lang="ko">시공 전 이론적 예측이 주 목적. 층별 시공 시점까지 누적된 변위를 무시해 수평 변위의 2차 효과를 파악할 수 없음</span><span lang="en">Mainly pre-construction theory; ignores displacement accumulated before each floor is built, missing second-order lateral effects</span></td>
+            <td class="us" data-t="asap"><span lang="ko">탑다운, 포스트텐션, 양중, 리쇼어링 등 다양한 공법 시뮬레이션. 재료시험 결과와 현장 모니터링 데이터 연동</span><span lang="en">Simulates top-down, post-tensioning, lifting, reshoring and more; links material tests and monitoring data</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="creep">
+      <div class="creep__text rv">
+        <h3><span lang="ko">쓸 콘크리트를 직접 시험합니다</span><span lang="en">We test the concrete that will be used</span></h3>
+        <p lang="ko">같은 콘크리트라도 어떤 설계기준식을 쓰느냐에 따라 장기 크리프 예측이 두 배 넘게 달라집니다. 그래서 실제로 사용할 콘크리트를 시험해 해석에 넣습니다.</p>
+        <p lang="en">For the same concrete, design-code models can disagree on long-term creep by more than a factor of two. So we test the concrete that will actually be used and put the results into the analysis.</p>
+        <p lang="ko">한국건설생활환경시험연구원(KCL)이 보유한 항온항습실과 고강도 콘크리트용 크리프 시험 장비로 재료의 장기거동 특성을 측정합니다. 약 3개월의 단기 시험만으로 장기거동을 예측하고, 비선형 회귀분석으로 얻은 특성을 시공단계해석에 바로 입력합니다.</p>
+        <p lang="en">Long-term behavior is measured in the climate-controlled rooms and high-strength-concrete creep rigs of KCL (Korea Conformity Laboratories). About three months of tests are enough to predict it, and the properties obtained by nonlinear regression go straight into the analysis.</p>
+        <figure class="shot"><img src="assets/photos/creep-test.jpg" width="577" height="433" loading="lazy" alt="콘크리트 원주형 시편에 하중을 걸어 둔 크리프 시험 장비"><figcaption><span lang="ko">콘크리트 크리프 시험. 시편을 몇 달 동안 계속 눌러 둡니다.</span><span lang="en">Creep tests: cylinders are kept under load for months.</span></figcaption></figure>
+      </div>
+      <figure class="creep__fig rv">
+        <h4><span lang="ko">같은 콘크리트의 크리프 계수 예측</span><span lang="en">Creep coefficient predicted for the same concrete</span></h4>
+        <div class="creep__plot"><svg id="creep" role="img" aria-label="재하 후 시간에 따른 크리프 계수. 설계기준식 세 가지와 시험 기반 예측 예시"></svg><div class="tip tip--light" id="creep-tip" hidden></div></div>
+        <figcaption>
+          <p lang="ko">fck 50 MPa, 재하 재령 28일, 상대습도 70%, 부재 두께 h₀ 300 mm. 파란 선은 설명을 위한 가상 예시입니다.</p>
+          <p lang="en">fck 50 MPa, loaded at 28 days, RH 70%, notional size h₀ 300 mm. The blue curve is an illustrative example.</p>
+          <details><summary><span lang="ko">숫자로 보기</span><span lang="en">Show the numbers</span></summary><table id="creep-table"></table></details>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="site">
+      <figure class="site__fig rv"><img src="assets/photos/laser-scan.jpg" width="1200" height="798" loading="lazy" alt="골조 공사 중인 현장 앞에 세워 둔 3차원 레이저스캐너"><figcaption><span lang="ko">시공 현장의 3차원 레이저스캔</span><span lang="en">3D laser scanning on site</span></figcaption></figure>
+      <div class="site__text rv">
+        <h3><span lang="ko">현장에서 실제 변위를 잽니다</span><span lang="en">We measure the real movement on site</span></h3>
+        <dl>
+          <dt><span lang="ko">센서 계측과 자동 모니터링</span><span lang="en">Sensors and automatic monitoring</span></dt>
+          <dd><span lang="ko">변형률 센서로 개별 기둥의 축소량을 확인합니다. 사람이 주기적으로 재는 수동 계측과 유·무선 데이터로거를 이용한 자동 모니터링 중에서 고를 수 있습니다.</span><span lang="en">Strain gauges show how each column shortens, read by hand at intervals or automatically through wired or wireless data loggers.</span></dd>
+          <dt><span lang="ko">3차원 레이저스캔</span><span lang="en">3D laser scanning</span></dt>
+          <dd><span lang="ko">스캔 시점의 구조물 내외부 정밀 좌표뿐 아니라, 주기적인 스캔으로 변위가 생기는 양상을 추적합니다.</span><span lang="en">Precise coordinates inside and out at each scan and, scan after scan, the pattern of movement.</span></dd>
+          <dt><span lang="ko">모니터링 데이터 분석</span><span lang="en">Monitoring data analysis</span></dt>
+          <dd><span lang="ko">계측 결과로 시공단계해석의 정확도를 검증하고 이후 관리 기준으로 씁니다. 준공 후에는 구조 건전성 모니터링(SHM)으로 이어갈 수 있습니다.</span><span lang="en">The readings validate the analysis and set management criteria, and can carry on as structural health monitoring (SHM) after completion.</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- what we do, phase by phase -->
+<section class="proc" id="services" data-tone="light">
+  <div class="wrap">
+    <h2 class="rv"><span lang="ko">설계부터 준공 후까지,<br>단계마다 하는 일</span><span lang="en">What we do, <br>from design to occupancy</span></h2>
+    <ol class="phases rv" id="phases">
+      <li class="names" aria-hidden="true"><span class="a"><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></span><span class="b"><span lang="ko">콘크리트 시험</span><span lang="en">Concrete tests</span></span><span class="c"><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></span></li>
+      <li style="--c:1"><h3><span lang="ko">컨셉 설계</span><span lang="en">Concept design</span></h3>
+        <div class="t a"><small><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></small><b><span lang="ko">기본 해석과 검토</span><span lang="en">Preliminary analysis</span></b><p><span lang="ko">도면과 계산서를 받아 설계에 반영</span><span lang="en">feeds the drawings and calculations</span></p></div></li>
+      <li style="--c:2"><h3><span lang="ko">상세 설계</span><span lang="en">Detailed design</span></h3>
+        <div class="t a pass" aria-hidden="true"></div>
+        <div class="t b"><small><span lang="ko">콘크리트 시험</span><span lang="en">Concrete tests</span></small><b><span lang="ko">탄성계수·장기거동 시험</span><span lang="en">Modulus and long-term tests</span></b><p><span lang="ko">배합설계 정보 반영</span><span lang="en">based on the mix design</span></p></div>
+        <div class="t c"><small><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></small><b><span lang="ko">센서 설치, 최초 측량</span><span lang="en">Sensors and baseline survey</span></b><p><span lang="ko">위치·대상·주기 계획</span><span lang="en">locations, targets, intervals</span></p></div></li>
+      <li style="--c:3"><h3><span lang="ko">공사 착수</span><span lang="en">Construction start</span></h3>
+        <div class="t a"><small><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></small><b><span lang="ko">상세 모델링과 해석</span><span lang="en">Detailed modeling</span></b><p><span lang="ko">공사 일정, 현장 조치 사항</span><span lang="en">schedule and site actions</span></p></div>
+        <div class="t b"><small><span lang="ko">콘크리트 시험</span><span lang="en">Concrete tests</span></small><b><span lang="ko">재료 특성 도출</span><span lang="en">Material properties</span></b><p><span lang="ko">비선형 회귀분석으로 해석에 반영</span><span lang="en">by nonlinear regression, into the analysis</span></p></div>
+        <div class="t c"><small><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></small><b><span lang="ko">계측·측량 데이터 수집</span><span lang="en">Measurement and survey</span></b></div></li>
+      <li style="--c:4"><h3><span lang="ko">골조 시공</span><span lang="en">Frame erection</span></h3>
+        <div class="t a"><small><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></small><b><span lang="ko">2차 해석</span><span lang="en">Second analysis</span></b><p><span lang="ko">설계·공정 변경, 현장 피드백</span><span lang="en">design changes, site feedback</span></p></div>
+        <div class="t b s3"><small><span lang="ko">콘크리트 시험</span><span lang="en">Concrete tests</span></small><b><span lang="ko">장기거동 시험 지속</span><span lang="en">Long-term tests continue</span></b><p><span lang="ko">필요할 때 이어 가며 결과를 해석에 반영</span><span lang="en">as needed, with results feeding the analysis</span></p></div>
+        <div class="t c"><small><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></small><b><span lang="ko">수집 데이터 후처리</span><span lang="en">Data post-processing</span></b></div></li>
+      <li style="--c:5"><h3><span lang="ko">커튼월·마감·승강기</span><span lang="en">Façade, finishes, lifts</span></h3>
+        <div class="t a"><small><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></small><b><span lang="ko">해석 반복</span><span lang="en">Iterative re-analysis</span></b><p><span lang="ko">주기적인 현장 피드백</span><span lang="en">periodic site feedback</span></p></div>
+        <div class="t c"><small><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></small><b><span lang="ko">시공 중 변위 데이터</span><span lang="en">Displacement data</span></b><p><span lang="ko">해석 반복에 반영</span><span lang="en">for re-analysis</span></p></div></li>
+      <li style="--c:6"><h3><span lang="ko">준공</span><span lang="en">Completion</span></h3>
+        <div class="t a"><small><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></small><b><span lang="ko">최종 해석</span><span lang="en">Final analysis</span></b><p><span lang="ko">준공 변위 도출</span><span lang="en">as-built displacement</span></p></div>
+        <div class="t c"><small><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></small><b><span lang="ko">준공 시 변위 데이터</span><span lang="en">Completion data</span></b><p><span lang="ko">최종 해석에 반영</span><span lang="en">for the final analysis</span></p></div></li>
+      <li style="--c:7"><h3><span lang="ko">건물 사용</span><span lang="en">Occupancy</span></h3>
+        <div class="t a"><small><span lang="ko">시공단계해석</span><span lang="en">Analysis</span></small><b><span lang="ko">SHM 시스템</span><span lang="en">SHM system</span></b><p><span lang="ko">준공 후 변위 이관</span><span lang="en">post-completion handover</span></p></div>
+        <div class="t c"><small><span lang="ko">현장 모니터링</span><span lang="en">Site monitoring</span></small><b><span lang="ko">모니터링 시스템 이관</span><span lang="en">Monitoring handover</span></b></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 44 projects -->
+<section class="works" id="projects" data-tone="light">
+  <div class="works__stage">
+  <div class="wrap works__head">
+    <h2><span lang="ko">2004년부터<br>국내외 초고층 44건</span><span lang="en">44 tall buildings <br>since 2004</span></h2>
+    <p lang="ko">용산 시티파크에서 시작해 부산롯데타워까지. <span class="says">오른쪽으로 갈수록 최근에 시작한 프로젝트이고, 높이와 층수는 실제 비율입니다.</span></p>
+    <p lang="en">From Yongsan City Park to Lotte Tower Busan. <span class="says">The further right, the more recent the start; heights and floor counts are to scale.</span></p>
+  </div>
+  <div class="city" id="city-box">
+    <canvas id="city" aria-hidden="true"></canvas>
+    <div class="city__years" id="city-years" aria-hidden="true"></div>
+    <div class="city__tag" id="city-tag" aria-hidden="true"></div>
+  </div>
+  <div class="wrap works__foot">
+    <div class="card" id="card" aria-live="polite">
+      <h3 id="card-name"></h3>
+      <p class="card__was" id="card-was"></p>
+      <p class="card__spec" id="card-spec"></p>
+      <p class="card__note" id="card-note"></p>
+    </div>
+    <div class="pick">
+      <button type="button" id="prev" aria-label="이전 건물"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <input type="range" id="pick" min="0" max="43" step="1" value="43" aria-label="프로젝트 고르기">
+      <button type="button" id="next" aria-label="다음 건물"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  </div>
+  <div class="wrap">
+    <details class="list" id="list">
+      <summary><span lang="ko">44건 전체 목록</span><span lang="en">All 44 projects</span></summary>
+      <div class="list__scroll"><table id="ptable"></table></div>
+      <p class="list__note" lang="ko">이름은 지금 쓰는 이름이고, 바뀐 경우 수행 당시 이름을 함께 적었습니다. 높이는 CTBUH 등 공개 자료를 기준으로 했고, 공개 자료가 없는 건물은 당사 자료를 따랐습니다. 모형의 형태는 단순화했습니다.</p>
+      <p class="list__note" lang="en">Names are the ones in use today, with the name at the time where it has changed. Heights follow public sources such as CTBUH, or our own records where none exist. The model is simplified.</p>
+    </details>
+  </div>
+</section>
+
+<!-- company -->
+<section class="firm" id="company" data-tone="light">
+  <div class="wrap">
+    <div class="firm__top">
+      <h2 class="rv"><span lang="ko">2025년에 세운 회사,<br>20년 넘게 다져 온 기술</span><span lang="en">Founded in 2025 <br>on two decades of work</span></h2>
+      <div class="firm__intro rv">
+        <p lang="ko">dobse는 초고층건물의 설계 및 시공과 관련하여 전문적인 변위 관리 컨설팅을 제공하기 위해 설립되었습니다. 시공 중 발생하는 축소량과 수직도 이탈 때문에 생기는 구조 안전, 시공 하자, 사용성 저하 문제를 해결해 건물의 품질을 높이고 비용을 줄입니다.</p>
+        <p lang="en">dobse was founded to provide specialist displacement-management consulting for the design and construction of supertall buildings. We solve the structural-safety, construction-defect and serviceability problems caused by shortening and loss of verticality, raising quality while cutting cost.</p>
+        <p lang="ko">국내 시공사는 물론 해외 발주처, 설계사, 시공사, 감리사로부터 컨설팅 의뢰를 받아 왔습니다. 앞으로 더 높고 더 복잡한 건물의 변위를 더 정확하게 예측하고, 국산화한 초고층 핵심 기술을 해외에 널리 알리겠습니다.</p>
+        <p lang="en">Commissions have come from Korean contractors and from overseas owners, designers, contractors and supervisors. We aim for ever more accurate prediction for taller, more complex buildings, and to take home-grown supertall technology to the world.</p>
+      </div>
+    </div>
+
+    <div class="past">
+      <ol class="past__list">
+        <li class="rv"><b>2004</b><div><p><span lang="ko">서울 용산 시티파크로 초고층 프로젝트 수행 시작</span><span lang="en">Tall-building work begins with Yongsan City Park, Seoul</span></p><p><span lang="ko">부산 부곡동 푸르지오, 최초의 벽식 초고층 축소량 해석 (Arup 협업)</span><span lang="en">Bugok-dong Prugio, Busan: first shortening analysis of a wall-type high-rise (with Arup)</span></p></div></li>
+        <li class="rv"><b>2007</b><div><p><span lang="ko">송도 동북아무역센터(현 포스코타워-송도), 당시 국내 최고층 건물</span><span lang="en">NEATT, Songdo (now Posco Tower-Songdo), Korea's tallest building at the time</span></p><p><span lang="ko">축소량 해석 프로그램 C-SAP을 엑셀 기반에서 전용 GUI로 업그레이드</span><span lang="en">Shortening-analysis program C-SAP upgraded from Excel to a dedicated GUI</span></p></div></li>
+        <li class="rv key"><b>2009</b><div><p><strong><span lang="ko">고급 시공단계해석 프로그램 asap 1.0 개발</span><span lang="en">asap 1.0 released</span></strong></p><p><span lang="ko">호찌민 Bitexco Financial Tower 축소량 해석 (Turner 협업)</span><span lang="en">Bitexco Financial Tower, Ho Chi Minh City: shortening analysis (with Turner)</span></p><p><span lang="ko">쿠알라룸푸르 KLCC Tower No. 3(현 Petronas Tower 3), 최초의 수직도 해석 및 보정</span><span lang="en">KLCC Tower No. 3 (now Petronas Tower 3), Kuala Lumpur: first verticality analysis and correction</span></p></div></li>
+        <li class="rv key"><b>2011</b><div><p><strong><span lang="ko">한국콘크리트학회 기술상 수상</span><span lang="en">Korea Concrete Institute Technology Award</span></strong></p><p><span lang="ko">시공단계해석 관련 국내 특허 3건, 미국 특허 1건 등록</span><span lang="en">Three Korean patents and one US patent on construction-stage analysis</span></p><p><span lang="ko">성수동 부지 GBC 계획안, 콘크리트 장기거동 재료시험 (현대엠코 발주)</span><span lang="en">GBC, the planned scheme for the Seongsu site: long-term concrete tests (for Hyundai Amco)</span></p></div></li>
+        <li class="rv"><b>2012</b><div><p><span lang="ko">쿠알라룸푸르 IB Tower(현 Ilham Tower), 사전 해석으로 프로젝트 수주 지원 (TYLin 협업)</span><span lang="en">IB Tower (now Ilham Tower), Kuala Lumpur: pre-bid analysis that helped win the job (with TYLin)</span></p></div></li>
+        <li class="rv"><b>2014</b><div><p><span lang="ko">fib(유럽 콘크리트 학회) 초고층 설계 가이드라인 공동 집필</span><span lang="en">Co-authored the fib (International Federation for Structural Concrete) design guideline for tall buildings</span></p></div></li>
+        <li class="rv key"><b>2015</b><div><p><strong><span lang="ko">과학기술부 장관상 수상 (하태훈)</span><span lang="en">Minister of Science and Technology Award (Taehun Ha)</span></strong></p><p><span lang="ko">하노이 비에틴뱅크, 최초의 해외 수주 (Turner 추천)</span><span lang="en">VietinBank Tower, Hanoi: first overseas contract (recommended by Turner)</span></p></div></li>
+        <li class="rv key"><b>2016</b><div><p><strong><span lang="ko">건설기술인의 날 대통령 표창 (하태훈)</span><span lang="en">Presidential Commendation, Construction Engineers' Day (Taehun Ha)</span></strong></p></div></li>
+        <li class="rv"><b>2017</b><div><p><span lang="ko">토리노 공대의 asap 검증 결과를 미국 콘크리트학회(ACI)에서 공동 발표</span><span lang="en">asap validation by Politecnico di Torino presented jointly at the American Concrete Institute (ACI)</span></p></div></li>
+        <li class="rv"><b>2019</b><div><p><span lang="ko">홍콩 The Henderson, 최초의 발주처 NSC 방식 수주 (LERA 추천)</span><span lang="en">The Henderson, Hong Kong: first direct appointment by an owner as NSC (recommended by LERA)</span></p><p><span lang="ko">CTBUH Congress 기술 발표</span><span lang="en">Technical presentation at the CTBUH Congress</span></p></div></li>
+        <li class="rv"><b>2024</b><div><p><span lang="ko">부산롯데타워, asap 개발사인 ES연구소와 협업 (2025년까지)</span><span lang="en">Lotte Tower Busan, with ES, the developer of asap (through 2025)</span></p></div></li>
+        <li class="rv key"><b>2025</b><div><p><strong><span lang="ko">주식회사 dobse 설립</span><span lang="en">dobse Co., Ltd. founded</span></strong></p></div></li>
+      </ol>
+      <figure class="past__fig rv"><img src="assets/photos/ctbuh-2019.jpg" width="1166" height="900" loading="lazy" alt="국제회의장에서 기둥 축소 현상을 설명하는 기술 발표 장면"><figcaption><span lang="ko">2019 CTBUH Congress 기술 발표</span><span lang="en">Presenting at the 2019 CTBUH Congress</span></figcaption></figure>
+    </div>
+
+    <div class="mates">
+      <h3 class="rv"><span lang="ko">분야별 전문 기관과 함께합니다</span><span lang="en">Working with specialists in each field</span></h3>
+      <ul>
+        <li class="rv"><h4><span lang="ko">한국건설생활환경시험연구원 (KCL)</span><span lang="en">KCL, Korea Conformity Laboratories</span></h4><p lang="ko">콘크리트 재료시험. 국내 건자재 시험을 선도하는 KCL의 항온항습 시설과 크리프 시험기로 크리프와 건조수축을 정확하게 측정합니다.</p><p lang="en">Concrete testing. Creep and shrinkage are measured in the climate-controlled rooms and creep rigs of a leading Korean building-materials laboratory.</p></li>
+        <li class="rv"><h4><span lang="ko">주신산업</span><span lang="en">Jooshin</span></h4><p lang="ko">센서 기반 현장 계측. 건축·토목은 물론 기계, 항공, 자동차, 재료 분야의 계측 장비와 센서를 공급하며 현장에 맞는 방법을 제공합니다.</p><p lang="en">Sensor-based site measurement. Supplies instruments and sensors across construction, civil, mechanical, aerospace, automotive and materials fields, tailored to each site.</p></li>
+        <li class="rv"><h4><span lang="ko">디솔루션스</span><span lang="en">D-Solutions</span></h4><p lang="ko">시공 중 변위 측량. 3차원 레이저스캔 분야의 국내 전문 기관으로, dobse와 함께 스캔 및 BIM 서비스를 제공합니다.</p><p lang="en">Displacement surveying. A Korean specialist in 3D laser scanning that provides scanning and BIM services with dobse.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- contact -->
+<section class="end" id="contact" data-tone="dark">
+  <div class="wrap">
+    <h2 class="rv"><span lang="ko">초고층 프로젝트의 변위 관리,<br>설계 단계부터 함께 의논하세요</span><span lang="en">Talk to us about displacement, <br>ideally from the design stage</span></h2>
+    <p class="rv"><span lang="ko">대표 하태훈</span><span lang="en">Taehun Ha, CEO</span></p>
+    <a class="mail rv" data-mail data-user="taehun.ha" data-domain="dobse.com" href="#contact"><span class="addr">taehun.ha [at] dobse.com</span></a>
+  </div>
+  <footer class="wrap foot">
+    <img src="assets/dobse-logo.png" alt="dobse" width="1213" height="332" loading="lazy">
+    <p><span lang="ko">주식회사 돕세 · 건축구조기술사사무소</span><span lang="en">dobse Co., Ltd. · Structural engineering consultancy</span></p>
+    <p>© 2026 dobse</p>
+  </footer>
+</section>
+</main>
+</body>
+</html>

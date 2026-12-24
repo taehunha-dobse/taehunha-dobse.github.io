@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>dobse — 찾는 페이지가 없습니다</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .lost { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 30px var(--pad) 60px; color: #fff; background: #071326 url(/assets/night.jpg) 72% 100% / cover no-repeat; }
+  .lost img { width: 104px; filter: brightness(0) invert(1); }
+  .lost p { margin: 18px 0 32px; }
+</style>
+</head>
+<body>
+<main class="lost">
+  <a href="/" aria-label="dobse"><img src="/assets/dobse-logo.png" alt="dobse" width="1213" height="332"></a>
+  <div>
+    <h1 style="font-size:clamp(34px,5vw,64px);line-height:1.18"><span lang="ko">찾는 페이지가<br>없습니다</span><span lang="en">This page<br>doesn’t exist</span></h1>
+    <p><span lang="ko">주소가 바뀌었거나 잘못 입력되었습니다.</span><span lang="en">The address may have changed or been mistyped.</span></p>
+    <a class="btn" href="/"><span lang="ko">첫 화면으로</span><span lang="en">Go to the home page</span></a>
+  </div>
+</main>
+<script>
+  (function () {
+    var l; try { l = localStorage.getItem('dobse.lang'); } catch (e) { }
+    if (l !== 'ko' && l !== 'en') l = /^ko/i.test(navigator.language || '') ? 'ko' : 'en';
+    document.documentElement.lang = document.documentElement.dataset.lang = l;
+    if (l === 'en') document.title = 'dobse — Page not found';
+  })();
+</script>
+</body>
+</html>
