@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>카트미터</title>
+<meta name="description" content="가격표를 비추면 합계가 쌓이고, 목표 금액을 넘기면 알려 줍니다.">
+<meta property="og:title" content="카트미터">
+<meta property="og:description" content="가격표를 비추면 합계가 쌓이고, 목표 금액을 넘기면 알려 줍니다.">
+<meta property="og:image" content="https://www.dobse.com/cartmeter/icon-512.png">
+<meta name="theme-color" content="#1A1A4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="카트미터">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="meter">
+  <div class="row">
+    <div><small>합계</small><b id="total">0</b><span class="won">원</span></div>
+    <button id="budgetBtn" class="ghost"><small>목표</small><span id="budget">설정</span></button>
+  </div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="left" class="left">목표 금액을 정해 주세요</div>
+</header>
+
+<section id="cam">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="guide"><span></span></div>
+  <div id="status">카메라 켜는 중…</div>
+  <button id="pauseBtn" class="chip">일시정지</button>
+  <button id="modeBtn" class="chip mode">AI</button>
+  <button id="shotBtn" class="shot" aria-label="찍기"><span></span></button>
+</section>
+
+<div id="toast" hidden>
+  <span id="toastMsg"></span>
+  <button id="altBtn" class="chip">다른 숫자</button>
+  <button id="undoBtn" class="chip warn">취소</button>
+</div>
+<div id="alts" hidden></div>
+
+<main>
+  <div class="listhead">
+    <span id="count">0개</span>
+    <span>
+      <button id="addBtn" class="chip">+ 직접 입력</button>
+      <button id="shareBtn" class="chip">기록</button>
+      <button id="setBtn" class="chip">설정</button>
+      <button id="resetBtn" class="chip warn">새 장보기</button>
+    </span>
+  </div>
+  <ul id="list"></ul>
+</main>
+
+<script src="lib/tesseract.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
