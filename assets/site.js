@@ -365,7 +365,7 @@
     build(); numbers();
   }
 
-  /* ---------- 44 projects ---------- */
+  /* ---------- 45 projects ---------- */
   const P = window.DProjects, L = window.DCountries;
   const place = p => { const c = L[p.c][li()], a = p.at && p.at[li()]; return !a || a === c ? c : lang === 'en' ? a + ', ' + c : p.c === 'kr' ? a : c + ' ' + a; };
   const floors = p => (p.fl ? tr(p.fl + '층', p.fl + ' floors') : '');
@@ -374,19 +374,19 @@
     const box = $('#city-box'), canvas = $('#city'), yearsBox = $('#city-years'), tag = $('#city-tag'), pick = $('#pick'), name = $('#card-name'), was = $('#card-was'), spec = $('#card-spec'), note = $('#card-note');
     const tour = P.map((p, i) => (p.star ? i : -1)).filter(i => i >= 0);
     let C = null, sel = tour[0], touched = false, timer = 0, near = false, seen = false, inView = false, raf = 0, last = 0, t0 = 0, baked = false, dirty = true, front = 999;
-    const cam = { x: -3.5, fit: 100, base: .13, eye: 92, az: 0, dim: 0 };
+    const cam = { x: .8, fit: 100, base: .13, eye: 92, az: 0, dim: 0 };
     let goalX = null, goalAz = 0, unit = 8;
 
     const card = () => {
       const p = P[sel];
       name.textContent = p[lang];
-      was.textContent = p.was ? tr('수행 당시 이름 ', 'Then known as ') + p.was[li()] : '';
+      was.textContent = p.was ? (p.now ? tr('사업명 ', 'Project name: ') : tr('수행 당시 이름 ', 'Then known as ')) + p.was[li()] : '';
       spec.innerHTML = esc(place(p)) + '<br>' + [floors(p), p.h ? p.h + ' m' : '', p.st, p.yr].filter(Boolean).map(esc).join(' · ');
       note.textContent = p.note ? p.note[li()] : '';
       tag.textContent = p.h ? p.h + ' m' : '';
       pick.value = sel; fillRange(pick); pick.setAttribute('aria-valuetext', p[lang]);
     };
-    const follow = () => { if (C && narrow.matches) goalX = clamp(C.B.find(b => b.i === sel).cx, C.yearX(2005.6), C.yearX(2022.6)); };
+    const follow = () => { if (C && narrow.matches) goalX = clamp(C.B.find(b => b.i === sel).cx, C.yearX(2005.6), C.yearX(2023.6)); };
     const select = (i, by) => {
       sel = clamp(i, 0, P.length - 1);
       if (by) { touched = true; clearTimeout(timer); }
@@ -427,11 +427,11 @@
       }
       for (let i = 0; i < P.length; i++) { const to = i === sel && C.grow[i] > .5 ? 1 : 0; if (C.sel[i] !== to) { C.sel[i] = Math.abs(to - C.sel[i]) < .01 || reduce ? to : C.sel[i] + (to - C.sel[i]) * (1 - Math.exp(-dt * 9)); busy = true; } }
       if (narrow.matches) { if (goalX !== null) { if (Math.abs(goalX - cam.x) < .05 || reduce) { cam.x = goalX; goalX = null; } else cam.x += (goalX - cam.x) * (1 - Math.exp(-dt * 5)); busy = true; } }
-      else cam.x = -3.5;
+      else cam.x = .8;
       if (Math.abs(goalAz - cam.az) > .0004) { cam.az += (goalAz - cam.az) * (1 - Math.exp(-dt * 3.5)); busy = true; }
       if (busy || dirty) {
         const w = box.clientWidth, h = box.clientHeight;
-        if (narrow.matches) { cam.fit = 86; cam.base = .13; } else { cam.fit = Math.max(100, 190 / (w / h)); cam.base = .12; }
+        if (narrow.matches) { cam.fit = 86; cam.base = .13; } else { cam.fit = Math.max(100, 198 / (w / h)); cam.base = .12; }
         unit = h / cam.fit; cam.dim = .55;
         C.render(cam, front); put(); dirty = false; box.classList.add('on');
       }
@@ -463,7 +463,7 @@
         if (i >= 0 && i !== sel && t0 === -1) select(i, true); else wake();
       } else if (down && narrow.matches) {
         const dx = e.clientX - down.x;
-        if (Math.abs(dx) > 6) { down.moved = true; goalX = null; cam.x = clamp(down.cam - dx / unit, C ? C.yearX(2003.6) : -90, C ? C.yearX(2024.6) : 90); touched = true; dirty = true; wake(); }
+        if (Math.abs(dx) > 6) { down.moved = true; goalX = null; cam.x = clamp(down.cam - dx / unit, C ? C.yearX(2003.6) : -90, C ? C.yearX(2025.6) : 98); touched = true; dirty = true; wake(); }
       }
     });
     const up = e => { if (down && !down.moved && e.type === 'pointerup') { const i = hit(e, e.pointerType === 'mouse' ? .35 : 1.6); if (i >= 0) select(i, true); } down = null; };
@@ -477,7 +477,7 @@
     const draw = () => {
       const head = [['', 'no'], [tr('건물', 'Building'), ''], [tr('위치', 'Location'), ''], [tr('층수', 'Floors'), 'r'], [tr('높이', 'Height'), 'r'], [tr('구조', 'Structure'), ''], [tr('기간', 'Period'), '']];
       t.innerHTML = '<thead><tr>' + head.map(([h, c]) => `<th scope="col"${c ? ` class="${c}"` : ''}>${h}</th>`).join('') + '</tr></thead><tbody>' + P.map((p, i) => {
-        const sub = [p.was ? tr('수행 당시 이름 ', 'then known as ') + p.was[li()] : '', p.note ? p.note[li()] : ''].filter(Boolean).map(s => `<small>${esc(s)}</small>`).join('');
+        const sub = [p.was ? (p.now ? tr('사업명 ', 'project name: ') : tr('수행 당시 이름 ', 'then known as ')) + p.was[li()] : '', p.note ? p.note[li()] : ''].filter(Boolean).map(s => `<small>${esc(s)}</small>`).join('');
         return `<tr><td class="no n">${i + 1}</td><td class="nm">${esc(p[lang])}${sub}</td><td>${esc(place(p))}</td><td class="r n">${floors(p)}</td><td class="r n">${p.h ? p.h + ' m' : ''}</td><td>${p.st}</td><td class="n">${p.yr}</td></tr>`;
       }).join('') + '</tbody>';
     };

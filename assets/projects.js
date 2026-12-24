@@ -1,9 +1,9 @@
-/* dobse.com — the 44 projects.
+/* dobse.com — the 45 projects.
    ko, en: the name in use today where public sources give one, otherwise the name in our records.
    was: the name when the work was done, where it differs. at: city, where the records make it clear.
    Heights follow public sources such as CTBUH where they exist, otherwise our own records.
    note: our part or partners as the company profile records them. star: shown in the automatic tour.
-   plan: never built as drawn. b: massing for the model, in metres (simplified). */
+   now: still under way, so "was" is the project name. plan: never built as drawn. b: massing for the model, in metres (simplified). */
 window.DProjects = [
   { ko: '용산 시티파크', en: 'Yongsan City Park', at: ['서울', 'Seoul'], c: 'kr', fl: 43, h: 148, st: 'RC', yr: '2004–05', b: ['notch', 40, 26] },
   { ko: '부곡동 푸르지오', en: 'Bugok-dong Prugio', at: ['부산', 'Busan'], c: 'kr', fl: 42, h: 137, st: 'RC', yr: '2004–05', note: ['벽식 초고층 축소량 해석 · Arup 협업', 'Shortening analysis of a wall-type high-rise · with Arup'], b: ['notch', 46, 19] },
@@ -48,7 +48,8 @@ window.DProjects = [
   { ko: '안양 생활숙박시설', en: 'Anyang Serviced Residence', at: ['안양', 'Anyang'], c: 'kr', fl: 39, h: 175, st: 'RC', yr: '2020', b: ['round', 36, 26, 3] },
   { ko: '산성역 헤리스톤', en: 'Sanseong Station Heristone', was: ['성남 산성 프로젝트', 'Seongnam Sanseong Project'], at: ['성남', 'Seongnam'], c: 'kr', fl: 29, h: 84, st: 'RC', yr: '2023', b: ['notch', 40, 20] },
   { ko: '블랑 써밋 74', en: 'Blanc Summit 74', at: ['부산', 'Busan'], c: 'kr', fl: 69, h: 252, st: 'SRC', yr: '2023–24', b: ['notch', 38, 32] },
-  { ko: '부산롯데타워', en: 'Lotte Tower Busan', at: ['부산', 'Busan'], c: 'kr', fl: 67, h: 342.5, st: 'SRC', yr: '2024–25', star: 1, b: ['busan'] }
+  { ko: '부산롯데타워', en: 'Lotte Tower Busan', at: ['부산', 'Busan'], c: 'kr', fl: 67, h: 342.5, st: 'SRC', yr: '2024–25', star: 1, b: ['busan'] },
+  { ko: '르엘 리버파크 센텀', en: 'LE-EL Riverpark Centum', was: ['롯데부산센텀', 'Lotte Busan Centum'], at: ['부산', 'Busan'], c: 'kr', fl: 67, h: null, st: '', yr: '2025–', now: 1, note: ['지금 수행 중', 'In progress'], star: 1, b: ['notch', 40, 30] }
 ];
 window.DCountries = {
   kr: ['대한민국', 'Korea'], my: ['말레이시아', 'Malaysia'], sg: ['싱가포르', 'Singapore'],
