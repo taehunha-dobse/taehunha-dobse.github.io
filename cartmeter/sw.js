@@ -1,5 +1,5 @@
 // 앱 껍데기 + 글자인식 엔진을 폰에 저장 — 마트 지하에서 신호가 약해도 돈다
-const C = 'cartmeter-v5';
+const C = 'cartmeter-v6';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png',
   'lib/tesseract.min.js', 'lib/worker.min.js', 'lib/tesseract-core-lstm.wasm.js', 'lib/tesseract-core-simd-lstm.wasm.js', 'lib/eng.traineddata.gz'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

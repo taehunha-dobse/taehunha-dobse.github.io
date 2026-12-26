@@ -52,6 +52,15 @@
 </section>
 
 <main>
+  <button id="hint" hidden><span id="hintMsg"></span><b id="hintGo"></b></button>
+  <section id="plan" aria-label="살 것">
+    <div class="head"><h2>살 것</h2><span id="planCount"></span><button id="planToggle"></button></div>
+    <div class="fold">
+      <form id="planForm" autocomplete="off"><input id="planInput" list="pastNames" enterkeyhint="done" maxlength="200" aria-label="살 것" placeholder="우유, 계란, 대파"><button>추가</button></form>
+      <datalist id="pastNames"></datalist>
+      <ul id="planList"></ul>
+    </div>
+  </section>
   <div class="head"><h2>장바구니</h2><span id="count">0개</span></div>
   <div id="empty">
     <svg viewBox="84 122 350 296" aria-hidden="true"><path class="w" d="M188.8 262H393.3L375 330H205Z"/><path class="c" d="M112 150H160L205 330H375L405 205H174"/><circle cx="225" cy="382" r="24"/><circle cx="355" cy="382" r="24"/></svg>
@@ -79,6 +88,7 @@
   <div class="bar"><h2 id="padTitle"></h2><button class="x">닫기</button></div>
   <input id="padName" type="text" autocomplete="off" enterkeyhint="done" maxlength="60" aria-label="상품 이름" placeholder="상품 이름 (안 써도 돼요)">
   <output id="padNum"></output>
+  <div id="padQty" hidden><span>수량</span><span class="qty"><button data-q="-1" aria-label="하나 줄이기"></button><b id="padQ">1</b><button data-q="1" aria-label="하나 더"><span></span></button></span></div>
   <div id="padChips" class="chips"></div>
   <div class="keys">
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
@@ -107,6 +117,8 @@
   <p>서버 암호를 넣으면 가격표를 찍어 상품 이름, 가격, 행사를 한 번에 읽습니다. 암호가 없으면 숫자만 읽습니다.</p>
   <label>서버 암호<input id="setToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <label>서버 주소<input id="setServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <button id="setTry" class="line">연결 확인</button>
+  <p id="setTest" role="status"></p>
   <label class="sw"><span>담을 때 소리 내기</span><input id="setSound" type="checkbox" role="switch"></label>
   <div id="howto"><h3>앱처럼 쓰기</h3><p id="howtoMsg"></p></div>
   <p class="note">장보기 기록은 이 휴대폰에만 저장됩니다.</p>

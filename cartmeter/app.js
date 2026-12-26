@@ -11,7 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const KEY = 'cartmeter.v1';
 const CFG_KEY = 'cartmeter.cfg'; // 서버 주소·암호는 목록과 따로 둔다(내보내는 파일에 섞이지 않게)
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (_) { return d; } };
-const S = load(KEY, { budget: 0, items: [], history: [] });
+const S = load(KEY, { budget: 0, items: [], history: [], plan: [], planOpen: true });
 // 서버 주소는 비밀이 아니라서 미리 채워 둔다 — 휴대폰에서는 «설정»에 암호만 넣으면 된다
 const CFG = load(CFG_KEY, { server: 'https://cartmeter-relay.taehun-ha.workers.dev', token: '', mode: 'ai', sound: true });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { toast('저장할 자리가 없어요. 기록을 내보내고 오래된 것을 지워 주세요'); } };
@@ -22,16 +22,22 @@ const aiReady = () => !!(CFG.server && CFG.token);
 const cost = (it) => it.price * it.qty;
 const sum = (items) => items.reduce((s, it) => s + cost(it), 0);
 const pieces = (items) => items.reduce((s, it) => s + it.qty, 0);
-const norm = (t) => String(t || '').toLowerCase().replace(/[\s()[\]{}·.,\-_/]/g, '');
-// 1+1, 2+1 이면 하나에 얼마인지
-function each(it) {
-  const m = /(\d)\s*\+\s*(\d)/.exec(it.promo || '');
-  return m && +m[1] ? Math.round((it.price * m[1]) / (+m[1] + +m[2])) : 0;
+const norm = (t) => String(t || '').toLowerCase().replace(/[\s()[\]{}·.,\-_/*+!~'"]/g, '');
+// 1+1·2+1: 가격표 금액은 한 개 값이고, 계산대에서는 «사는 개수»만큼 낸다. 줄 하나가 묶음 하나다
+function parsePack(promo) {
+  const m = /(\d)\s*\+\s*(\d)/.exec(promo || '');
+  return m && +m[1] && +m[2] ? { buy: +m[1], get: +m[1] + +m[2] } : null;
 }
-// 같은 상품을 지난번에 얼마에 샀는지
-function lastBuy(name) {
-  const k = norm(name);
-  if (k) for (const t of S.history) for (const it of t.items) if (norm(it.name) === k) return it.price;
+// 하나에 얼마인지. 묶음 정보 없이 저장된 옛 기록은 가격이 한 개 값이다
+function unitPrice(it) {
+  const p = it.pack || parsePack(it.promo);
+  return p ? Math.round((it.pack ? it.price : it.price * p.buy) / p.get) : it.price;
+}
+const setTag = (it, v) => { if (it.pack) { it.tag = v; it.price = v * it.pack.buy; } else it.price = v; }; // v: 가격표에 적힌 한 개 값
+// 같은 상품을 지난번에 하나에 얼마에 샀는지. 저울 상품은 무게마다 값이 달라 견주지 않는다
+function lastBuy(it) {
+  const k = it.weight ? '' : norm(it.name);
+  if (k) for (const t of S.history) for (const o of t.items) if (!o.weight && norm(o.name) === k) return unitPrice(o);
   return 0;
 }
 
@@ -128,12 +134,13 @@ function meter(x) {
   wasOver = r >= 1;
 }
 function subline(it) {
-  const o = [], one = each(it), was = lastBuy(it.name);
+  const o = [], one = unitPrice(it), was = lastBuy(it);
   if (it.conf === 'low') o.push('<span class="up">금액을 한 번 봐 주세요</span>');
   if (it.promo) o.push(`<em>${esc(it.promo)}</em>`);
-  if (one) o.push(`하나에 ${won(one)}원`);
+  if (it.pack) o.push(`${it.pack.get * it.qty}개 받음`);
+  if (one !== it.price) o.push(`하나에 ${won(one)}원`);
   else if (it.qty > 1) o.push(`${won(it.price)}원씩`);
-  if (was && was !== it.price) o.push(it.price > was ? `<span class="up">지난번보다 ${won(it.price - was)}원 비싸요</span>` : `<span class="dn">지난번보다 ${won(was - it.price)}원 싸요</span>`);
+  if (was && was !== one) o.push(one > was ? `<span class="up">지난번보다 ${won(one - was)}원 비싸요</span>` : `<span class="dn">지난번보다 ${won(was - one)}원 싸요</span>`);
   if (it.unit) o.push(esc(it.unit));
   return o.map((t) => `<span>${t}</span>`).join('');
 }
@@ -147,6 +154,7 @@ function render(newId) {
       <span class="price">${won(cost(it))}원</span>
       <span class="qty"><button data-a="-" aria-label="${it.qty > 1 ? '하나 줄이기' : '목록에서 빼기'}"></button><b>${it.qty}</b><button data-a="+" aria-label="하나 더"><span></span></button></span></li>`;
   }).join('');
+  renderPlan();
 }
 const refresh = (newId) => { render(newId); meter(); };
 $('list').onclick = (e) => {
@@ -159,9 +167,62 @@ $('list').onclick = (e) => {
 // 빼기는 묻지 않고, 대신 되돌릴 수 있게 한다
 function drop(it) {
   const at = S.items.indexOf(it);
-  S.items.splice(at, 1); save(); refresh();
-  toast(`${it.name || won(it.price) + '원'} 뺐어요`, { label: '되돌리기', undo() { S.items.splice(at, 0, it); save(); refresh(it.id); } });
+  const p = S.plan.find((k) => k.by === it.id);
+  S.items.splice(at, 1); unlinkPlan(it); save(); refresh();
+  toast(`${it.name || won(it.price) + '원'} 뺐어요`, { label: '되돌리기', undo() { S.items.splice(at, 0, it); if (p && !p.done) { p.done = true; p.by = it.id; } save(); refresh(it.id); } });
 }
+
+// ---------- 살 것 ----------
+// 핵심 낱말이 상품 이름에 들어 있으면 담길 때 저절로 지워진다
+const SIZE = /\d+(\.\d+)?\s*(ml|l|g|kg|개입|개|구|입|봉|팩|매|장|롤|캔|병|p|x\d+)?/gi;
+const SYN = { 달걀: '계란', 파: '대파' }; // 자주 섞어 쓰는 말
+const core = (t) => { const k = norm(String(t || '').replace(SIZE, ' ')); return SYN[k] || k; };
+function nameHit(want, name) {
+  const p = core(want); if (!p || !name) return false;
+  const words = String(name).replace(SIZE, ' ').split(/\s+/).map(core).filter(Boolean);
+  if (p.length === 1) return words.some((w) => w === p || w.endsWith(p)); // 한 글자는 낱말 끝만 본다
+  return core(name).includes(p) || words.some((w) => w.length >= 2 && p.includes(w) && w.length >= p.length - 1);
+}
+function linkPlan(it) {
+  const p = it.name ? S.plan.find((k) => !k.done && nameHit(k.name, it.name)) : null;
+  if (p) { p.done = true; p.by = it.id; }
+  return p;
+}
+function unlinkPlan(it) { S.plan.forEach((p) => { if (p.by === it.id) { p.done = false; p.by = null; } }); }
+function lastFor(want) {
+  for (const t of S.history) for (const it of t.items) if (it.name && !it.weight && nameHit(want, it.name)) return it;
+  return null;
+}
+function renderPlan() {
+  const n = S.plan.length, left = S.plan.filter((p) => !p.done).length;
+  $('plan').classList.toggle('shut', !S.planOpen);
+  $('planCount').textContent = !n ? '' : left ? `${left}개 남음` : '다 담았어요';
+  $('planToggle').textContent = S.planOpen ? '접기' : '펼치기';
+  $('planToggle').setAttribute('aria-expanded', String(S.planOpen));
+  $('planList').innerHTML = S.plan.filter((p) => !p.done).concat(S.plan.filter((p) => p.done)).map((p) => {
+    const l = p.done ? null : lastFor(p.name);
+    return `<li data-id="${p.id}"${p.done ? ' class="done"' : ''}><button class="chk" data-a="t" aria-pressed="${p.done}"><i></i><span>${esc(p.name)}${l ? `<small>지난번 ${won(unitPrice(l))}원${norm(l.name) !== norm(p.name) ? ` · ${esc(l.name)}` : ''}</small>` : ''}</span></button><button class="rm" data-a="x" aria-label="${esc(p.name)} 빼기"></button></li>`;
+  }).join('');
+  $('pastNames').innerHTML = [...new Set(S.history.flatMap((t) => t.items.map((it) => it.name).filter(Boolean)))].slice(0, 200).map((x) => `<option value="${esc(x)}">`).join('');
+}
+$('planList').onclick = (e) => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const p = S.plan.find((k) => String(k.id) === b.closest('li').dataset.id); if (!p) return;
+  if (b.dataset.a === 't') { p.done = !p.done; p.by = null; save(); return renderPlan(); }
+  const at = S.plan.indexOf(p);
+  S.plan.splice(at, 1); save(); renderPlan();
+  toast(`${p.name} 뺐어요`, { label: '되돌리기', undo() { S.plan.splice(at, 0, p); save(); renderPlan(); } });
+};
+$('planForm').onsubmit = (e) => {
+  e.preventDefault();
+  $('planInput').value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).forEach((name, i) => {
+    if (S.plan.some((p) => norm(p.name) === norm(name))) return;
+    const it = S.items.find((k) => k.name && nameHit(name, k.name) && !S.plan.some((q) => q.by === k.id)); // 이미 담은 것이면 바로 지운다
+    S.plan.push({ id: `${Date.now()}-${i}`, name, done: !!it, by: it ? it.id : null });
+  });
+  $('planInput').value = ''; S.planOpen = true; save(); renderPlan();
+};
+$('planToggle').onclick = () => { S.planOpen = !S.planOpen; save(); renderPlan(); };
 
 // ---------- 소리·진동 ----------
 let ac;
@@ -201,16 +262,22 @@ function hideToast() { clearTimeout(toastTimer); $('toast').hidden = true; }
 // ---------- 담기 ----------
 function addItem(price, alts = [], meta = {}) {
   // 같은 상품을 또 찍으면 새 줄 대신 수량을 올린다(이름을 모르는 숫자만으로는 합치지 않는다)
-  let it = meta.name ? S.items.find((k) => k.price === price && norm(k.name) === norm(meta.name)) : null;
+  let it = meta.name && !meta.weight ? S.items.find((k) => !k.weight && (k.tag || k.price) === price && norm(k.name) === norm(meta.name)) : null;
   const again = !!it;
   if (again) { it.qty++; S.items.push(S.items.splice(S.items.indexOf(it), 1)[0]); }
-  else { it = Object.assign({ id: Date.now(), price, qty: 1, at: new Date().toISOString() }, meta); S.items.push(it); }
+  else {
+    it = Object.assign({ id: Date.now(), price, qty: 1, at: new Date().toISOString() }, meta);
+    const pack = parsePack(it.promo); if (pack) { it.pack = pack; setTag(it, price); }
+    S.items.push(it);
+  }
+  const ticked = again ? null : linkPlan(it), was = again ? 0 : lastBuy(it), up = was && unitPrice(it) > was;
   save(); render(it.id);
-  fly(price, (x) => { meter(x); tone([[620, 0.09, 1500]]); });
-  buzz(80);
-  const others = again ? [] : alts.filter((v) => v !== price).slice(0, 4).map((v) => [`${won(v)}원으로`, () => { it.price = v; save(); refresh(it.id); }]);
-  toast(`${it.name ? it.name + ' ' : ''}${won(price)}원${again ? ` · ${it.qty}개째` : ''}`, { alts: others, undo() {
-    if (again) it.qty--; else S.items.splice(S.items.indexOf(it), 1);
+  fly(it.price, (x) => { meter(x); tone(up ? [[520, 0.22]] : [[620, 0.09, 1500]]); });
+  buzz(up ? [80, 80, 200] : 80);
+  const others = again ? [] : alts.filter((v) => v !== price).slice(0, 4).map((v) => [`${won(v)}원으로`, () => { setTag(it, v); save(); refresh(it.id); }]);
+  const note = [up ? `지난번보다 ${won(unitPrice(it) - was)}원 비싸요` : was && unitPrice(it) < was ? `지난번보다 ${won(was - unitPrice(it))}원 싸요` : '', ticked ? `살 것에서 «${ticked.name}» 지움` : ''].filter(Boolean).join(' · ');
+  toast(`${it.name ? it.name + ' ' : ''}${won(it.price)}원${again ? ` · ${it.qty}${it.pack ? '묶음' : '개'}째` : ''}${note ? '\n' + note : ''}`, { alts: others, undo() {
+    if (again) it.qty--; else { S.items.splice(S.items.indexOf(it), 1); unlinkPlan(it); }
     save(); refresh();
   } });
 }
@@ -239,6 +306,7 @@ function openPad(o) {
   pad = Object.assign({ v: 0, max: 9999999 }, o, { fresh: true });
   $('padTitle').textContent = o.title;
   $('padName').hidden = o.name === undefined; $('padName').value = o.name || '';
+  $('padQty').hidden = !o.qty; $('padQ').textContent = o.qty || 1;
   $('padOk').textContent = o.ok; $('padDel').hidden = !o.del; $('padDel').textContent = o.del ? o.del[0] : '';
   $('padChips').innerHTML = (o.chips || []).map(([t, v]) => `<button data-v="${v}">${esc(t)}</button>`).join('');
   drawPad(); open('pad');
@@ -255,7 +323,8 @@ function padKey(k) {
 }
 $('pad').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.k) padKey(b.dataset.k);
+  if (b.dataset.q) { pad.qty = Math.min(99, Math.max(1, pad.qty + +b.dataset.q)); $('padQ').textContent = pad.qty; }
+  else if (b.dataset.k) padKey(b.dataset.k);
   else if (b.dataset.v) { pad.v = +b.dataset.v; pad.fresh = true; drawPad(); }
 });
 $('pad').addEventListener('keydown', (e) => {
@@ -263,7 +332,7 @@ $('pad').addEventListener('keydown', (e) => {
   if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('x');
   else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') $('padOk').click();
 });
-$('padOk').onclick = () => { if (!pad.v) return; $('pad').close(); pad.done(pad.v, $('padName').value.trim()); };
+$('padOk').onclick = () => { if (!pad.v) return; $('pad').close(); pad.done(pad.v, $('padName').value.trim(), pad.qty); };
 $('padDel').onclick = () => { $('pad').close(); pad.del[1](); };
 
 $('budgetBtn').onclick = () => openPad({
@@ -272,9 +341,12 @@ $('budgetBtn').onclick = () => openPad({
 });
 $('addBtn').onclick = () => openPad({ title: '직접 입력', name: '', ok: '담기', done: (v, name) => addItem(v, [], name ? { name } : {}) });
 function editItem(it) {
-  const chips = [['정상가', it.regular], ['조건부', it.cond]].filter(([, v]) => v > 0 && v !== it.price).map(([t, v]) => [`${t} ${won(v)}원`, v]);
-  openPad({ title: '고치기', v: it.price, name: it.name || '', ok: '저장', chips, del: ['목록에서 빼기', () => drop(it)],
-    done(v, name) { it.price = v; it.name = name; delete it.conf; save(); refresh(it.id); } });
+  const chips = [['정상가', it.regular], ['조건부', it.cond]].filter(([, v]) => v > 0 && v !== it.price).map(([t, v]) => [`${t} ${won(v)}원`, v * (it.pack ? it.pack.buy : 1)]);
+  openPad({ title: it.pack ? `고치기 (${it.promo} 한 묶음 값)` : '고치기', v: it.price, name: it.name || '', ok: '저장', chips, del: ['목록에서 빼기', () => drop(it)],
+    done(v, name) {
+      it.price = v; if (it.pack) it.tag = Math.round(v / it.pack.buy);
+      if (name !== (it.name || '')) { it.name = name; unlinkPlan(it); linkPlan(it); }
+      delete it.conf; save(); refresh(it.id); } });
 }
 
 // 마치기
@@ -287,8 +359,9 @@ $('endBtn').onclick = () => {
 $('endOk').onclick = () => {
   const trip = { date: new Date().toISOString(), budget: S.budget, total: sum(S.items), items: S.items };
   S.history.unshift(trip); S.history = S.history.slice(0, 100); // 휴대폰 저장 공간 보호: 최근 100번
+  const plan = S.plan; S.plan = plan.filter((p) => !p.done); // 못 산 것은 다음 장보기로 넘긴다
   S.items = []; save(); $('end').close(); refresh();
-  toast('기록에 남겼어요', { label: '되돌리기', undo() { S.history.splice(S.history.indexOf(trip), 1); S.items = trip.items; save(); refresh(); } });
+  toast('기록에 남겼어요', { label: '되돌리기', undo() { S.history.splice(S.history.indexOf(trip), 1); S.items = trip.items; S.plan = plan; save(); refresh(); } });
 };
 
 // ---------- 지난 장보기 ----------
@@ -304,16 +377,17 @@ function drawPast() {
     return `<button data-t="${H.indexOf(t)}" class="${t.budget ? '' : 'free'}" aria-label="${day(t.date)} ${won(t.total)}원"><i style="--p:${Math.round(Math.min(r || t.total / top, 1.18) * 78)};--f:${f}"></i>${d.getMonth() + 1}.${d.getDate()}</button>`;
   }).join('');
   const seen = new Map();
-  H.slice().reverse().forEach((t) => t.items.forEach((it) => { const k = norm(it.name); if (!k) return; const s = seen.get(k) || { name: it.name, n: 0, ps: [] }; s.name = it.name; s.n += it.qty; if (s.ps[s.ps.length - 1] !== it.price) s.ps.push(it.price); s.t = (s.t || new Set()).add(t); seen.set(k, s); }));
+  H.slice().reverse().forEach((t) => t.items.forEach((it) => { const k = norm(it.name); if (!k) return; const s = seen.get(k) || { name: it.name, n: 0, ps: [] }; s.name = it.name; s.n += it.qty; const u = unitPrice(it); if (s.ps[s.ps.length - 1] !== u) s.ps.push(u); s.t = (s.t || new Set()).add(t); seen.set(k, s); }));
   const often = [...seen.values()].filter((s) => s.t.size > 1).sort((a, b) => b.t.size - a.t.size || b.n - a.n).slice(0, 8);
   $('pastBody').innerHTML = `<p class="sumup">이번 달 ${month.length}번, <b>${won(month.reduce((s, t) => s + t.total, 0))}원</b></p><div class="carts">${carts}</div>` +
     H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small></summary>
-      <ul class="bill">${t.items.map((it) => `<li><span>${esc(it.name || '이름 없음')}${it.qty > 1 ? ` ${it.qty}개` : ''}</span><span>${won(cost(it))}원</span></li>`).join('')}</ul><button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
+      <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p><button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
     (often.length ? `<h3>자주 산 것</h3><ul class="often">${often.map((s) => `<li><span>${esc(s.name)}<small>${s.t.size}번 장보기에서 ${s.n}개</small></span><span>${s.ps.slice(-3).map(won).join(' → ')}원</span></li>`).join('')}</ul>` : '') +
     '<div class="acts col"><button class="line" data-p="csv">엑셀 파일로 내보내기</button></div>';
 }
 $('pastBody').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.edit) return editPast(S.history[+b.dataset.edit], +b.dataset.n);
   if (b.dataset.p) return exportCsv();
   if (b.dataset.t) { const d = $('trip' + b.dataset.t); d.open = true; return d.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
   if (b.dataset.del) {
@@ -322,14 +396,27 @@ $('pastBody').onclick = (e) => {
     toast(`${day(t.date)} 기록을 지웠어요`, { label: '되돌리기', undo() { S.history.splice(i, 0, t); save(); } });
   }
 };
+// 지난 장보기의 상품 고치기. 합계도 다시 셈한다
+function editPast(t, n) {
+  const it = t.items[n];
+  const again = () => { t.total = sum(t.items); save(); render(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
+  openPad({ title: it.pack ? `기록 고치기 (${it.promo} 한 묶음 값)` : '기록 고치기', v: it.price, name: it.name || '', qty: it.qty, ok: '저장',
+    done(v, name, qty) { it.price = v; if (it.pack) it.tag = Math.round(v / it.pack.buy); it.name = name; it.qty = qty; delete it.conf; again(); },
+    del: ['기록에서 빼기', () => {
+      const at = S.history.indexOf(t), last = t.items.length === 1; // 하나뿐이면 그날 기록째 뺀다
+      t.items.splice(n, 1); if (last) S.history.splice(at, 1);
+      $('past').close(); again();
+      toast(`${it.name || won(it.price) + '원'} 기록에서 뺐어요`, { label: '되돌리기', undo() { t.items.splice(n, 0, it); if (last) S.history.splice(at, 0, t); again(); } });
+    }] });
+}
 // 지금 목록과 지난 장보기를 엑셀에서 열리는 파일로
 async function exportCsv() {
   const trips = (S.items.length ? [{ date: new Date().toISOString(), items: S.items }] : []).concat(S.history);
   const z = (n) => String(n).padStart(2, '0');
   const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['날짜', '상품', '단가', '수량', '금액', '행사', '정상가', '단위가격'].join(',')];
-  for (const t of trips) for (const it of t.items) rows.push([q(local(it.at || t.date)), q(it.name || ''), it.price, it.qty, cost(it), q(it.promo || ''), it.regular || '', q(it.unit || '')].join(','));
+  const rows = [['날짜', '상품', '단가', '수량', '금액', '행사', '정상가', '단위가격', '받은개수', '개당가격'].join(',')];
+  for (const t of trips) for (const it of t.items) rows.push([q(local(it.at || t.date)), q(it.name || ''), it.price, it.qty, cost(it), q(it.promo || ''), it.regular || '', q(it.unit || ''), (it.pack ? it.pack.get : 1) * it.qty, unitPrice(it)].join(','));
   const file = new File(['\ufeff' + rows.join('\n')], `카트미터_${local(new Date().toISOString()).slice(0, 10)}.csv`, { type: 'text/csv' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: '카트미터 기록' }); } catch (_) {} return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
@@ -341,9 +428,33 @@ $('setBtn').onclick = () => {
   $('setToken').value = CFG.token; $('setServer').value = CFG.server; $('setSound').checked = CFG.sound !== false;
   $('howto').hidden = standalone;
   $('howtoMsg').textContent = /iphone|ipad/i.test(navigator.userAgent) ? '사파리 아래쪽 공유 단추를 누르고 «홈 화면에 추가»를 고르세요. 그다음부터는 아이콘으로 열립니다.' : '크롬 메뉴(점 세 개)에서 «홈 화면에 추가»를 고르세요. 그다음부터는 아이콘으로 열립니다.';
+  $('setTest').textContent = ''; $('setTest').className = '';
   open('set');
 };
+// 서버까지 닿는지, 암호가 맞는지 사진을 쓰지 않고 확인한다. 막힌 곳을 말로 알려 준다
+async function checkServer(server, token) {
+  const ask = (path, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); return fetch(server + path, { cache: 'no-store', signal: c.signal, ...o }).finally(() => clearTimeout(t)); };
+  if (!server) return [false, '서버 주소를 넣어 주세요'];
+  try { if (!(await ask('/ping')).ok) throw 0; } catch (_) {
+    if (navigator.onLine === false) return [false, '인터넷이 끊겨 있어요'];
+    try { await ask('/ping', { mode: 'no-cors' }); } catch (_) { return [false, '서버 주소가 열리지 않아요. 주소를 확인해 주세요']; }
+    return [false, '주소는 있는데 이름 읽기 서버가 답하지 않아요. 서버가 배포됐는지, ALLOWED_ORIGIN 이 이 앱 주소인지 확인해 주세요'];
+  }
+  if (!token) return [false, '서버는 살아 있어요. 서버 암호만 넣으면 됩니다'];
+  try {
+    // 사진 없이 물으면 암호가 맞을 때 413, 틀릴 때 401 이 온다
+    const r = await ask('/read', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Token': token }, body: '{}' });
+    return r.status === 401 ? [false, '서버 암호가 틀렸어요'] : r.status === 413 ? [true, '서버와 암호 모두 정상이에요. 이제 사진을 찍어 보세요'] : [false, `서버가 이상한 답을 했어요 (${r.status})`];
+  } catch (_) { return [false, '서버가 답하다 끊겼어요. 한 번 더 눌러 주세요']; }
+}
+$('setTry').onclick = async () => {
+  const out = $('setTest'); out.className = ''; out.textContent = '확인하는 중…'; $('setTry').disabled = true;
+  const [good, msg] = await checkServer($('setServer').value.trim().replace(/\/+$/, ''), $('setToken').value.trim());
+  out.className = good ? 'good' : 'bad'; out.textContent = msg; $('setTry').disabled = false;
+};
+$('hint').onclick = () => $('setBtn').click();
 $('setOk').onclick = () => {
+  stopRetry(); fails = 0;
   CFG.token = $('setToken').value.trim(); CFG.server = $('setServer').value.trim().replace(/\/+$/, ''); CFG.sound = $('setSound').checked;
   CFG.mode = aiReady() ? 'ai' : 'ocr';
   saveCfg(); $('set').close(); setMode(CFG.mode);
@@ -565,8 +676,10 @@ async function shoot() {
     });
     clearTimeout(tmr);
     if (r.status === 401) { say('서버 암호가 틀렸어요 — «설정»에서 확인'); return; }
-    if (!r.ok) throw new Error('http ' + r.status);
+    if (r.status === 429) throw new Error('오늘 이름 읽기 한도를 다 썼어요');
+    if (!r.ok) throw new Error(`이름 읽는 AI가 답하지 않아요 (${r.status})`);
     const j = await r.json();
+    fails = 0;
     if (!j.found || !j.price) { say('가격표를 못 읽었어요 — 가까이 다시 찍거나 «직접 입력»'); buzz([40, 60, 40]); return; }
     const alts = [j.regular_price, j.conditional_price, ...(j.other_prices || [])].filter((v) => v > 0);
     addItem(j.price, [...new Set(alts)], {
@@ -577,8 +690,9 @@ async function shoot() {
   } catch (e) {
     console.warn(e);
     // 신호가 끊긴 매장 등 — 숫자 자동 인식으로 넘어간다(앱 안 엔진이라 인터넷 없이 돈다)
-    toast('서버에 닿지 않아 숫자 자동으로 바꿨어요');
-    setMode('ocr', true);
+    const why = /^[오이]/.test(e.message) ? e.message : e.name === 'AbortError' ? '답이 너무 늦어요' : '이름 읽기 서버에 닿지 않아요';
+    toast(`${why}\n당분간 숫자만 읽을게요. 연결되면 저절로 돌아와요`, { ms: 6000 });
+    fallBack();
   } finally { shooting = false; $('cam').classList.remove('busy'); document.body.classList.remove('busy'); }
 }
 $('shotBtn').onclick = () => {
@@ -599,11 +713,43 @@ function setMode(m, temporary = false) {
   document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   $('pauseBtn').hidden = m !== 'ai';
   $('emptyMsg').textContent = m === 'ai' ? '가격표를 찍으면 이름과 금액이 담겨요' : '가격표를 네모 안에 비추면 저절로 담겨요';
+  // 이름을 못 읽는 상태는 조용히 넘기지 않는다
+  $('hint').hidden = m === 'ai' || (aiReady() && !retryOn);
+  $('hintMsg').textContent = retryOn ? '이름 읽기 서버를 기다리는 중이에요' : '지금은 숫자만 읽어요. 상품 이름도 읽으려면';
+  $('hintGo').textContent = retryOn ? '확인하기' : '연결하기';
   streak = 0; streakV = null; grow(0); labelShot();
   if (m === 'ocr') initOCR();
   tell();
 }
-$('modes').onclick = (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+$('modes').onclick = (e) => { const b = e.target.closest('button'); if (b) { stopRetry(); setMode(b.dataset.m); } }; // 손으로 고르면 그 뜻대로
+
+// ---------- 서버가 끊기면 숫자 자동으로, 돌아오면 다시 사진 찍기로 ----------
+// 서버는 살아 있는데 읽기만 거듭 실패하면(한도 초과 등) 복귀를 15초, 30초, 1분 … 최대 5분까지 늦춘다
+const RETRY_MIN = 15000, RETRY_MAX = 300000;
+let retryOn = false, retryTimer = null, retryAfter = 0, fails = 0;
+function fallBack() {
+  fails++; retryOn = true;
+  retryAfter = Date.now() + Math.min(RETRY_MIN * 2 ** (fails - 1), RETRY_MAX);
+  setMode('ocr', true); retryIn(RETRY_MIN);
+}
+function stopRetry() { retryOn = false; clearTimeout(retryTimer); }
+function retryIn(ms) { clearTimeout(retryTimer); if (retryOn) retryTimer = setTimeout(tryReturn, ms); }
+async function tryReturn() {
+  if (!retryOn) return;
+  if (document.hidden || navigator.onLine === false) return retryIn(RETRY_MIN);
+  const wait = retryAfter - Date.now();
+  if (wait > 0) return retryIn(Math.min(wait, RETRY_MIN));
+  let up = false;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
+  try { up = (await fetch(CFG.server + '/ping', { signal: c.signal, cache: 'no-store' })).ok; } catch (_) {} finally { clearTimeout(t); }
+  if (!retryOn) return;
+  if (!up) return retryIn(RETRY_MIN);
+  stopRetry(); setMode('ai', true);
+  toast('다시 연결됐어요. 상품 이름까지 읽습니다');
+  tone([[1046, 0.08], [1568, 0.1]]);
+}
+addEventListener('online', () => retryIn(500));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) retryIn(500); });
 
 // ---------- 시작 ----------
 render(); meter(null);
