@@ -380,14 +380,16 @@ function drawPast() {
   H.slice().reverse().forEach((t) => t.items.forEach((it) => { const k = norm(it.name); if (!k) return; const s = seen.get(k) || { name: it.name, n: 0, ps: [] }; s.name = it.name; s.n += it.qty; const u = unitPrice(it); if (s.ps[s.ps.length - 1] !== u) s.ps.push(u); s.t = (s.t || new Set()).add(t); seen.set(k, s); }));
   const often = [...seen.values()].filter((s) => s.t.size > 1).sort((a, b) => b.t.size - a.t.size || b.n - a.n).slice(0, 8);
   $('pastBody').innerHTML = `<p class="sumup">이번 달 ${month.length}번, <b>${won(month.reduce((s, t) => s + t.total, 0))}원</b></p><div class="carts">${carts}</div>` +
-    H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small></summary>
-      <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p><button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
+    H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개${t.checked ? ' · 영수증 확인' : ''}</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small></summary>
+      <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p><div class="acts col"><button class="line" data-rc="${i}">영수증으로 맞춰 보기</button>${t.photo ? `<button class="line" data-ph="${i}">영수증 사진 보기</button>` : ''}</div><button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
     (often.length ? `<h3>자주 산 것</h3><ul class="often">${often.map((s) => `<li><span>${esc(s.name)}<small>${s.t.size}번 장보기에서 ${s.n}개</small></span><span>${s.ps.slice(-3).map(won).join(' → ')}원</span></li>`).join('')}</ul>` : '') +
     '<div class="acts col"><button class="line" data-p="csv">엑셀 파일로 내보내기</button></div>';
 }
 $('pastBody').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.edit) return editPast(S.history[+b.dataset.edit], +b.dataset.n);
+  if (b.dataset.ph) return viewReceipt(S.history[+b.dataset.ph]);
+  if (b.dataset.rc) return askReceipt(S.history[+b.dataset.rc]);
   if (b.dataset.p) return exportCsv();
   if (b.dataset.t) { const d = $('trip' + b.dataset.t); d.open = true; return d.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
   if (b.dataset.del) {
@@ -399,7 +401,7 @@ $('pastBody').onclick = (e) => {
 // 지난 장보기의 상품 고치기. 합계도 다시 셈한다
 function editPast(t, n) {
   const it = t.items[n];
-  const again = () => { t.total = sum(t.items); save(); render(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
+  const again = () => { t.total = sum(t.items); delete t.checked; save(); render(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
   openPad({ title: it.pack ? `기록 고치기 (${it.promo} 한 묶음 값)` : '기록 고치기', v: it.price, name: it.name || '', qty: it.qty, ok: '저장',
     done(v, name, qty) { it.price = v; if (it.pack) it.tag = Math.round(v / it.pack.buy); it.name = name; it.qty = qty; delete it.conf; again(); },
     del: ['기록에서 빼기', () => {
@@ -694,6 +696,17 @@ async function shoot() {
     toast(`${why}\n당분간 숫자만 읽을게요. 연결되면 저절로 돌아와요`, { ms: 6000 });
     fallBack();
   } finally { shooting = false; $('cam').classList.remove('busy'); document.body.classList.remove('busy'); }
+}
+// 영수증 사진은 같은 서버의 /receipt 로 보낸다
+async function receiptFrom(blob) {
+  if (!aiReady()) throw { say: '영수증은 사진 읽기 서버가 있어야 읽어요. «설정»에 서버 암호를 넣어 주세요' };
+  const b64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(blob); });
+  const ctl = new AbortController(), tmr = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(CFG.server + '/receipt', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'X-App-Token': CFG.token }, body: JSON.stringify({ image: b64, media_type: 'image/jpeg' }) });
+    if (!r.ok) throw { say: r.status === 401 ? '서버 암호가 틀렸어요. «설정»에서 확인해 주세요' : r.status === 429 ? '오늘 사진 읽기 한도를 다 썼어요' : `영수증 읽는 AI가 답하지 않아요 (${r.status})` };
+    return await r.json();
+  } catch (e) { throw e.say ? e : { say: e.name === 'AbortError' ? '답이 너무 늦어요. 다시 찍어 주세요' : '사진 읽기 서버에 닿지 않아요. 인터넷을 확인해 주세요' }; } finally { clearTimeout(tmr); }
 }
 $('shotBtn').onclick = () => {
   if (!stream && !paused) return startCam(); // 막혔던 카메라를 다시 켜 본다

@@ -111,6 +111,19 @@
   <div id="pastBody"></div>
 </div></dialog>
 
+<dialog id="rcpt" class="sheet tall" aria-labelledby="rcTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="rcTitle">영수증과 견주기</h2><button class="x">닫기</button></div>
+  <div id="rcBody"></div>
+</div></dialog>
+<dialog id="photo" class="sheet tall" aria-labelledby="phTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="phTitle">영수증 사진</h2><button class="x">닫기</button></div>
+  <p id="phMsg" role="status"></p>
+  <div id="phBox"><img id="phPic" alt="보관한 영수증" hidden></div>
+  <div class="acts"><button id="phDel" class="line">사진 지우기</button><button id="phTurn" class="main">돌리기</button></div>
+  <p class="note">사진은 이 휴대폰에만 있습니다.</p>
+</div></dialog>
+<input id="rcFile" type="file" accept="image/*" hidden>
+
 <dialog id="set" class="sheet tall" aria-labelledby="setTitle"><div class="in" tabindex="-1">
   <div class="bar"><h2 id="setTitle">설정</h2><button class="x">닫기</button></div>
   <h3>상품 이름까지 읽기</h3>
@@ -127,5 +140,6 @@
 
 <script src="lib/tesseract.min.js" defer></script>
 <script src="app.js" defer></script>
+<script src="receipt.js" defer></script>
 </body>
 </html>

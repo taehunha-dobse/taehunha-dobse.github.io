@@ -243,11 +243,30 @@ summary small:last-child { text-align: right; }
 #set #setTest.good { color: var(--good); }
 #set #setTest.bad { color: var(--bad); }
 #set .sw { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-#setSound { -webkit-appearance: none; appearance: none; position: relative; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: var(--ink2); cursor: pointer; transition: background .2s; }
-#setSound::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
-#setSound:checked { background: #0c9c6e; }
-#setSound:checked::after { transform: translateX(22px); }
+#setSound, #rcNames { -webkit-appearance: none; appearance: none; position: relative; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: var(--ink2); cursor: pointer; transition: background .2s; }
+#setSound::after, #rcNames::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+#setSound:checked, #rcNames:checked { background: #0c9c6e; }
+#setSound:checked::after, #rcNames:checked::after { transform: translateX(22px); }
 .note { padding: 14px 0 4px; font-size: 15px; }
+
+/* 영수증과 견주기 */
+#rcpt { height: 94vh; height: 94svh; }
+#rcpt h3 { padding: 16px 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.picks li { border-top: 1px solid var(--line); }
+.picks label { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 56px; padding: 8px 0; cursor: pointer; }
+.picks input { width: 24px; height: 24px; margin: 0; accent-color: #0c9c6e; }
+.picks .sub { font-size: 15px; font-variant-numeric: tabular-nums; }
+.picks .sub b { color: var(--ink); font-weight: 700; }
+.sames { margin-top: 16px; }
+.sames .bill li { display: grid; }
+.warnbox { margin-bottom: 10px; padding: 12px 16px; border-radius: 14px; background: var(--wash); font-size: 15px; font-weight: 600; }
+#rcpt .sw { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-weight: 600; }
+#phBox { position: relative; overflow: hidden; border-radius: 14px; background: var(--wash); }
+#phPic { position: absolute; left: 50%; top: 50%; max-width: none; }
+.rcfoot { position: sticky; bottom: 0; margin: 6px -20px calc(-18px - var(--foot)); padding: 10px 20px calc(14px + var(--foot)); background: var(--paper); border-top: 1px solid var(--line); }
+.rcfoot p { text-align: center; font-variant-numeric: tabular-nums; }
+.rcfoot .up { color: var(--bad); font-weight: 600; }
+.rcfoot .dn { color: var(--good); font-weight: 600; }
 
 @media (max-height: 740px) { #empty svg { display: none; } #empty p { padding-top: 18px; } }
 @media (min-width: 560px) { html { background: var(--wash); } }
