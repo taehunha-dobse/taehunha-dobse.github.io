@@ -53,7 +53,7 @@
 
 <main>
   <button id="rcBar" hidden><span id="rcBarMsg" role="status"></span><b id="rcBarGo"></b></button>
-  <button id="hint" hidden><span id="hintMsg"></span><b id="hintGo"></b></button>
+  <button id="hint" hidden><span id="hintMsg">지금은 숫자만 읽어요. 상품 이름도 읽으려면</span><b id="hintGo">연결하기</b></button>
   <section id="plan" aria-label="살 것">
     <div class="head"><h2>살 것</h2><span id="planCount"></span><button id="planToggle"></button></div>
     <div class="fold">
@@ -62,7 +62,8 @@
       <ul id="planList"></ul>
     </div>
   </section>
-  <div class="head"><h2>장바구니</h2><span id="count">0개</span></div>
+  <div class="head"><h2>장바구니</h2><span id="count">0개</span><span id="wait"></span></div>
+  <ul id="shots" hidden></ul>
   <div id="empty">
     <svg viewBox="84 122 350 296" aria-hidden="true"><path class="w" d="M188.8 262H393.3L375 330H205Z"/><path class="c" d="M112 150H160L205 330H375L405 205H174"/><circle cx="225" cy="382" r="24"/><circle cx="355" cy="382" r="24"/></svg>
     <p><b id="emptyMsg">가격표를 네모 안에 비추면 저절로 담겨요</b><span>목표 금액을 정하면 위에서 차오르는 게 보여요.</span></p>
@@ -87,6 +88,7 @@
 <!-- 숫자판: 직접 입력 · 고치기 · 목표 금액이 함께 쓴다 -->
 <dialog id="pad" class="sheet" aria-labelledby="padTitle"><div class="in" tabindex="-1">
   <div class="bar"><h2 id="padTitle"></h2><button class="x">닫기</button></div>
+  <img id="padPic" alt="찍은 가격표" hidden>
   <input id="padName" type="text" autocomplete="off" enterkeyhint="done" maxlength="60" aria-label="상품 이름" placeholder="상품 이름 (안 써도 돼요)">
   <output id="padNum"></output>
   <div id="padQty" hidden><span>수량</span><span class="qty"><button data-q="-1" aria-label="하나 줄이기"></button><b id="padQ">1</b><button data-q="1" aria-label="하나 더"><span></span></button></span></div>
@@ -104,6 +106,7 @@
   <div class="bar"><h2 id="endTitle">오늘 장보기</h2><button class="x">닫기</button></div>
   <p class="num big" id="endNum"></p>
   <p id="endMsg"></p>
+  <p id="endWait" class="warnbox" hidden></p>
   <div class="acts col"><button id="endOk" class="main">기록에 남기고 새로 시작</button></div>
 </div></dialog>
 

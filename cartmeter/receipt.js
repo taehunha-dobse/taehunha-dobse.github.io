@@ -110,11 +110,12 @@ const shelf = (() => {
   return {
     async put(id, blob) { const buf = await blob.arrayBuffer(); return run('readwrite', (s) => s.put(buf, id)); }, // 사파리에서 Blob 이 깨진 적이 있어 바이트로 둔다
     async get(id) { const buf = await run('readonly', (s) => s.get(id)); return buf ? new Blob([buf], { type: 'image/jpeg' }) : null; },
+    del: (id) => run('readwrite', (s) => s.delete(id)),
     // 기록이 지워진 사진을 치운다. 되돌리기를 살리려고 지울 때가 아니라 앱을 열 때 한다
-    async tidy(keep) { for (const id of await run('readonly', (s) => s.getAllKeys())) if (!keep.has(id)) await run('readwrite', (s) => s.delete(id)); },
+    async tidy(keep, before) { for (const id of await run('readonly', (s) => s.getAllKeys())) if (!keep.has(id) && !(+id.slice(1) >= before)) await run('readwrite', (s) => s.delete(id)); },
   };
 })();
-if (S.history.length) shelf.tidy(new Set(S.history.map((t) => t.photo).filter(Boolean))).catch((e) => console.warn(e));
+if (S.history.length || S.shots.length) shelf.tidy(new Set(S.history.map((t) => t.photo).concat(S.shots.map((s) => s.id)).filter(Boolean)), Date.now()).catch((e) => console.warn(e));
 let seenUrl = '', turn = 0, seen = null;
 async function viewReceipt(t) {
   const img = $('phPic');
@@ -334,10 +335,13 @@ $('rcBody').addEventListener('click', (e) => {
   t.items = mendItems(t.items, rows, names, Date.now());
   t.total = sum(t.items); t.checked = !r.off && t.total === r.sumLines; delete t.rc;
   const again = () => { save(); render(); drawBar(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
+  // 영수증이 기준이 됐으니 아직 읽던 이 장보기의 가격표는 두 번 넣지 않는다
+  const late = n || t.checked ? S.shots.filter((s) => s.trip === t.date) : []; S.shots = S.shots.filter((s) => !late.includes(s));
   $('rcpt').close(); $('past').close(); again();
   toast(n ? `${day(t.date)} 기록 ${n}개를 고쳤어요\n${won(was.total)}원 → ${won(t.total)}원` : t.checked ? '영수증과 맞는 것을 확인했어요' : '기록은 그대로 두고 영수증 사진만 보관했어요', { label: '되돌리기', ms: 9000, undo() {
     t.items = was.items; t.total = was.total; if (was.checked === undefined) delete t.checked; else t.checked = was.checked;
     if (was.rc) t.rc = was.rc;
+    S.shots = late.concat(S.shots);
     again();
   } });
 });

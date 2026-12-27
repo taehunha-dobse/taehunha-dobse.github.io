@@ -126,3 +126,6 @@ $('mvFile').onchange = async () => {
   finally { $('mvIn').disabled = false; }
 };
 $('mvOpen').onclick = openMove;
+
+// 지난번에 못 읽고 닫은 가격표를 이어서 읽는다. 여기까지 와야 필요한 파일이 다 실려 있다
+hurryShots();

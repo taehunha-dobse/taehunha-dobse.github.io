@@ -11,7 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const KEY = 'cartmeter.v1';
 const CFG_KEY = 'cartmeter.cfg'; // 서버 주소·암호는 목록과 따로 둔다(내보내는 파일에 섞이지 않게)
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (_) { return d; } };
-const S = load(KEY, { budget: 0, items: [], history: [], plan: [], planOpen: true });
+const S = load(KEY, { budget: 0, items: [], history: [], plan: [], planOpen: true, shots: [] });
 // 서버 주소는 비밀이 아니라서 미리 채워 둔다 — 휴대폰에서는 «설정»에 암호만 넣으면 된다
 const CFG = load(CFG_KEY, { server: 'https://cartmeter-relay.taehun-ha.workers.dev', token: '', mode: 'ai', sound: true });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { toast('저장할 자리가 없어요. 기록을 내보내고 오래된 것을 지워 주세요'); } };
@@ -124,8 +124,9 @@ function meter(x) {
   const total = sum(S.items), r = S.budget ? total / S.budget : 0, m = $('meter');
   both('.num', (n) => roll(n, total));
   both('.goal', (n) => { n.textContent = S.budget ? `목표 ${won(S.budget)}원` : '목표 금액 정하기'; });
+  const w = S.shots.filter((s) => !s.trip).length, tail = w ? ` · ${w}장 빼고` : ''; // 아직 못 읽은 가격표는 합계에 없다
   both('.left', (n) => { n.textContent = !S.budget ? '목표를 정하면 여기에 남은 금액이 나와요'
-    : r >= 1 ? `${won(total - S.budget)}원 초과! 하나 내려놓을 시간` : `${won(S.budget - total)}원 남음 (${Math.round(r * 100)}%)`; });
+    : r >= 1 ? `${won(total - S.budget)}원 초과! 하나 내려놓을 시간` : `${won(S.budget - total)}원 남음 (${Math.round(r * 100)}%)${tail}`; });
   m.classList.toggle('goaled', !!S.budget);
   m.classList.toggle('warn', r >= 0.8 && r < 1);
   m.classList.toggle('over', r >= 1);
@@ -147,14 +148,14 @@ function subline(it) {
 function render(newId) {
   $('total').textContent = won(sum(S.items));
   $('count').textContent = `${pieces(S.items)}개`;
-  $('empty').hidden = S.items.length > 0;
+  $('empty').hidden = S.items.length + S.shots.length > 0;
   $('list').innerHTML = S.items.slice().reverse().map((it) => {
     const sub = subline(it), nm = it.name ? esc(it.name) : '이름 넣기';
     return `<li data-id="${it.id}"${it.id === newId ? ' class="new"' : ''}><button class="what" data-a="edit"><span class="name${it.name ? '' : ' no'}">${nm}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</button>
       <span class="price">${won(cost(it))}원</span>
       <span class="qty"><button data-a="-" aria-label="${it.qty > 1 ? '하나 줄이기' : '목록에서 빼기'}"></button><b>${it.qty}</b><button data-a="+" aria-label="하나 더"><span></span></button></span></li>`;
   }).join('');
-  renderPlan();
+  renderPlan(); renderShots();
 }
 const refresh = (newId) => { render(newId); meter(); };
 $('list').onclick = (e) => {
@@ -260,16 +261,20 @@ function toast(msg, { alts = [], undo = null, label = '취소', ms = 4500 } = {}
 function hideToast() { clearTimeout(toastTimer); $('toast').hidden = true; }
 
 // ---------- 담기 ----------
-function addItem(price, alts = [], meta = {}) {
-  // 같은 상품을 또 찍으면 새 줄 대신 수량을 올린다(이름을 모르는 숫자만으로는 합치지 않는다)
-  let it = meta.name && !meta.weight ? S.items.find((k) => !k.weight && (k.tag || k.price) === price && norm(k.name) === norm(meta.name)) : null;
+// 같은 상품을 또 찍으면 새 줄 대신 수량을 올린다(이름을 모르는 숫자만으로는 합치지 않는다)
+function putItem(items, price, meta) {
+  let it = meta.name && !meta.weight ? items.find((k) => !k.weight && (k.tag || k.price) === price && norm(k.name) === norm(meta.name)) : null;
   const again = !!it;
-  if (again) { it.qty++; S.items.push(S.items.splice(S.items.indexOf(it), 1)[0]); }
+  if (again) { it.qty++; items.push(items.splice(items.indexOf(it), 1)[0]); }
   else {
     it = Object.assign({ id: Date.now(), price, qty: 1, at: new Date().toISOString() }, meta);
     const pack = parsePack(it.promo); if (pack) { it.pack = pack; setTag(it, price); }
-    S.items.push(it);
+    items.push(it);
   }
+  return [it, again];
+}
+function addItem(price, alts = [], meta = {}) {
+  const [it, again] = putItem(S.items, price, meta);
   const ticked = again ? null : linkPlan(it), was = again ? 0 : lastBuy(it), up = was && unitPrice(it) > was;
   save(); render(it.id);
   fly(it.price, (x) => { meter(x); tone(up ? [[520, 0.22]] : [[620, 0.09, 1500]]); });
@@ -305,6 +310,7 @@ let pad = null;
 function openPad(o) {
   pad = Object.assign({ v: 0, max: 9999999 }, o, { fresh: true });
   $('padTitle').textContent = o.title;
+  $('padPic').hidden = !o.pic; if (o.pic) $('padPic').src = o.pic; else $('padPic').removeAttribute('src');
   $('padName').hidden = o.name === undefined; $('padName').value = o.name || '';
   $('padQty').hidden = !o.qty; $('padQ').textContent = o.qty || 1;
   $('padOk').textContent = o.ok; $('padDel').hidden = !o.del; $('padDel').textContent = o.del ? o.del[0] : '';
@@ -351,17 +357,24 @@ function editItem(it) {
 
 // 마치기
 $('endBtn').onclick = () => {
-  if (!S.items.length) return toast('아직 담은 것이 없어요');
+  if (!S.items.length) return toast(S.shots.some((s) => !s.trip) ? '아직 읽은 것이 없어요. 찍은 가격표를 읽고 있어요' : '아직 담은 것이 없어요');
+  drawEnd(); open('end');
+};
+function drawEnd() {
   const total = sum(S.items), d = S.budget - total;
   $('endMsg').textContent = `${pieces(S.items)}개` + (!S.budget ? '를 담았어요' : d >= 0 ? `를 담고 목표에서 ${won(d)}원을 남겼어요` : `를 담아 목표보다 ${won(-d)}원 더 썼어요`);
-  open('end'); roll($('endNum'), 0); roll($('endNum'), total);
-};
+  const w = S.shots.filter((s) => !s.trip), bad = w.filter((s) => s.stop).length;
+  $('endWait').hidden = !w.length;
+  $('endWait').textContent = `가격표 ${w.length}장은 아직 합계에 없어요. ` + (bad ? `못 읽은 ${bad}장은 장바구니에서 금액을 넣어 주세요` : '지금 마쳐도 읽는 대로 이 기록에 넣을게요');
+  roll($('endNum'), 0); roll($('endNum'), total);
+}
 $('endOk').onclick = () => {
   const trip = { date: new Date().toISOString(), budget: S.budget, total: sum(S.items), items: S.items };
   S.history.unshift(trip); S.history = S.history.slice(0, 100); // 휴대폰 저장 공간 보호: 최근 100번
   const plan = S.plan; S.plan = plan.filter((p) => !p.done); // 못 산 것은 다음 장보기로 넘긴다
+  const late = S.shots.filter((s) => !s.trip); late.forEach((s) => { s.trip = trip.date; }); // 늦게 읽힌 것은 이 기록으로 간다
   S.items = []; save(); $('end').close(); refresh();
-  toast('기록에 남겼어요', { label: '되돌리기', undo() { S.history.splice(S.history.indexOf(trip), 1); S.items = trip.items; S.plan = plan; save(); refresh(); } });
+  toast('기록에 남겼어요', { label: '되돌리기', undo() { late.forEach((s) => { delete s.trip; }); S.history.splice(S.history.indexOf(trip), 1); S.items = trip.items; S.plan = plan; save(); refresh(); } });
 };
 
 // ---------- 지난 장보기 ----------
@@ -459,10 +472,9 @@ $('setTry').onclick = async () => {
 };
 $('hint').onclick = () => $('setBtn').click();
 $('setOk').onclick = () => {
-  stopRetry(); fails = 0;
   CFG.token = $('setToken').value.trim(); CFG.server = $('setServer').value.trim().replace(/\/+$/, ''); CFG.sound = $('setSound').checked;
   CFG.mode = aiReady() ? 'ai' : 'ocr';
-  saveCfg(); $('set').close(); setMode(CFG.mode);
+  saveCfg(); $('set').close(); setMode(CFG.mode); retryToken();
 };
 
 // ---------- 카메라 ----------
@@ -472,7 +484,7 @@ const NOCAM = '카메라를 못 열었어요 — 권한을 확인해 주세요 (
 const say = (t) => { $('status').textContent = t; };
 // 지금 형편에 맞는 안내 한 줄. 카메라가 꺼져 있으면 그 사실이 먼저다
 const tell = () => say(paused ? '카메라를 껐어요' : starting ? '카메라 켜는 중…' : !stream ? NOCAM
-  : CFG.mode === 'ai' ? '가격표를 네모 안에 넣고 찍어 주세요'
+  : CFG.mode === 'ai' ? (flying.size ? `${flying.size}장 읽는 중 · 다음 가격표를 찍으세요` : '가격표를 네모 안에 넣고 찍어 주세요')
     : noOcr ? '자동 인식을 못 켰어요 — «직접 입력»으로 써 주세요'
       : worker ? '가격표를 네모 안에 비춰 주세요' : '숫자 읽기 준비 중… (처음 한 번은 몇 초 걸려요)');
 function startCam() {
@@ -663,42 +675,130 @@ async function loop() {
 }
 
 // ---------- 사진 찍어 읽기 ----------
-// 안내 네모 부분만 컬러로 잘라(긴 변 1280px) 중계 서버로 보낸다. 서버가 AI 에게 읽혀 JSON 을 돌려준다.
-let shooting = false;
+// 찍는 일과 읽는 일을 나눈다. 찍은 가격표는 S.shots 에 줄을 서고, 읽는 동안에도 다음 것을 찍을 수 있다.
+// 안내 네모 부분만 컬러로 잘라(긴 변 1280px) 폰에 두고 중계 서버로 보낸다. 담기거나 빼면 사진은 지운다.
+// shot = { id, at, n: AI 가 못 읽어 준 횟수, next: 다시 보낼 때, why, stop: 사람 손이 필요하면 true, trip: 마친 장보기면 그 날짜 }
+const LANES = 3, WAIT_AI = [3, 10, 30, 60, 120], WAIT_NET = 15;
+const flying = new Set(), films = new Map(); // 보내는 중인 번호 · 번호 → { blob, url }
+let shotTimer = null, lastShot = 0, lastHide = 0, padShot = '', down = false;
+const film = async (id) => {
+  if (!films.has(id)) { const blob = await shelf.get(id); if (!blob) return null; if (!films.has(id)) films.set(id, { blob, url: URL.createObjectURL(blob) }); }
+  return films.get(id);
+};
+function forget(id) { const f = films.get(id); if (f) URL.revokeObjectURL(f.url); films.delete(id); shelf.del(id).catch((e) => console.warn(e)); }
 async function shoot() {
-  if (shooting || !stream) return;
+  const now = Date.now();
+  if (!stream || now - lastShot < 500) return; // 두 번 눌림 막기
   const frame = grab(1280, false);
   if (!frame) return;
-  shooting = true; $('cam').classList.add('busy'); document.body.classList.add('busy'); say('읽는 중…');
+  lastShot = now;
+  $('cam').classList.remove('snap'); void $('cam').offsetWidth; $('cam').classList.add('snap');
   tone([[880, 0.05]]);
+  const blob = await new Promise((ok) => frame.toBlob(ok, 'image/jpeg', 0.82));
+  if (!blob) return toast('사진을 만들지 못했어요. 한 번 더 찍어 주세요');
+  const id = `s${now}`;
+  films.set(id, { blob, url: URL.createObjectURL(blob) });
+  S.shots.push({ id, at: now, n: 0, next: 0 }); save();
+  shelf.put(id, blob).catch((e) => console.warn(e)); // 저장이 안 돼도 앱이 열려 있는 동안은 읽을 수 있다
+  render(); meter(); pumpShots();
+}
+function pumpShots() {
+  clearTimeout(shotTimer);
+  if (aiReady() && !document.hidden) {
+    const now = Date.now(), rest = S.shots.filter((s) => !s.stop && !flying.has(s.id));
+    for (const s of rest) if (flying.size < LANES && s.next <= now) sendShot(s.id);
+    const later = rest.filter((s) => !flying.has(s.id)).map((s) => s.next);
+    if (later.length && flying.size < LANES) shotTimer = setTimeout(pumpShots, Math.max(300, Math.min(...later) - now));
+  }
+  renderShots(); tell();
+}
+// 신호가 돌아왔거나 앱을 다시 열었으면 기다리지 않고 바로 보낸다
+function hurryShots() { S.shots.forEach((s) => { s.next = 0; }); pumpShots(); }
+function retryToken() { down = false; S.shots.forEach((s) => { if (s.why === 'token') { s.stop = false; s.why = ''; } }); hurryShots(); }
+async function sendShot(id) {
+  const t0 = Date.now(); flying.add(id);
+  let j = null, why = '';
   try {
-    const b64 = frame.toDataURL('image/jpeg', 0.82).split(',')[1];
-    const ctl = new AbortController(); const tmr = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(CFG.server + '/read', {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'Content-Type': 'application/json', 'X-App-Token': CFG.token },
-      body: JSON.stringify({ image: b64, media_type: 'image/jpeg' }),
-    });
-    clearTimeout(tmr);
-    if (r.status === 401) { say('서버 암호가 틀렸어요 — «설정»에서 확인'); return; }
-    if (r.status === 429) throw new Error('오늘 이름 읽기 한도를 다 썼어요');
-    if (!r.ok) throw new Error(`이름 읽는 AI가 답하지 않아요 (${r.status})`);
-    const j = await r.json();
-    fails = 0;
-    if (!j.found || !j.price) { say('가격표를 못 읽었어요 — 가까이 다시 찍거나 «직접 입력»'); buzz([40, 60, 40]); return; }
+    const f = await film(id);
+    if (!f) why = 'photo';
+    else j = await ask('/read', { method: 'POST', body: JSON.stringify({ image: await toB64(f.blob), media_type: 'image/jpeg' }) }, 45000);
+  } catch (e) {
+    console.warn(e);
+    why = !e || !e.status ? (e && e.name === 'AbortError' ? 'busy' : 'net') : e.status === 401 ? 'token' : e.status === 429 ? 'quota' : e.status === 404 ? 'net' : 'busy';
+  } finally { flying.delete(id); }
+  const s = S.shots.find((k) => k.id === id); // 기다리는 사이 뺐을 수 있다
+  if (s) settle(s, j, why, lastHide >= t0);
+  pumpShots();
+}
+function settle(s, j, why, slept) {
+  if (j) down = false;
+  if (padShot === s.id && $('pad').open) { // 사진을 보며 손으로 넣는 중이면 사람이 먼저다
+    if (pad.v || $('padName').value.trim()) { s.next = Date.now() + 600000; return; } // 담지 않고 닫으면 바로 다시 보낸다
+    if (j && j.found && j.price > 0) $('pad').close();
+  }
+  if (j && j.found && j.price > 0) {
     const alts = [j.regular_price, j.conditional_price, ...(j.other_prices || [])].filter((v) => v > 0);
-    addItem(j.price, [...new Set(alts)], {
+    return land(s, j.price, [...new Set(alts)], {
       name: j.name || '', promo: j.promo || '', regular: j.regular_price || 0, cond: j.conditional_price || 0,
       unit: j.unit_note || '', weight: !!j.weight_based, conf: j.confidence || '',
     });
-    say(j.confidence === 'low' ? '확신이 낮아요 — 금액을 한 번 봐 주세요' : '다음 가격표를 찍어 주세요');
-  } catch (e) {
-    console.warn(e);
-    // 신호가 끊긴 매장 등 — 숫자 자동 인식으로 넘어간다(앱 안 엔진이라 인터넷 없이 돈다)
-    const why = /^[오이]/.test(e.message) ? e.message : e.name === 'AbortError' ? '답이 너무 늦어요' : '이름 읽기 서버에 닿지 않아요';
-    toast(`${why}\n당분간 숫자만 읽을게요. 연결되면 저절로 돌아와요`, { ms: 6000 });
-    fallBack();
-  } finally { shooting = false; $('cam').classList.remove('busy'); document.body.classList.remove('busy'); }
+  }
+  if (j || why === 'photo') { // 다시 보내도 같은 답이다
+    s.stop = true; s.why = j ? 'unread' : why; save(); buzz([40, 60, 40]); tone([[420, 0.12], [330, 0.16]]);
+    return toast(j ? '가격표 한 장을 못 읽었어요\n다시 찍거나, 장바구니에서 사진을 보고 넣어 주세요' : '찍은 사진을 찾을 수 없어요. 다시 찍어 주세요');
+  }
+  if (slept) { s.next = 0; return save(); } // 앱이 뒤로 가서 끊긴 것은 실패로 치지 않는다
+  s.why = why;
+  if (why === 'token') s.stop = true;
+  else if (why === 'net') s.next = Date.now() + WAIT_NET * 1000;
+  else if (s.n >= WAIT_AI.length) s.stop = true;
+  else s.next = Date.now() + WAIT_AI[s.n++] * 1000;
+  save();
+  if (down) return;
+  down = true; // 끊길 때 한 번만 알린다
+  if (why === 'token') return toast('서버 암호가 틀렸어요. 찍은 사진은 그대로 있어요', { label: '설정', ms: 6000, undo: () => $('setBtn').click() });
+  toast(`${{ net: '이름 읽기 서버에 닿지 않아요', quota: 'AI 한도에 걸렸어요', busy: 'AI가 붐벼요' }[why]}\n사진은 저장했어요. 되는 대로 읽을 테니 계속 찍으셔도 돼요`, { ms: 6000, label: '숫자만 읽기', undo: () => setMode('ocr', true) });
+}
+// 읽은 가격표를 담는다. 이미 마친 장보기의 것이면 그 기록에 넣는다
+function land(s, price, alts, meta) {
+  S.shots.splice(S.shots.indexOf(s), 1); forget(s.id);
+  meta = { ...meta, id: s.at, at: new Date(s.at).toISOString() };
+  if (!s.trip) { addItem(price, alts, meta); if ($('end').open) drawEnd(); return; }
+  const t = S.history.find((k) => k.date === s.trip);
+  if (t) {
+    const [it] = putItem(t.items, price, meta); linkPlan(it); t.total = sum(t.items); delete t.checked;
+    toast(`${it.name ? it.name + ' ' : ''}${won(it.price)}원\n${day(t.date)} 기록에 넣었어요`);
+    if ($('past').open) { drawPast(); $('trip' + S.history.indexOf(t)).open = true; }
+    if ($('rcpt').open && rc.t === t && t.rc && t.rc.raw) showReceipt(t, t.rc.raw); // 견주던 목록이 바뀌었다
+  }
+  save(); refresh();
+}
+const SHOT_WHY = { unread: ['못 읽었어요', '눌러서 사진 보고 넣기'], photo: ['사진이 없어요', '빼고 다시 찍어 주세요'], token: ['서버 암호가 틀렸어요', '설정에서 고치면 이어서 읽어요'],
+  net: ['신호를 기다려요', '연결되면 저절로 읽어요'], busy: ['AI가 붐벼요', '조금 뒤 다시 읽어요'], quota: ['AI 한도에 걸렸어요', '조금 뒤 다시 읽어요'] };
+function renderShots() {
+  const n = S.shots.length, mine = S.shots.filter((s) => !s.trip).length;
+  $('wait').textContent = mine ? `+ ${mine}장 대기` : ''; $('shots').hidden = !n;
+  $('shots').innerHTML = S.shots.slice().reverse().map((s) => {
+    const f = films.get(s.id), go = flying.has(s.id), again = s.stop && (s.why === 'busy' || s.why === 'quota');
+    if (!f && s.why !== 'photo') film(s.id).then((k) => { if (k) renderShots(); }).catch((e) => console.warn(e));
+    const [a, b] = !go && s.why && SHOT_WHY[s.why] || ['읽는 중…', '급하면 눌러서 직접 넣기'];
+    return `<li data-id="${s.id}" class="${go ? 'go' : s.stop ? 'bad' : ''}"><button class="film" data-a="edit">${f ? `<img src="${f.url}" alt="">` : '<i></i>'}<span><b>${a}</b><small>${s.trip ? `${day(s.trip)} 기록에 들어가요` : again ? '눌러서 사진 보고 넣기' : b}</small></span></button>${again ? '<button class="redo" data-a="r">다시</button>' : ''}<button class="rm" data-a="x" aria-label="찍은 가격표 빼기"></button></li>`;
+  }).join('');
+}
+$('shots').onclick = (e) => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const s = S.shots.find((k) => k.id === b.closest('li').dataset.id); if (!s) return;
+  if (b.dataset.a === 'r') { s.stop = false; s.n = 0; s.next = 0; s.why = ''; save(); return pumpShots(); }
+  if (b.dataset.a === 'x') return dropShot(s);
+  const f = films.get(s.id);
+  openPad({ title: '사진 보고 넣기', pic: f && f.url, v: 0, name: '', ok: '담기', del: ['빼기', () => dropShot(s)], done(v, name) { if (S.shots.includes(s)) land(s, v, [], { name }); } });
+  padShot = s.id;
+};
+$('pad').addEventListener('close', () => { const s = S.shots.find((k) => k.id === padShot); padShot = ''; if (s && !s.stop) { s.next = 0; pumpShots(); } });
+function dropShot(s) {
+  const at = S.shots.indexOf(s); if (at < 0) return;
+  S.shots.splice(at, 1); save(); refresh(); // 사진은 되돌리기를 위해 두고, 앱을 다시 열 때 치운다
+  toast('찍은 가격표를 뺐어요', { label: '되돌리기', undo() { S.shots.splice(at, 0, s); save(); refresh(); pumpShots(); } });
 }
 $('shotBtn').onclick = () => {
   if (!stream && !paused) return startCam(); // 막혔던 카메라를 다시 켜 본다
@@ -719,42 +819,15 @@ function setMode(m, temporary = false) {
   $('pauseBtn').hidden = m !== 'ai';
   $('emptyMsg').textContent = m === 'ai' ? '가격표를 찍으면 이름과 금액이 담겨요' : '가격표를 네모 안에 비추면 저절로 담겨요';
   // 이름을 못 읽는 상태는 조용히 넘기지 않는다
-  $('hint').hidden = m === 'ai' || (aiReady() && !retryOn);
-  $('hintMsg').textContent = retryOn ? '이름 읽기 서버를 기다리는 중이에요' : '지금은 숫자만 읽어요. 상품 이름도 읽으려면';
-  $('hintGo').textContent = retryOn ? '확인하기' : '연결하기';
+  $('hint').hidden = m === 'ai' || aiReady();
   streak = 0; streakV = null; grow(0); labelShot();
   if (m === 'ocr') initOCR();
   tell();
 }
-$('modes').onclick = (e) => { const b = e.target.closest('button'); if (b) { stopRetry(); setMode(b.dataset.m); } }; // 손으로 고르면 그 뜻대로
+$('modes').onclick = (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 
-// ---------- 서버가 끊기면 숫자 자동으로, 돌아오면 다시 사진 찍기로 ----------
-// 서버는 살아 있는데 읽기만 거듭 실패하면(한도 초과 등) 복귀를 15초, 30초, 1분 … 최대 5분까지 늦춘다
-const RETRY_MIN = 15000, RETRY_MAX = 300000;
-let retryOn = false, retryTimer = null, retryAfter = 0, fails = 0;
-function fallBack() {
-  fails++; retryOn = true;
-  retryAfter = Date.now() + Math.min(RETRY_MIN * 2 ** (fails - 1), RETRY_MAX);
-  setMode('ocr', true); retryIn(RETRY_MIN);
-}
-function stopRetry() { retryOn = false; clearTimeout(retryTimer); }
-function retryIn(ms) { clearTimeout(retryTimer); if (retryOn) retryTimer = setTimeout(tryReturn, ms); }
-async function tryReturn() {
-  if (!retryOn) return;
-  if (document.hidden || navigator.onLine === false) return retryIn(RETRY_MIN);
-  const wait = retryAfter - Date.now();
-  if (wait > 0) return retryIn(Math.min(wait, RETRY_MIN));
-  let up = false;
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
-  try { up = (await fetch(CFG.server + '/ping', { signal: c.signal, cache: 'no-store' })).ok; } catch (_) {} finally { clearTimeout(t); }
-  if (!retryOn) return;
-  if (!up) return retryIn(RETRY_MIN);
-  stopRetry(); setMode('ai', true);
-  toast('다시 연결됐어요. 상품 이름까지 읽습니다');
-  tone([[1046, 0.08], [1568, 0.1]]);
-}
-addEventListener('online', () => retryIn(500));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) retryIn(500); });
+addEventListener('online', () => hurryShots());
+document.addEventListener('visibilitychange', () => { if (document.hidden) lastHide = Date.now(); else hurryShots(); });
 
 // ---------- 시작 ----------
 render(); meter(null);
