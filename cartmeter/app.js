@@ -449,6 +449,12 @@ $('setBtn').onclick = () => {
   $('setTest').textContent = ''; $('setTest').className = '';
   open('set');
 };
+// 만든 사람 메일. 주소를 긁어 가는 프로그램이 읽지 못하게 나누어 두었다가 여기서 잇는다
+document.querySelectorAll('.maker a').forEach((a) => {
+  const to = `${a.dataset.user}@${a.dataset.domain}`;
+  a.href = `mailto:${to}?subject=${encodeURIComponent('카트미터 문의')}`;
+  if (a.classList.contains('addr')) a.textContent = to;
+});
 // 서버까지 닿는지, 암호가 맞는지 사진을 쓰지 않고 확인한다. 막힌 곳을 말로 알려 준다
 async function checkServer(server, token) {
   const ask = (path, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); return fetch(server + path, { cache: 'no-store', signal: c.signal, ...o }).finally(() => clearTimeout(t)); };

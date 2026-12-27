@@ -189,6 +189,12 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .editor .tate h2 { font-size: 27px; line-height: 1.3; margin-left: 12px; text-align: start; text-wrap: wrap; word-break: keep-all; }
 .editor .tate p + p { margin-right: 4px; } .editor .tate .next { font-size: 23px; margin-right: 12px; }
 
+.mail { color: var(--pen); } .slip .mail { display: inline-flex; align-items: center; margin-left: -4px; }
+.colophon { border-top: 3px double var(--ink); padding: 18px 0 4px; text-align: center; font-size: 15px; }
+.colophon h2 { font-size: 27px; margin-bottom: 6px; } .colophon .mail { display: inline-flex; align-items: center; margin: 4px 0 8px; font-size: 18px; }
+.colophon .by { border-top: 1px solid var(--ink); padding-top: 10px; font-size: 14px; color: var(--ink-2); } .colophon .by b { color: var(--ink); } .colophon .by { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+.colophon .by a { color: inherit; display: inline-block; padding: 10px 4px; margin: -10px -4px; text-underline-offset: 3px; }
+
 @media (max-width: 699px) {
   .folio .wide, .mast .imprint { display: none; } .mast { margin: 8px 0 12px; padding: 5px 10px 7px; } .mast h1 { font-size: clamp(42px, 14vw, 72px); line-height: 1.06; } .mast .kicker { font-size: 13px; }
   .lead h2 { font-size: clamp(29px, 8.5vw, 42px); margin-bottom: 6px; } .lead .sub { padding: 4px 0 5px; margin-bottom: 12px; font-size: 16px; }
@@ -5115,7 +5121,7 @@ const Home = (() => {
       h('p.folio', h('span', dateLine(id), h('i.no', ` 제${Store.issue(id)}호`)), h('span', '십자말풀이 전문지'), h('button', { onclick: settings }, h('span.wide', '편집국 '), '안내와 설정')),
       h('main.page',
         h('header.mast', h('p.kicker', '가로세로 낱말 신문'), h('h1', '두말일보'), h('p.imprint', `제${Store.issue(id)}호 · 하루에 한 판만 싣습니다`)),
-        lead(id), roll(id), order(), rivals(), packs(), record(id), howto(), editor(id)));
+        lead(id), roll(id), order(), rivals(), packs(), record(id), howto(), editor(id)), colophon());
     $('#app').replaceChildren(root); document.title = '두말일보 십자말풀이'; scrollTo(0, 0); sync(); dress(); invited();
     cd = setInterval(() => { if (!root.isConnected) return clearInterval(cd); if (Store.dayId() !== id) open(); }, 20000); // 자정이 지나면 새 신문
   }
@@ -5350,6 +5356,12 @@ const Home = (() => {
       h('h2.next', '내일 실릴 판'), h('p', `${NAME.day[d]}요일에는 ${NAME.lang[t.lang]} 판이 ${NAME.lang[t.clue]} 힌트와 함께 실립니다. 가로세로 ${{ 5: '다섯', 7: '일곱', 9: '아홉', 11: '열한' }[t.n]} 칸, 난이도는 ${NAME.level[t.level]}입니다. 내일도 신문은 나옵니다.`)));
   };
 
+  // 만든 사람과 연락처. 주소를 긁어 가는 프로그램이 읽지 못하게 두 토막으로 두었다가 화면에서 잇는다.
+  const mail = () => { const to = ['taehun.ha', 'dobse.com'].join('@'); return h('a.link.mail', { href: `mailto:${to}?subject=${encodeURIComponent('두말일보 독자 편지')}` }, to); };
+  const colophon = () => h('footer.colophon', h('h2', '독자 편지를 기다립니다'),
+    h('p', '잘 풀었다는 인사도, 틀린 낱말 신고도, 궁금한 점도 모두 반갑게 읽겠습니다.'), mail(),
+    h('p.by', h('b', '만든 사람 하태훈'), h('span', '주식회사 돕세 건축구조기술사사무소'), h('a', { href: 'https://www.dobse.com/' }, 'www.dobse.com')));
+
   function settings() {
     const s = S().set, row = (t, sub, ...c) => h('div.setrow', h('div', h('b', t), sub && h('p', { style: 'font-size:14px;color:var(--ink-2)' }, sub)), h('div', { style: 'display:flex', role: 'radiogroup', 'aria-label': t }, c));
     const sw = (k, opts, after) => { const b = opts.map(([v, t]) => h('button.opt', { role: 'radio', 'aria-checked': String(s[k] === v), onclick: () => { s[k] = v; Store.save(); after?.(); b.forEach((x, i) => x.setAttribute('aria-checked', opts[i][0] === v)); Snd.play('pen'); } }, t, h('span', { html: Paper.ring(k + v), style: 'display:contents' }))); return b; };
@@ -5359,6 +5371,7 @@ const Home = (() => {
       row('맞힌 낱말 바로 알려주기', null, sw('auto', [['easy', '쉬움만'], ['all', '늘'], ['off', '안 함']])),
       row('휴대전화 자판', '천지인 등을 쓰려면 기기 자판을 고르세요.', sw('kbd', [['paper', '신문 자판'], ['sys', '기기 자판']])),
       h('p', { style: 'margin-top:14px;font-size:15px' }, '기록은 이 브라우저에만 남고 어디로도 보내지 않습니다. 한 번 펼친 뒤에는 인터넷이 없어도 날마다 새 판이 나옵니다. 인터넷은 글꼴을 받을 때와 온라인 대전을 할 때만 씁니다.'),
+      h('p', { style: 'margin-top:10px;font-size:15px' }, h('b', '만든 사람 하태훈'), ' · 주식회사 돕세', h('br'), mail()),
       h('div.acts', h('button.btn', { onclick: () => d.close() }, '닫기'), h('button.btn.line', { onclick: e => { if (!e.currentTarget.dataset.sure) { e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = '정말 모두 지우기'; return; } Store.wipe(); d.close(); open(); toast('기록을 모두 지웠습니다.'); } }, '기록 지우기')));
   }
   return { open, settings, invited, scrap, guest };

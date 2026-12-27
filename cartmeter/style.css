@@ -266,6 +266,11 @@ summary small:last-child { text-align: right; }
 #setSound:checked::after, #rcNames:checked::after { transform: translateX(22px); }
 .note { padding: 14px 0 4px; font-size: 15px; }
 
+.maker { padding-top: 20px; text-align: center; font-size: 14px; color: var(--ink2); }
+.maker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
+#set .maker { padding: 0; text-align: left; font-size: 16px; }
+#set .maker a { padding: 0; }
+
 /* 영수증과 견주기 */
 #rcBar { background: color-mix(in srgb, var(--mint) 24%, var(--paper)); font-weight: 600; }
 #rcpt { height: 94vh; height: 94svh; }
