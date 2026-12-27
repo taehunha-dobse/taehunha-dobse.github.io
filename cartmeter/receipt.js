@@ -1,5 +1,5 @@
 // 영수증으로 지난 장보기 맞춰 보기. 영수증을 읽어 기록과 견주고, 고른 것만 한 번에 고친다
-// 읽는 일은 receiptFrom(file) 이 한다(앱마다 다름). 여기서는 견주기와 화면만 맡는다
+// 사진은 찍자마자 폰에 저장하고, 읽기는 서버가 뒤에서 한다. 다 읽으면 알린다
 'use strict';
 
 // ---------- 영수증 정리 ----------
@@ -115,19 +115,21 @@ const shelf = (() => {
   };
 })();
 if (S.history.length) shelf.tidy(new Set(S.history.map((t) => t.photo).filter(Boolean))).catch((e) => console.warn(e));
-let seenUrl = '', turn = 0;
+let seenUrl = '', turn = 0, seen = null;
 async function viewReceipt(t) {
   const img = $('phPic');
   turn = 0; img.style.transform = ''; img.hidden = true; $('phMsg').textContent = '여는 중…';
   $('phDel').onclick = () => {
-    const id = t.photo; delete t.photo; save(); $('photo').close(); drawPast(); $('trip' + S.history.indexOf(t)).open = true;
+    const id = t.photo, k = t.rc; if (going(t)) return toast('읽는 중에는 지울 수 없어요'); seen = null; delete t.photo; delete t.rc; save(); drawBar(); $('photo').close(); drawPast(); $('trip' + S.history.indexOf(t)).open = true;
     $('past').close();
-    toast('영수증 사진을 지웠어요', { label: '되돌리기', undo() { t.photo = id; save(); } });
+    toast('영수증 사진을 지웠어요', { label: '되돌리기', undo() { t.photo = id; if (k) t.rc = k; save(); drawBar(); } });
   };
-  open('photo');
+  $('phRead').onclick = () => { $('photo').close(); rereadReceipt(t); };
+  $('phRead').hidden = !!(t.rc && (t.rc.s === 'send' || t.rc.s === 'wait'));
+  seen = null; open('photo');
   let b = null; try { b = await shelf.get(t.photo); } catch (e) { console.warn(e); }
   if (!b) { $('phMsg').textContent = '사진을 찾을 수 없어요. 브라우저 데이터를 지우면 사진도 함께 사라져요.'; return; }
-  URL.revokeObjectURL(seenUrl); img.src = seenUrl = URL.createObjectURL(b);
+  seen = { id: t.photo, b, t }; URL.revokeObjectURL(seenUrl); img.src = seenUrl = URL.createObjectURL(b);
   await img.decode().catch(() => {}); img.hidden = false; $('phMsg').textContent = ''; spin();
 }
 // 옆으로 누운 사진을 돌려 본다. 돌린 뒤에도 폭에 맞춘다
@@ -138,29 +140,152 @@ function spin() {
   img.style.transform = `translate(-50%,-50%) rotate(${turn * 90}deg)`;
 }
 $('phTurn').onclick = () => { turn = (turn + 1) % 4; spin(); };
+// 돌려 놓은 방향은 닫을 때 사진에 새겨 다음에도 바로 보인다
+$('photo').addEventListener('close', async () => {
+  const k = seen, n = turn; seen = null; turn = 0;
+  if (!k || !n || k.t.photo !== k.id) return;
+  if (k.t.rc) k.t.rc.w = -1; // 사람이 돌렸으면 저절로 돌리지 않는다
+  try { await shelf.put(k.id, await shrinkReceipt(k.b, 2000, [0.8], n)); } catch (e) { console.warn(e); }
+});
 
 // ---------- 화면 ----------
 let rc = null; // { t: 고칠 장보기, r: 영수증, rows, names }
 const ymd = (iso) => { const d = new Date(iso), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 function askReceipt(t) { rc = { t }; $('rcFile').click(); }
-$('rcFile').onchange = () => { const f = $('rcFile').files[0]; $('rcFile').value = ''; if (f && rc) readReceipt(rc.t, f); };
-async function readReceipt(t, file) {
-  const mine = rc = { t };
-  $('rcBody').innerHTML = '<p class="none" role="status">영수증 읽는 중… 품목이 많으면 조금 더 걸려요.</p>';
-  open('rcpt');
-  let raw, why = '';
-  let blob = null;
-  try { blob = await shrinkReceipt(file); raw = await receiptFrom(blob); } catch (e) { console.warn(e); why = e && e.say || '영수증을 읽다가 끊겼어요. 다시 찍어 주세요'; }
-  if (rc !== mine || !$('rcpt').open) return; // 기다리다 닫았으면 그만둔다
-  if (!why && !(raw && tidyReceipt(raw).lines.length)) why = '영수증을 못 읽었어요. 전체가 보이게 펴서 다시 찍어 주세요';
-  if (why) { $('rcBody').innerHTML = `<p class="none" role="alert">${esc(why)}</p><div class="acts col"><button class="main" data-r="again">다시 찍기</button></div>`; return; }
-  showReceipt(t, raw, blob);
+$('rcFile').onchange = () => { const f = $('rcFile').files[0]; $('rcFile').value = ''; if (f && rc) takeReceipt(rc.t, f); };
+
+// ---------- 뒤에서 읽기 ----------
+// t.rc = { s: 상태, job: 서버 일감 번호, at, w: 찍은 사진을 저절로 돌렸으면 1, raw, why, next }
+//   send 올릴 차례 → wait 서버가 읽는 중 → ready 읽음(확인 기다림) / fail 못 읽음
+const newJob = (o = {}) => ({ s: 'send', job: crypto.randomUUID(), at: Date.now(), ...o });
+const going = (t) => t.rc && (t.rc.s === 'send' || t.rc.s === 'wait');
+async function takeReceipt(t, file) {
+  let blob, wide;
+  try { const o = await shrinkReceipt(file, 2000, [0.8, 0.65, 0.5, 0.3], 'auto', true); blob = o.blob; wide = o.wide; } catch (e) { $('past').close(); return toast(e && e.say || '이 사진은 열 수 없어요'); }
+  const id = `r${Date.now()}`;
+  try { await shelf.put(id, blob); } catch (e) { console.warn(e); $('past').close(); return toast('사진을 저장할 자리가 없어요. 휴대폰 저장 공간을 확인해 주세요'); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (going(t)) ask(`/jobs/${t.rc.job}`, { method: 'DELETE' }).catch(() => {});
+  t.photo = id; delete t.checked; t.rc = newJob({ w: wide ? 1 : 0 }); save();
+  $('past').close(); hideToast(); scrollTo({ top: 0 }); pump();
 }
-function showReceipt(t, raw, blob = null) {
+function rereadReceipt(t) { t.rc = newJob({ w: -1 }); save(); if ($('past').open) $('past').close(); hideToast(); scrollTo({ top: 0 }); pump(); }
+function openReceipt(t) { if (t.rc && t.rc.raw) showReceipt(t, t.rc.raw); }
+
+async function ask(path, o = {}, ms = 30000) {
+  const c = new AbortController(), k = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(CFG.server + path, { cache: 'no-store', signal: c.signal, ...o, headers: { 'X-App-Token': CFG.token, ...(o.body ? { 'Content-Type': 'application/json' } : {}) } });
+    if (!r.ok) throw { status: r.status };
+    return await r.json();
+  } finally { clearTimeout(k); }
+}
+let pumping = false, pumpTimer = null, stuck = '', wantOpen = false;
+async function pump() {
+  clearTimeout(pumpTimer);
+  if (pumping) return;
+  // 붐벼서 못 읽은 것은 시간이 지나면 알아서 다시 해 본다
+  S.history.forEach((t) => { if (t.rc && t.rc.s === 'fail' && t.rc.next && t.rc.next < Date.now()) t.rc = newJob({ w: t.rc.w }); });
+  stuck = aiReady() ? '' : 'token'; drawBar();
+  if (stuck || !S.history.some(going)) return;
+  pumping = true;
+  let slow = false;
+  try { for (const t of S.history.filter(going)) await step(t.rc.job); } catch (e) { console.warn(e); slow = true; stuck = e && e.status === 401 ? 'token' : navigator.onLine === false || !(e && e.status) ? 'net' : 'server'; } finally { pumping = false; }
+  drawBar();
+  const old = Math.min(...S.history.filter(going).map((t) => Date.now() - t.rc.at));
+  if (S.history.some(going) && stuck !== 'token' && !document.hidden) pumpTimer = setTimeout(pump, slow ? 15000 : old < 30000 ? 2000 : 6000);
+}
+// 기다리는 사이 되돌리기 등으로 기록이 바뀔 수 있어 늘 일감 번호로 다시 찾는다
+async function step(job) {
+  const find = () => S.history.find((t) => t.rc && t.rc.job === job && going(t));
+  let t = find(); if (!t) return;
+  if (t.rc.s === 'send') {
+    const blob = await shelf.get(t.photo).catch(() => null);
+    if (!(t = find())) return;
+    if (!blob) { t.rc = { s: 'fail', why: 'photo' }; return save(); }
+    const image = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
+    await ask(`/jobs/${job}`, { method: 'POST', body: JSON.stringify({ image, media_type: 'image/jpeg', push: await pushTo() }) }, 90000);
+    if ((t = find())) { t.rc.s = 'wait'; save(); }
+    return;
+  }
+  const a = await ask(`/jobs/${job}`);
+  if (!(t = find()) || a.state === 'wait') return;
+  if (a.state === 'none' || a.state === 'lost') { // 서버가 잃어버렸다. 사진은 여기 있으니 다시 올린다
+    t.rc.n = (t.rc.n || 0) + 1; if (t.rc.n > 4) t.rc = { s: 'fail', why: 'busy', w: t.rc.w, next: Date.now() + 600000 }; else t.rc.s = 'send';
+    return save();
+  }
+  if (a.state === 'fail') t.rc = { s: 'fail', why: a.why, w: t.rc.w, next: Date.now() + (a.why === 'quota' ? 3 : 0.25) * 3600000 };
+  else if (!a.result || !tidyReceipt(a.result).lines.length) t.rc = { s: 'fail', why: 'unread' };
+  else {
+    const { w } = t.rc, id = t.photo; t.rc = { s: 'ready', job, raw: a.result }; save(); drawBar();
+    // 읽으면서 알게 된 방향으로 바로 세우고, 보관할 크기로 줄인다. 세로 사진을 가로로 눕히는 답은 믿지 않는다
+    const n = w < 0 ? 0 : a.result.up === 'bottom' ? 2 : w === 1 ? { right: 3, left: 1 }[a.result.up] || 0 : 0;
+    try { const b = await shelf.get(id); if (b && t.photo === id) await shelf.put(id, await shrinkReceipt(b, 1600, [0.7], n)); } catch (e) { console.warn(e); }
+    tone([[1046, 0.08], [1568, 0.1]]); buzz(80);
+    if (wantOpen) { wantOpen = false; openReceipt(t); }
+  }
+  save();
+  ask(`/jobs/${job}`, { method: 'DELETE' }).catch(() => {}); // 결과를 받았으니 서버 것은 지운다
+}
+const WHYS = { photo: '사진을 찾을 수 없어요. 다시 찍어 주세요', unread: '글자를 못 읽었어요. 펴서 다시 찍거나 다시 읽어 보세요', quota: '오늘 AI 한도를 다 썼어요. 몇 시간 뒤 앱을 열면 다시 읽어요', busy: 'AI가 붐벼서 못 읽었어요. 나중에 앱을 열면 다시 읽어요' };
+// 기록 안에 놓는 단추들
+function tripReceipt(t, i) {
+  const k = t.rc, b = (d, text, c = 'line') => `<button class="${c}" data-${d}="${i}">${text}</button>`;
+  const photo = t.photo ? b('ph', '영수증 사진 보기') : '';
+  if (!k) return `<div class="acts col">${b('rc', t.photo ? '영수증 새로 찍기' : '영수증으로 맞춰 보기')}${photo}</div>`;
+  if (k.s === 'ready') return `<div class="acts col">${b('ro', '읽은 영수증 확인하기', 'main')}${b('rc', '영수증 새로 찍기')}${photo}</div>`;
+  if (k.s === 'fail') return `<p class="warnbox">${WHYS[k.why] || WHYS.busy}</p><div class="acts col">${k.why === 'photo' ? '' : b('rr', '지금 다시 읽기')}${b('rc', '영수증 새로 찍기')}${photo}</div>`;
+  return `<p class="warnbox">영수증을 뒤에서 읽고 있어요.</p><div class="acts col">${b('rc', '영수증 새로 찍기')}${photo}</div>`;
+}
+// 첫 화면 위쪽의 한 줄 알림
+let barDo = null;
+function drawBar() {
+  if ($('past').open) { const on = S.history.map((t, i) => $('trip' + i) && $('trip' + i).open); drawPast(); on.forEach((o, i) => { if (o && $('trip' + i)) $('trip' + i).open = true; }); }
+  const by = (f) => S.history.find((t) => t.rc && f(t.rc)), set = (msg, go, fn) => { $('rcBar').hidden = false; $('rcBarMsg').textContent = msg; $('rcBarGo').textContent = go; barDo = fn; };
+  const ready = by((k) => k.s === 'ready'), run = by((k) => k.s === 'send' || k.s === 'wait'), bad = by((k) => k.s === 'fail');
+  if (ready) return set(`${day(ready.date)} 영수증을 다 읽었어요`, '확인하기', () => openReceipt(ready));
+  if (run && stuck === 'token') return set('영수증 사진은 저장했어요. 읽으려면 서버 암호가 필요해요', '설정', () => $('setBtn').click());
+  if (run && stuck) return set(stuck === 'net' ? '영수증 사진은 저장했어요. 인터넷이 되면 읽을게요' : '영수증 사진은 저장했어요. 서버가 답하면 읽을게요', '', pump);
+  if (run && run.rc.s === 'send') return set('사진을 저장했어요. 올리는 중이니 잠깐만 열어 두세요', '', null);
+  if (run) return canPush() ? set('영수증 읽는 중. 앱을 닫아도 이어져요', '알림 받기', askPush) : set('영수증 읽는 중. 다른 일을 하셔도 돼요', '', null);
+  if (bad) return set(WHYS[bad.rc.why] || WHYS.busy, '보기', () => { drawPast(); open('past'); $('trip' + S.history.indexOf(bad)).open = true; });
+  $('rcBar').hidden = true;
+}
+$('rcBar').onclick = () => { if (barDo) barDo(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pump(); });
+addEventListener('online', () => pump());
+$('set').addEventListener('close', () => pump());
+
+// ---------- 알림 ----------
+// 아이폰은 홈 화면 앱에서만 된다. 허락은 단추를 눌렀을 때만 묻는다
+const canPush = () => 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator && Notification.permission === 'default';
+async function pushTo(make = false) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !('PushManager' in window)) return '';
+    const reg = await Promise.race([navigator.serviceWorker.ready, sleep(3000)]); if (!reg) return '';
+    let s = await reg.pushManager.getSubscription();
+    if (!s && make) {
+      const { key } = await ask('/push-key'), raw = atob(key.replace(/-/g, '+').replace(/_/g, '/'));
+      s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
+    }
+    return s ? s.endpoint : '';
+  } catch (e) { console.warn(e); return ''; }
+}
+async function askPush() {
+  const p = await Notification.requestPermission().catch(() => 'denied');
+  const push = p === 'granted' ? await pushTo(true) : '';
+  if (push) for (const t of S.history.filter((k) => k.rc && k.rc.s === 'wait')) ask(`/jobs/${t.rc.job}`, { method: 'POST', body: JSON.stringify({ push }) }).catch((e) => console.warn(e));
+  toast(push ? '다 읽으면 알려 드릴게요' : '알림을 켜지 못했어요. 앱을 열면 결과가 여기에 나와요'); drawBar();
+}
+// 알림을 눌러 들어왔으면 결과를 바로 펼친다
+const fromPush = () => { const t = S.history.find((k) => k.rc && k.rc.s === 'ready'); if (t) openReceipt(t); else { wantOpen = true; pump(); } };
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'receipt') fromPush(); });
+
+function showReceipt(t, raw) {
   const r = tidyReceipt(raw), rows = matchReceipt(t.items, r.lines);
   // 줄을 더해 합계와 맞을 때만 미리 골라 둔다. 짝이 불확실하거나 지우는 일은 사람이 고른다
   rows.forEach((p) => { p.on = !!(r.off === 0 && p.line && p.sure); });
-  rc = { t, r, rows, names: false, blob };
+  rc = { t, r, rows, names: false };
   drawReceipt(); open('rcpt');
 }
 const arrow = (a, b, u) => `<span>${won(a)}${u} → <b>${won(b)}${u}</b></span>`;
@@ -197,43 +322,37 @@ const picked = () => rc.rows.filter((p) => p.on && (!p.it || !p.line || differ(p
 function footReceipt() {
   const after = sum(mendItems(rc.t.items, rc.rows, rc.names, 0)), d = after - rc.r.sumLines, n = picked(), b = $('rcBody').querySelector('[data-r=ok]');
   $('rcAfter').innerHTML = `${n ? '고치면' : '지금'} <b>${won(after)}원</b>, ` + (d ? `<span class="up">영수증${rc.r.discount ? ' 품목' : ''}보다 ${won(Math.abs(d))}원 ${d > 0 ? '많아요' : '적어요'}</span>` : '<span class="dn">영수증과 딱 맞아요</span>');
-  b.disabled = !n && !rc.blob; b.textContent = n ? `고른 ${n}개 한 번에 고치기` : rc.blob ? '고치지 않고 영수증만 보관' : '고칠 것을 골라 주세요';
+  b.textContent = n ? `고른 ${n}개 한 번에 고치기` : d ? '고치지 않고 마치기' : '확인했어요';
 }
 $('rcBody').addEventListener('change', (e) => {
   if (e.target.id === 'rcNames') { const y = $('rcpt').scrollTop; rc.names = e.target.checked; if (rc.names && !rc.r.off) rc.rows.forEach((p) => { if (p.it && p.line && p.sure) p.on = true; }); drawReceipt(); $('rcpt').scrollTop = y; $('rcNames').focus({ preventScroll: true }); }
   else if (e.target.dataset.i) { rc.rows[+e.target.dataset.i].on = e.target.checked; footReceipt(); }
 });
-$('rcBody').addEventListener('click', async (e) => {
+$('rcBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-r]'); if (!b) return;
-  if (b.dataset.r === 'again') { const t = rc.t; $('rcpt').close(); return askReceipt(t); }
-  const { t, r, rows, names, blob } = rc, n = picked(), was = { items: t.items, total: t.total, checked: t.checked, photo: t.photo };
-  let kept = false;
-  if (blob) {
-    b.disabled = true;
-    const id = `r${Date.now()}`;
-    try { await shelf.put(id, await shrinkReceipt(blob, 1600, [0.7])); // 보관본은 글씨가 읽히는 만큼만 남겨 자리를 아낀다
-      t.photo = id; kept = true; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (x) { console.warn(x); }
-  }
+  const { t, r, rows, names } = rc, n = picked(), was = { items: t.items, total: t.total, checked: t.checked, rc: t.rc };
   t.items = mendItems(t.items, rows, names, Date.now());
-  t.total = sum(t.items); t.checked = !r.off && t.total === r.sumLines;
-  const again = () => { save(); render(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
+  t.total = sum(t.items); t.checked = !r.off && t.total === r.sumLines; delete t.rc;
+  const again = () => { save(); render(); drawBar(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
   $('rcpt').close(); $('past').close(); again();
-  const note = blob ? (kept ? '영수증 사진도 보관했어요' : '사진은 저장할 자리가 없어 보관하지 못했어요') : '';
-  toast((n ? [`${day(t.date)} 기록 ${n}개를 고쳤어요`, `${won(was.total)}원 → ${won(t.total)}원`, note] : [note]).filter(Boolean).join('\n'), { label: '되돌리기', ms: 9000, undo() {
+  toast(n ? `${day(t.date)} 기록 ${n}개를 고쳤어요\n${won(was.total)}원 → ${won(t.total)}원` : t.checked ? '영수증과 맞는 것을 확인했어요' : '기록은 그대로 두고 영수증 사진만 보관했어요', { label: '되돌리기', ms: 9000, undo() {
     t.items = was.items; t.total = was.total; if (was.checked === undefined) delete t.checked; else t.checked = was.checked;
-    if (was.photo === undefined) delete t.photo; else t.photo = was.photo;
+    if (was.rc) t.rc = was.rc;
     again();
   } });
 });
-// 폰 사진은 크다. 글씨가 뭉개지지 않게 긴 변 2000px 로 줄이고, 서버가 받는 크기를 넘지 않게 한다
-async function shrinkReceipt(file, side = 2000, qs = [0.85, 0.7, 0.5, 0.3]) {
+// 폰 사진은 크다. 긴 변을 side 로 줄이고 turns(시계 방향 90도 단위)만큼 돌린다.
+// 'auto' 면 가로로 찍힌 사진을 세로로 세운다. 어느 쪽이 위인지는 다 읽은 뒤 바로잡는다
+async function shrinkReceipt(file, side, qs, turns = 0, more = false) {
   const url = URL.createObjectURL(file), im = new Image();
   try {
     im.src = url; await im.decode();
-    const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    for (const q of qs) { const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q)); if (b && b.size < 1.45e6) return b; }
+    const w = im.naturalWidth, h = im.naturalHeight, wide = w > h, n = turns === 'auto' ? (wide ? 3 : 0) : turns;
+    const k = Math.min(1, side / Math.max(w, h)), c = document.createElement('canvas'), W = Math.round(w * k), H = Math.round(h * k);
+    c.width = n % 2 ? H : W; c.height = n % 2 ? W : H;
+    const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(n * Math.PI / 2); x.drawImage(im, -W / 2, -H / 2, W, H);
+    for (const q of qs) { const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q)); if (b && b.size < 1.45e6) return more ? { blob: b, wide } : b; }
     throw 0;
   } catch (_) { throw { say: '이 사진은 열 수 없어요. 다시 찍어 주세요' }; } finally { URL.revokeObjectURL(url); }
 }
+if (location.hash === '#receipt') { history.replaceState(null, '', location.pathname); fromPush(); } else pump();

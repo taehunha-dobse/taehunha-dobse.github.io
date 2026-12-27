@@ -119,8 +119,8 @@ main { position: relative; padding: 18px 20px calc(var(--dock) + var(--foot) + 9
 #empty button { margin-top: 18px; }
 
 /* ---------- 살 것 ---------- */
-#hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-bottom: 18px; padding: 8px 16px; border-radius: 14px; background: var(--wash); text-align: left; font-size: 15px; line-height: 1.4; }
-#hint b { flex: none; font-weight: 700; color: var(--good); }
+#hint, #rcBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-bottom: 18px; padding: 8px 16px; border-radius: 14px; background: var(--wash); text-align: left; font-size: 15px; line-height: 1.4; }
+#hint b, #rcBar b { flex: none; font-weight: 700; color: var(--good); }
 #plan { padding-bottom: 26px; }
 #planToggle { margin: -12px -12px -12px auto; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--ink2); }
 #plan.shut .fold { display: none; }
@@ -256,6 +256,7 @@ summary small:last-child { text-align: right; }
 .note { padding: 14px 0 4px; font-size: 15px; }
 
 /* 영수증과 견주기 */
+#rcBar { background: color-mix(in srgb, var(--mint) 24%, var(--paper)); font-weight: 600; }
 #rcpt { height: 94vh; height: 94svh; }
 #rcpt h3 { padding: 16px 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
 .picks li { border-top: 1px solid var(--line); }
