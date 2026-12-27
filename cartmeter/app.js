@@ -369,7 +369,7 @@ const day = (iso) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', 
 $('pastBtn').onclick = () => { drawPast(); open('past'); };
 function drawPast() {
   const H = S.history, now = new Date(), top = Math.max(1, ...H.map((t) => t.total));
-  if (!H.length) { $('pastBody').innerHTML = '<p class="none">장보기를 마칠 때마다 여기에 한 번씩 쌓입니다. 두 번째부터는 같은 상품이 지난번보다 올랐는지도 알려 드려요.</p>' + (S.items.length ? '<div class="acts col"><button class="line" data-p="csv">지금 목록만 엑셀 파일로 내보내기</button></div>' : ''); return; }
+  if (!H.length) { $('pastBody').innerHTML = '<p class="none">장보기를 마칠 때마다 여기에 한 번씩 쌓입니다. 두 번째부터는 같은 상품이 지난번보다 올랐는지도 알려 드려요.</p>' + (S.items.length ? '<div class="acts col"><button class="line" data-p="csv">지금 목록만 엑셀 파일로 내보내기</button></div>' : '') + '<div class="acts col"><button class="line" data-mv="1">쓰던 기록 가져오기</button></div>'; return; }
   const month = H.filter((t) => { const d = new Date(t.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   const carts = H.slice(0, 7).reverse().map((t) => {
     const r = t.budget ? t.total / t.budget : 0, d = new Date(t.date);
@@ -383,7 +383,7 @@ function drawPast() {
     H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개${t.checked ? ' · 영수증 확인' : ''}</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small></summary>
       <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p><div class="acts col"><button class="line" data-rc="${i}">영수증으로 맞춰 보기</button>${t.photo ? `<button class="line" data-ph="${i}">영수증 사진 보기</button>` : ''}</div><button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
     (often.length ? `<h3>자주 산 것</h3><ul class="often">${often.map((s) => `<li><span>${esc(s.name)}<small>${s.t.size}번 장보기에서 ${s.n}개</small></span><span>${s.ps.slice(-3).map(won).join(' → ')}원</span></li>`).join('')}</ul>` : '') +
-    '<div class="acts col"><button class="line" data-p="csv">엑셀 파일로 내보내기</button></div>';
+    '<div class="acts col"><button class="line" data-p="csv">엑셀 파일로 내보내기</button><button class="line" data-mv="1">기록 옮기기</button></div>';
 }
 $('pastBody').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -391,6 +391,7 @@ $('pastBody').onclick = (e) => {
   if (b.dataset.ph) return viewReceipt(S.history[+b.dataset.ph]);
   if (b.dataset.rc) return askReceipt(S.history[+b.dataset.rc]);
   if (b.dataset.p) return exportCsv();
+  if (b.dataset.mv) return openMove();
   if (b.dataset.t) { const d = $('trip' + b.dataset.t); d.open = true; return d.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
   if (b.dataset.del) {
     const i = +b.dataset.del, [t] = S.history.splice(i, 1);

@@ -122,6 +122,19 @@
   <div class="acts"><button id="phDel" class="line">사진 지우기</button><button id="phTurn" class="main">돌리기</button></div>
   <p class="note">사진은 이 휴대폰에만 있습니다.</p>
 </div></dialog>
+<dialog id="move" class="sheet tall" aria-labelledby="mvTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="mvTitle">기록 옮기기</h2><button class="x">닫기</button></div>
+  <h3>1. 쓰던 곳에서 내보내기</h3>
+  <p>장보기 기록, 영수증 사진, 살 것 목록을 파일 하나에 담습니다. 아이폰에서는 «파일에 저장»을 고르세요.</p>
+  <p id="mvInfo" role="status"></p>
+  <button id="mvOut" class="main" disabled>파일로 내보내기</button>
+  <h3>2. 새로 쓸 곳에서 가져오기</h3>
+  <p>홈 화면의 카트미터에서 이 화면을 열고 그 파일을 고르세요. 있던 기록은 지우지 않고 합칩니다.</p>
+  <button id="mvIn" class="line">파일에서 가져오기</button>
+  <p id="mvErr" role="alert"></p>
+  <p class="note">서버 암호는 파일에 들어가지 않으니 새로 쓸 곳에서 한 번 더 넣어 주세요.</p>
+</div></dialog>
+<input id="mvFile" type="file" accept=".json,application/json" hidden>
 <input id="rcFile" type="file" accept="image/*" hidden>
 
 <dialog id="set" class="sheet tall" aria-labelledby="setTitle"><div class="in" tabindex="-1">
@@ -133,7 +146,8 @@
   <button id="setTry" class="line">연결 확인</button>
   <p id="setTest" role="status"></p>
   <label class="sw"><span>담을 때 소리 내기</span><input id="setSound" type="checkbox" role="switch"></label>
-  <div id="howto"><h3>앱처럼 쓰기</h3><p id="howtoMsg"></p></div>
+  <div id="howto"><h3>앱처럼 쓰기</h3><p id="howtoMsg"></p><p>홈 화면 앱은 빈 장부로 시작해요. 쓰던 기록은 아래 «기록 옮기기»로 가져가세요.</p></div>
+  <button id="mvOpen" class="line">기록 옮기기</button>
   <p class="note">장보기 기록은 이 휴대폰에만 저장됩니다.</p>
   <div class="acts col"><button id="setOk" class="main">저장</button></div>
 </div></dialog>
@@ -141,5 +155,6 @@
 <script src="lib/tesseract.min.js" defer></script>
 <script src="app.js" defer></script>
 <script src="receipt.js" defer></script>
+<script src="move.js" defer></script>
 </body>
 </html>

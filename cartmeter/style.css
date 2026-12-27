@@ -233,7 +233,13 @@ summary small:last-child { text-align: right; }
 .text { min-height: 44px; font-size: 15px; font-weight: 600; color: var(--bad); }
 .none { padding: 6px 0 24px; color: var(--ink2); }
 
-#set p { color: var(--ink2); }
+#set p, #move p { color: var(--ink2); }
+#mvOpen { width: 100%; margin-top: 12px; }
+#move h3 { padding: 18px 0 8px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+#move .main, #move .line { width: 100%; margin-top: 12px; }
+#move #mvInfo { padding-top: 8px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+#move #mvErr { padding-top: 8px; color: var(--bad); font-weight: 600; }
+#move #mvErr:empty { display: none; }
 #set label { display: block; margin-top: 14px; font-weight: 600; }
 #set label input:not([type="checkbox"]) { margin-top: 6px; font-weight: 500; }
 #setTry { width: 100%; margin-top: 14px; }
