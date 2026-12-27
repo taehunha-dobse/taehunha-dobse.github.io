@@ -29,7 +29,7 @@
 /* 책상 위에 접어 둔 오래된 신문. 인쇄된 것은 먹색, 사람이 쓴 것은 볼펜·연필·색연필 색으로만 구분한다. */
 :root {
   --desk: #1f4a3a; --paper: #e0d6bd; --paper-2: #d3c7a8; --ink: #26211b; --ink-2: #574e40;
-  --pen: #1d3f8f; --pencil: #5f5b55; --red: #a81f17; --blue: #24509e;
+  --pen: #1d3f8f; --pencil: #5f5b55; --red: #a81f17; --blue: #24509e; --green: #23682f; --violet: #6a2f8c;
   --cell: #ffd93bee; --word: #9fd0e2bd;
   --title: 'Song Myung', 'Noto Serif KR', Batang, serif;
   --body: 'Noto Serif KR', Batang, 'Apple SD Gothic Neo', serif;
@@ -139,6 +139,8 @@ h1, h2, h3 { font: 400 1em/1.2 var(--title); text-wrap: balance; }
 .room input { width: 8.2em; height: 50px; border: 1.5px solid var(--ink); background: #fff5; text-align: center; font: 400 30px/1 var(--hand); color: var(--pen); text-transform: uppercase; letter-spacing: .16em; }
 .room .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
 .room p { font-size: 15px; }
+.myname { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; } .myname input, .room .myname input { width: 7.5em; height: 44px; border: 1.5px solid var(--ink); background: #fff5; padding: 0 10px; text-align: left; font: 400 23px/1 var(--hand); color: var(--pen); letter-spacing: 0; text-transform: none; }
+.room .who { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 10px 0; } .room .who li { border: 1.3px solid var(--ink); padding: 3px 12px 4px; font: 400 21px/1.3 var(--hand); color: var(--pen); } .room .who .free { border-style: dashed; color: var(--ink-2); opacity: .7; }
 
 .wanted { border: 4px double var(--ink); padding: 12px 18px 13px; margin-top: 22px; display: none; text-align: center; font-size: 15px; } .wanted b { font: 400 22px/1.25 var(--title); display: block; }
 .paperboy { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; border: 1.5px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: 3px; margin: 26px 5px 6px; padding: 14px 18px 15px 14px; font-size: 15px; line-height: 1.5; }
@@ -253,6 +255,8 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .vs .board .bg .w { background-color: #fff0a6c4; } .vs .board .bg .c { background-color: #ffd21eee; }
 .board .bg .o0::before { background-image: var(--mine0); } .board .bg .o1::before { background-image: var(--theirs0); }
 .board .bg .o0.v1::before { background-image: var(--mine1); } .board .bg .o0.v2::before { background-image: var(--mine2); } .board .bg .o1.v1::before { background-image: var(--theirs1); } .board .bg .o1.v2::before { background-image: var(--theirs2); }
+.board .bg .o2::before { background-image: var(--third0); } .board .bg .o2.v1::before { background-image: var(--third1); } .board .bg .o2.v2::before { background-image: var(--third2); }
+.board .bg .o3::before { background-image: var(--fourth0); } .board .bg .o3.v1::before { background-image: var(--fourth1); } .board .bg .o3.v2::before { background-image: var(--fourth2); }
 .board .bg .sweep::before { animation: sweep .45s ease-out both; }
 @keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .board canvas { inset: -3px auto auto -3px; pointer-events: none; }
@@ -262,12 +266,12 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .board .fg .wr span { animation: wr .17s linear; }
 @keyframes wr { from { clip-path: inset(-10% 100% -10% -10%); } to { clip-path: inset(-10%); } }
 .board .fg .pc { color: var(--pencil); opacity: .86; } .board .fg .rd { color: var(--red); }
-.board .fg .k0 { color: #14357f; } .board .fg .k1 { color: #8c140e; } .board .fg .kn { color: var(--ink); }
+.board .fg .k0 { color: #14357f; } .board .fg .k1 { color: #8c140e; } .board .fg .k2 { color: #17501f; } .board .fg .k3 { color: #532070; } .board .fg .kn { color: var(--ink); }
 .hand2 .board .fg div:not(.k0):not(.k1):not(.kn) { color: #8c140e; }
 .board svg { overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; }
 .board .x { stroke: var(--red); stroke-width: calc(2.6px * var(--u)); stroke-dasharray: 1; animation: draw .18s ease-out both; }
 .board .hit { stroke: var(--red); stroke-width: calc(3px * var(--u)); stroke-dasharray: 1; animation: draw .34s ease-out both, gone .4s .75s both; }
-.board .hit.b { stroke: var(--blue); }
+.board .hit.b { stroke: var(--blue); } .board .h2 { stroke: var(--green); } .board .h3 { stroke: var(--violet); }
 .board .opp { stroke: var(--red); stroke-width: calc(2.4px * var(--u)); stroke-dasharray: calc(6px * var(--u)) calc(6px * var(--u)); opacity: .85; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes gone { to { opacity: 0; } }
@@ -304,7 +308,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .clues .x2 button { background: linear-gradient(90deg, #7fb0c0, #7fb0c0) 0 0 / 4px 100% no-repeat; }
 .clues .on button { background: var(--word); } .vs .clues .on button { background: #fff0a6c4; }
 .clues .fl { color: #615949; } .clues .ok span { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; color: var(--ink-2); }
-.clues .ok.k1 span { text-decoration-color: var(--red); }
+.clues .ok.k1 span { text-decoration-color: var(--red); } .clues .ok.k2 span { text-decoration-color: var(--green); } .clues .ok.k3 span { text-decoration-color: var(--violet); }
 
 .clues .two { display: none; } .paused .clues ol { visibility: hidden; }
 .score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 10px; align-items: center; width: 100%; max-width: 640px; margin: 2px auto 6px; }
@@ -313,6 +317,9 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 .score .left { font: 400 25px/1 var(--title); text-align: center; } .score .left.hot { color: var(--red); animation: beat 1s infinite; }
 .bar { grid-column: 1 / -1; height: 13px; display: flex; border: 1.3px solid var(--ink); background: #0000000a; } .bar i { width: 0; transition: width .4s; } .bar i:first-child { background: repeating-linear-gradient(-62deg, #2a59abdd 0 3px, #2a59ab66 3px 5px); } .bar i:last-child { background: repeating-linear-gradient(62deg, #b9261cdd 0 3px, #b9261c66 3px 5px); margin-left: auto; }
 .side.turn { box-shadow: 0 2.5px 0 currentColor; }
+.score.many { grid-template-columns: auto repeat(var(--seats), minmax(0, 1fr)); } .many .side { display: block; text-align: center; font-size: 14px; } .many .side b { display: block; font-size: 25px; } .many .side span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s0 { color: var(--blue); } .s1 { color: var(--red); } .s2 { color: var(--green); } .s3 { color: var(--violet); } .side.gone { opacity: .55; } .side.gone span { text-decoration: line-through; }
+.many .bar i.s0 { background: repeating-linear-gradient(-62deg, #2a59abdd 0 3px, #2a59ab66 3px 5px); } .many .bar i.s1 { background: repeating-linear-gradient(62deg, #b9261cdd 0 3px, #b9261c66 3px 5px); } .many .bar i.s2 { background: repeating-linear-gradient(0deg, #2f7d3cdd 0 2px, #2f7d3c66 2px 4px); } .many .bar i.s3 { background: repeating-linear-gradient(90deg, #7a3f9edd 0 3px, #7a3f9e66 3px 5px); } .many .bar i:last-child { margin-left: 0; }
 .vs .clock time { display: none; }
 
 .toast { position: fixed; z-index: 80; left: 0; right: 0; top: calc(5px + env(safe-area-inset-top)); width: fit-content; max-width: min(94vw, 480px); margin-inline: auto; pointer-events: none; background: var(--grain), #efe7d2; border: 1px solid #26211b88; box-shadow: 0 6px 16px #0006; padding: 11px 20px 12px; font-size: 16px; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; rotate: -.6deg; animation: drop .22s ease-out; }
@@ -436,6 +443,7 @@ dialog::backdrop { background: #0d1f18a8; }
 .extra .sealbox { position: relative; height: 0; z-index: 1; } .extra .seal { position: absolute; right: 0; top: -14px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; } @media (max-width: 379px) { .extra .seal { right: -14px; top: -20px; scale: .86; } }
 @keyframes thump { from { opacity: 0; transform: scale(2.1); } }
 .extra .pair { display: flex; justify-content: center; gap: clamp(10px, 6vw, 34px); align-items: center; margin: 12px 0; } .extra .pair > * { flex: none; white-space: nowrap; } .extra .pair .photo { margin: 0 auto 8px; } .extra .pair b { font: 400 52px/1 var(--title); display: block; } .extra .pair .mug { position: relative; } .extra .pair .mug .photo { opacity: .42; outline: 0; } .extra .pair .mug .stamp { position: absolute; left: 50%; top: 44%; margin: -46px 0 0 -46px; animation: thump .34s .5s cubic-bezier(.2, 1.5, .5, 1) both; } .extra .pair .a { color: var(--blue); } .extra .pair .b { color: var(--red); }
+.extra .rank { width: fit-content; min-width: min(270px, 100%); margin: 12px auto; } .extra .rank li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 10px; align-items: baseline; text-align: left; font-size: 18px; padding: 3px 4px 5px; border-bottom: 1px solid #26211b55; } .extra .rank li.me { font-weight: 700; } .extra .rank b { font: 400 34px/1.1 var(--title); }
 .setrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid #26211b55; padding: 6px 0; gap: 0 14px; }
 .listall { display: grid; gap: 16px; } .listall .clues { display: block; }
 .scrap { padding: 16px 16px 20px; } .scrap .pic { display: grid; place-items: center; min-height: 220px; } .scrap img { display: block; max-width: 100%; width: auto; height: auto; max-height: min(calc(100dvh - 250px), 640px); }
@@ -3545,7 +3553,7 @@ const Paper = (() => {
       x.beginPath(); x.arc(r() * 180, r() * 180, s * .7, 0, 7); x.fill();
     }
     root.setProperty('--speck', `url(${c.toDataURL()})`);
-    for (const [name, color, dir] of [['--mine', BLUE, 1], ['--theirs', RED, -1]]) for (let v = 0; v < 3; v++) root.setProperty(name + v, `url(${scribble(color, dir, name + v)})`);
+    for (const [name, color, dir] of [['--mine', BLUE, 1], ['--theirs', RED, -1], ['--third', '#2f7d3c', 2], ['--fourth', '#7a3f9e', 3]]) for (let v = 0; v < 3; v++) root.setProperty(name + v, `url(${scribble(color, dir, name + v)})`);
     root.setProperty('--cursor-pen', `url("data:image/svg+xml,${encodeURIComponent(PEN_CURSOR)}") 3 29, pointer`);
     root.setProperty('--cursor-pencil', `url("data:image/svg+xml,${encodeURIComponent(PENCIL_CURSOR)}") 3 29, pointer`);
   }
@@ -3564,7 +3572,7 @@ const Paper = (() => {
       x.beginPath();
       for (let k = -S * .6, up = false; k < S * 1.1; k += pass ? 8.2 : 6.6, up = !up) {
         const a = [k + r() * 2.5, S + 2 + r() * 3], b = [k + S * .58 + r() * 2.5, -2 - r() * 3];
-        for (const [X, Y] of up ? [a, b] : [b, a]) x.lineTo(dir > 0 ? X : S - X, Y);
+        for (const [X, Y] of up ? [a, b] : [b, a]) dir === 1 ? x.lineTo(X, Y) : dir < 0 ? x.lineTo(S - X, Y) : dir === 2 ? x.lineTo(Y, k + (X - k) * .12) : x.lineTo(k + (X - k) * .12, Y); // 넷은 색뿐 아니라 결도 다르다: 빗금 둘, 가로, 세로
       }
       x.stroke();
     }
@@ -4157,7 +4165,7 @@ const Play = (() => {
       done: Array(words).fill(false), by: Array(words).fill(-1), judged: {}, typed: -1,
       cur: p.slots[0].cells[0], dir: p.slots[0].d, run: null, idle: 0, pencil: false,
       ms: 0, left: null, state: 'on', help: { check: 0, letter: 0, word: 0, cho: {} }, miss: 0, combo: 0, comboAt: -1e9, bonus: 0,
-      ice: [0, 0], quiet: 0, turn: 0, turnLeft: 30000, idleTurns: 0, theirs: new Uint8Array(N), theirWords: 0, fins: [null, null], told: ''
+      seats: conf.rival?.names?.length || 2, gone: [], ice: [0, 0, 0, 0], quiet: 0, turn: 0, turnLeft: 30000, idleTurns: 0, theirs: new Uint8Array(N), theirWords: 0, fins: [null, null], told: ''
     };
     const k = [0, 1.15, 1, .95][p.level];
     if (G.pace === 'rush') G.left = (conf.carry?.left || 0) + Math.round(words * 12 * k + 15) * 1000;
@@ -4215,7 +4223,7 @@ const Play = (() => {
       V.bgs.push(b); V.fgs.push(f); V.bg.append(b); V.fg.append(f);
     }
     V.print = h('canvas'); V.marks = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); V.marks.setAttribute('viewBox', `0 0 ${n * U} ${n * U}`);
-    V.oppMark = document.createElementNS('http://www.w3.org/2000/svg', 'path'); V.oppMark.setAttribute('class', 'opp'); V.marks.append(V.oppMark);
+    V.oppMarks = [1, 2, 3].map(k => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('class', `opp h${k}`); V.marks.append(e); return e; });
     V.board = h(`div.board.${p.lang}`, { tabindex: '0', 'aria-describedby': 'nowclue' }, V.bg, V.print, V.fg, V.marks);
     V.board.addEventListener('pointerdown', onTap);
     V.nowB = h('b.rev'); V.nowT = h('span#nowclue', { 'aria-live': 'polite' }); V.nowC = h('i.cho', { style: 'font-style:normal' }); V.nowN = h('small');
@@ -4593,7 +4601,7 @@ const Play = (() => {
     const cross = p.at[G.cur][1 - G.dir], bx = beyond();
     V.cross.style.visibility = bx && !hide ? '' : 'hidden'; if (bx) { V.crossB.textContent = `${bx.i === cross ? '엇갈린' : '다음'} ${label(bx)}`; V.crossT.textContent = hide ? '' : bx.c; }
     p.slots.forEach(s => {
-      const c = [s.i === w.i ? 'on' : s.i === cross ? 'x2' : '', G.done[s.i] ? 'ok' : filled(s) ? 'fl' : '', G.by[s.i] === 1 ? 'k1' : ''].join(' ').trim();
+      const c = [s.i === w.i ? 'on' : s.i === cross ? 'x2' : '', G.done[s.i] ? 'ok' : filled(s) ? 'fl' : '', G.by[s.i] > 0 ? 'k' + G.by[s.i] : ''].join(' ').trim();
       if (V.lis[s.i].className !== c) V.lis[s.i].className = c;
     });
     if (V.on !== w.i && !hide) {
@@ -4609,7 +4617,7 @@ const Play = (() => {
   }
   function circle(w, who = 0) { // 맞은 낱말에 동그라미
     const a = w.cells[0], x = a % G.n, y = a / G.n | 0, L = w.cells.length;
-    const e = mark(oval(x - .12, y - .12, w.d ? 1.24 : L + .24, w.d ? L + .24 : 1.24, w.i, .02), 'hit' + (isVs() && who === 0 ? ' b' : ''));
+    const e = mark(oval(x - .12, y - .12, w.d ? 1.24 : L + .24, w.d ? L + .24 : 1.24, w.i, .02), 'hit' + (!isVs() ? '' : who ? ` h${who}` : ' b'));
     setTimeout(() => e.remove(), 1300);
   }
   const shake = () => { V.board.classList.remove('shake'); void V.board.offsetWidth; V.board.classList.add('shake'); };
@@ -4621,7 +4629,15 @@ const Play = (() => {
   }
 
   /* ── 대전 ────────────────────────────────────────────── */
+  const nameOf = k => G.rival.names ? G.rival.names[k] : k ? G.rival.name : seat() ? '파랑' : '나';
+  const at = s => (s - (G.rival.seat || 0) + G.seats) % G.seats; // 방의 자리 번호 → 내 화면의 번호. 나는 늘 0
+  const all4 = () => Array.from({ length: G.seats }, (_, k) => k);
   function scoreBox() {
+    if (G.seats > 2) { // 셋 이상: 시계 옆에 나란히 선다
+      V.mid = h('div.left', { 'aria-label': '남은 시간' }); V.sc = all4().map(() => h('b', '0')); V.st = all4().map(k => h('span', nameOf(k))); V.bars = all4().map(k => h(`i.s${k}`)); V.mini = null;
+      V.sides = all4().map(k => h(`div.side.s${k}` + (k ? '' : '.me'), V.sc[k], V.st[k]));
+      return h('section.score.many', { 'aria-label': '점수', style: `--seats:${G.seats}` }, V.mid, V.sides, h('div.bar', V.bars));
+    }
     const r = G.rival, mini = G.rule === 'race';
     V.mid = h('div.left', { 'aria-label': '남은 시간' }); V.sc = [h('b', '0'), h('b', '0')]; V.st = [h('span', seat() ? '파랑' : '나'), h('span', r.name)];
     V.bars = [h('i'), h('i')]; V.mini = mini ? h('canvas', { 'aria-hidden': 'true' }) : null;
@@ -4631,13 +4647,13 @@ const Play = (() => {
   const cellsOf = who => land() ? G.own.reduce((a, o) => a + (o === who ? 1 : 0), 0) : who ? G.theirs.reduce((a, b) => a + b, 0) : G.fix.reduce((a, b) => a + (b ? 1 : 0), 0);
   function showScore() {
     const all = G.p.sol.filter(Boolean).length, t = now();
-    for (const k of [0, 1]) {
+    for (const k of all4()) {
       const v = cellsOf(k);
       if (V.sc[k].textContent !== String(v)) V.sc[k].textContent = v;
       V.bars[k].style.width = `${v / all * 100}%`;
-      const name = k ? G.rival.name : seat() ? '파랑' : '나', say = t < G.ice[k] ? '연필심이 부러졌다!' : seat() && G.turn === k ? `${name} 차례` : name;
+      const name = nameOf(k), say = t < G.ice[k] && !G.gone[k] ? (G.seats > 2 ? '깎는 중' : '연필심이 부러졌다!') : seat() && G.turn === k ? `${name} 차례` : name;
       if (V.st[k].textContent !== say) V.st[k].textContent = say;
-      V.sides[k].classList.toggle('turn', seat() && G.turn === k);
+      V.sides[k].classList.toggle('turn', seat() && G.turn === k); V.sides[k].classList.toggle('gone', !!G.gone[k]);
     }
     V.root.classList.toggle('hand2', seat() && G.turn === 1);
     if (V.mini) { // 상대 판은 채운 자리만 보인다
@@ -4662,15 +4678,15 @@ const Play = (() => {
   // 낱말을 맞혔다고 알린다. 판정은 방을 연 쪽이 한다.
   function ask(s) { G.rival.kind === 'net' && !G.rival.host ? G.rival.send({ k: 'try', s }) : claim(s, me()); }
   function claim(s, who) {
-    if (!G || G.state !== 'on' || G.done[s] || !G.p.slots[s]) return false;
+    if (!G || G.done[s] || !G.p.slots[s] || (G.state !== 'on' && !(G.state === 'ready' && G.rival.host === false))) return false; // 시작이 한 박자 늦은 손님도 방장의 판정은 받아 적는다
     const w = G.p.slots[s], cur = word(); G.done[s] = true; G.by[s] = who; G.quiet = 0; G.idleTurns = 0;
     for (const c of w.cells) { G.ch[c] = G.p.sol[c]; G.fix[c] = 1; G.bad[c] = G.gray[c] = 0; G.own[c] = who; }
     closeCrossed(); circle(w, who); tell(w); Snd.play(who === 0 || seat() ? 'good' : 'press');
-    if (G.rival.kind === 'net' && G.rival.host) G.rival.send({ k: 'claim', s, by: who ? 'g' : 'h' });
+    if (G.rival.kind === 'net' && G.rival.host) G.rival.send({ k: 'claim', s, by: who });
     if (G.run && G.run.cells.some(c => G.fix[c])) endRun();
-    if (who === 1 && !seat()) oppAt(null);
+    if (who && !seat()) oppAt(who, null);
     if (G.done.every(Boolean)) { if (G.rival.host !== false) endVs('full'); update(); return true; }
-    if (G.done[cur.i]) { if (who !== me()) toast(`${josa(G.rival.name, '이', '가')} ${label(cur)} 열쇠를 먼저 풀었습니다.`, 1500); go(1, true); } else if (!free(G.cur)) step(cur);
+    if (G.done[cur.i]) { if (who !== me()) toast(`${josa(nameOf(who), '이', '가')} ${label(cur)} 열쇠를 먼저 풀었습니다.`, 1500); go(1, true); } else if (!free(G.cur)) step(cur);
     if (seat()) pass(false);
     update(); return true;
   }
@@ -4698,18 +4714,19 @@ const Play = (() => {
     if (g === G && G.state === 'on') toast(`${missed ? '아쉽습니다. ' : ''}이제 ${G.turn ? '빨강' : '파랑'} 차례입니다.`, 1500);
     if (G) update();
   }
-  function oppAt(c, d) { // 상대가 보고 있는 낱말
-    if (c == null || !land()) return V.oppMark.setAttribute('d', '');
+  function oppAt(k, c, d) { // 상대가 보고 있는 낱말
+    const e = V.oppMarks[k - 1]; if (!e) return;
+    if (c == null || !land()) return e.setAttribute('d', '');
     const w = G.p.slots[G.p.at[c]?.[d]]; if (!w) return;
     const a = w.cells[0], x = a % G.n, y = a / G.n | 0, L = w.cells.length;
-    V.oppMark.setAttribute('d', oval(x + .06, y + .06, w.d ? .88 : L - .12, w.d ? L - .12 : .88, 'opp' + w.i, .015));
+    e.setAttribute('d', oval(x + .06, y + .06, w.d ? .88 : L - .12, w.d ? L - .12 : .88, 'opp' + w.i + (k > 1 ? '-' + k : ''), .015));
   }
   function vsTick(dt) {
     G.rival.tick?.(dt, G, API);
     if (!G || G.state !== 'on') return;
     if (seat()) { const was = Math.ceil(G.turnLeft / 1000); G.turnLeft -= dt; if (G.turnLeft < 5500 && Math.ceil(G.turnLeft / 1000) < was) Snd.play('tick'); if (G.turnLeft <= 0) pass(true); }
     else if (land()) { G.quiet += dt; if (G.quiet > 40000 && G.rival.host !== false) gift(); }
-    if (G && (G.iced || 0) !== (now() < G.ice[1] ? 1 : 0)) { G.iced = now() < G.ice[1] ? 1 : 0; showScore(); }
+    if (G) { const t = now(), iced = G.ice.reduce((a, b, k) => a + (k && t < b ? 1 << k : 0), 0); if ((G.iced || 0) !== iced) { G.iced = iced; showScore(); } }
   }
   let sentAt = 0;
   function net(what, v) {
@@ -4721,39 +4738,51 @@ const Play = (() => {
   }
   function raceFin(who) { if (G.state !== 'on') return; if (who === 0 && G.rival.kind === 'net') { G.rival.send({ k: 'fin' }); if (!G.rival.host) { G.fins[0] = G.ms; return; } } G.fins[who] = G.ms; if (G.rival.host !== false) endVs('fin'); }
   const API = {
-    claim: s => claim(s, 1), cursor: oppAt, miss: ms => { freeze(1, ms); oppAt(null); }, prog, fin: () => raceFin(1), get G() { return G; }
+    claim: s => claim(s, 1), cursor: (c, d) => oppAt(1, c, d), miss: ms => { freeze(1, ms); oppAt(1, null); }, prog, fin: () => raceFin(1), get G() { return G; }
   };
-  function hear(m) { // 온라인 상대가 보낸 말
+  function hear(m) { // 온라인 상대가 보낸 말. by 는 방장이 적은 자리 번호
     if (!G || !isVs()) return;
-    if (m.k === 'cur') oppAt(m.c, m.d);
-    else if (m.k === 'try') { const w = G.p.slots[m.s]; if (w && G.rival.host) claim(m.s, 1); }
-    else if (m.k === 'claim') claim(m.s, m.by === 'g' ? 0 : 1);
-    else if (m.k === 'gift') { if (G.p.sol[m.c]) gift(m.c); }
-    else if (m.k === 'ice') { freeze(1, Math.min(10000, +m.ms || 3000)); }
+    const k = Number.isInteger(m.by) && m.by >= 0 && m.by < G.seats ? at(m.by) : -1;
+    if (m.k === 'gift') { if (G.p.sol[m.c]) gift(m.c); }
+    else if (m.k === 'end') { if (Array.isArray(m.win)) endVs(m.why, m.win.filter(s => Number.isInteger(s) && s >= 0 && s < G.seats).map(at)); }
+    else if (k < 0) return;
+    else if (m.k === 'claim') claim(m.s, k);
+    else if (k === 0) return;
+    else if (m.k === 'cur') oppAt(k, m.c, m.d);
+    else if (m.k === 'try') { if (G.p.slots[m.s] && G.rival.host) claim(m.s, k); }
+    else if (m.k === 'ice') { freeze(k, Math.min(10000, +m.ms || 3000)); }
     else if (m.k === 'prog') { if (G.p.slots[m.s]) prog(m.s); }
     else if (m.k === 'fin') raceFin(1);
-    else if (m.k === 'end') endVs(m.why, m.win);
+  }
+  function left(s) { // 셋 이상이 하다 한 사람이 나갔다. 땅은 그대로 두고, 이긴 사람을 가릴 때만 뺀다
+    if (!G || G.state === 'over' || G.gone[at(s)]) return;
+    const k = at(s); G.gone[k] = true; oppAt(k, null); update(); toast(`${josa(nameOf(k), '이', '가')} 나갔습니다. 땅은 그대로 남습니다.`, 3000);
   }
   function swap(rival) { // 상대가 나가면 AI가 이어서 둔다
     if (!G || G.state === 'over') return false;
-    G.rival = rival; V.sides[1].replaceWith(V.sides[1] = h('div.side.b', Paper.portrait(rival.face, 44), V.mini, V.sc[1], V.st[1])); oppAt(null); update(); return true;
+    G.rival = rival; V.sides[1].replaceWith(V.sides[1] = h('div.side.b', Paper.portrait(rival.face, 44), V.mini, V.sc[1], V.st[1])); oppAt(1, null); update(); return true;
   }
-  function endVs(why, forced) {
+  function endVs(why, won) { // won: 방장이 가린 1등들(내 화면의 번호). 둘 이상이면 비긴 것
     if (!G || G.state === 'over') return;
-    const a = cellsOf(0), b = cellsOf(1);
-    let w = forced !== undefined ? -forced : why === 'fin' ? (G.fins[0] != null ? 1 : -1) : Math.sign(a - b);
-    if (G.rival.kind === 'net' && G.rival.host) G.rival.send({ k: 'end', why, win: w });
-    endRun(); G.state = 'over'; oppAt(null); V.root.classList.remove('hand2'); clearInterval(timer);
-    tally(w); update();
+    const pts = all4().map(cellsOf), [a, b] = pts;
+    if (!won) { const here = all4().filter(k => !G.gone[k] && !(why === 'host' && k === at(0))), top = Math.max(...here.map(k => pts[k])); won = why === 'fin' ? [G.fins[0] != null ? 0 : 1] : here.filter(k => pts[k] === top); }
+    const w = !won.includes(0) ? -1 : won.length > 1 ? 0 : 1;
+    if (G.rival.kind === 'net' && G.rival.host) G.rival.send({ k: 'end', why, win: won });
+    clearTimeout(G.cd); if (G.state === 'ready') V.cover?.remove();
+    endRun(); G.state = 'over'; for (const k of [1, 2, 3]) oppAt(k, null); V.root.classList.remove('hand2'); clearInterval(timer);
+    if (why !== 'host') tally(w);
+    update();
     Snd.play(w > 0 || seat() ? 'win' : w < 0 ? 'lose' : 'stamp');
-    const r = G.rival, nameA = seat() ? '파랑' : '나', nameB = r.name;
-    const head = w === 0 ? '막상막하, 무승부' : seat() ? `${w > 0 ? '파랑' : '빨강'} 승리` : w > 0 ? `${josa(nameB, '을', '를')} 이겼습니다` : `${nameB} 승리`;
-    const sub = why === 'time' ? '시간이 다 됐습니다.' : why === 'fin' ? `${saySpan(G.ms)} 만에 판이 채워졌습니다.` : '마지막 칸까지 주인이 정해졌습니다.';
+    const r = G.rival, many = G.seats > 2, names = all4().map(nameOf), gone = G.gone, nameA = names[0], nameB = names[1];
+    const head = many ? (won.length > 1 ? `공동 1등 ${won.length}명, 무승부` : w > 0 ? '1등, 땅 부자입니다' : `${names[won[0]]} 승리`) : w === 0 ? '막상막하, 무승부' : seat() ? `${w > 0 ? '파랑' : '빨강'} 승리` : w > 0 ? `${josa(nameB, '을', '를')} 이겼습니다` : `${nameB} 승리`;
+    const sub = why === 'host' ? '방장과 연결이 끊겨 그때 점수로 끝냈습니다. 전적에는 남기지 않습니다.' : why === 'alone' ? '다른 분이 모두 나가 여기서 끝냈습니다.' : why === 'time' ? '시간이 다 됐습니다.' : why === 'fin' ? `${saySpan(G.ms)} 만에 판이 채워졌습니다.` : '마지막 칸까지 주인이 정해졌습니다.';
     setTimeout(() => {
       if (!G) return;
       const unit = '칸';
-      const d = extra(head, [h('div.pair', h('div.a', !seat() && h('p', '나'), seat() && h('p', nameA), h('b', a), unit), r.face && h('div.mug', Paper.portrait(r.face, 92), w && h('span', { html: Paper.stamp([w > 0 ? '패' : '승'], { shape: 'round', size: 92, fs: 62 }), style: 'display:contents' })), h('div.b', h('p', nameB), h('b', b), unit)), h('p', sub)], null,
-        [h('button.btn', { onclick: () => { d.dataset.keep = 1; r.kind === 'net' ? r.again(d) : (d.close(), Main.again()); } }, '다시 붙기'), h('button.btn.line', { onclick: () => { d.close(); } }, '판 들여다보기'), h('button.btn.line', { onclick: () => { r.close(); d.close(); leave('back'); } }, '1면으로')]);
+      const order = names.map((_, k) => k).sort((x, y) => won.includes(y) - won.includes(x) || pts[y] - pts[x]); // 나간 사람은 땅이 많아도 1등은 아니다
+      const rank = many && h('ol.rank', order.map(k => h(`li.s${k}` + (k ? '' : '.me'), h('span', won.includes(k) ? '1등' : gone[k] ? '나감' : `${1 + order.filter(j => !gone[j] && (won.includes(j) || pts[j] > pts[k])).length}등`), h('span', names[k]), h('span', h('b', pts[k]), unit))));
+      const d = extra(head, [rank || h('div.pair', h('div.a', !seat() && h('p', '나'), seat() && h('p', nameA), h('b', a), unit), r.face && h('div.mug', Paper.portrait(r.face, 92), w && h('span', { html: Paper.stamp([w > 0 ? '패' : '승'], { shape: 'round', size: 92, fs: 62 }), style: 'display:contents' })), h('div.b', h('p', nameB), h('b', b), unit)), h('p', sub)], null,
+        [why !== 'host' && why !== 'alone' && h('button.btn', { onclick: () => { d.dataset.keep = 1; r.kind === 'net' ? r.again(d) : (d.close(), Main.again()); } }, '다시 붙기'), h('button.btn.line', { onclick: () => { d.close(); } }, '판 들여다보기'), h('button.btn.line', { onclick: () => { r.close(); d.close(); leave('back'); } }, '1면으로')]);
       if (w > 0 || seat()) Paper.confetti();
       if (w) setTimeout(() => Snd.play('stamp'), 620);
     }, 900);
@@ -4818,7 +4847,7 @@ const Play = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.state === 'on' && (!isVs() || G.rival.kind === 'bot')) pause(true); });
   addEventListener('pagehide', () => { if (G && !isVs() && G.state !== 'over') keep2(); });
   document.addEventListener('pointerdown', e => { if (V && $('.menu', V.tools) && !e.target.closest('.tools')) closeMenu(); });
-  return { open, shut, hear, swap, API, endVs, update, get G() { return G; } };
+  return { open, shut, hear, left, swap, API, endVs, update, get G() { return G; } };
 })();
 const dateLine = id => { const [y, m, d] = id.split('-').map(Number); return `${y}년 ${m}월 ${d}일 ${NAME.day[Store.week(id)]}요일`; };
 
@@ -4865,7 +4894,7 @@ function botRival(kind) {
 }
 const seatRival = () => ({ kind: 'seat', name: '빨강', host: true, send() {}, close() {} });
 
-/* ── 온라인: 방 번호로 만나 둘이 직접 잇는다(WebRTC) ─────────────────
+/* ── 온라인: 방 번호로 만나 기기끼리 직접 잇는다(WebRTC) ─────────────────
    서로를 찾을 때만 공개 중계 세 곳에 함께 쪽지를 붙인다. 한 곳이 막혀도 다른 곳에서 만난다.
    공유기 때문에 직접 잇지 못하면 중계를 그대로 써서 이어 둔다.
    쪽지도 말도 방 번호로 만든 열쇠로 잠가 보낸다. 오가는 것은 판 설정과 푼 낱말 번호뿐이다. */
@@ -4919,97 +4948,151 @@ const Net = (() => {
   const BOARDS = [{ open: ntfy }, ...['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'].map(url => ({ carry: true, open: (...a) => mqtt(url, ...a) }))];
 
   const NOWAY = '두 기기를 잇지 못했습니다. 같은 와이파이에서 다시 해 보세요.';
-  function room(code, isHost, on) { // on: { ready(), near(), slow(), link(link), fail(말) }
-    const me = hex(dice(6)), wires = [], timers = [];
-    let lock = null, other = null, pc = null, dc = null, note = null, via = null, dead = false, joined = false, detoured = false, told = false, inn = Promise.resolve(), out = inn, seen = 0, ping = 0, nth = 0, heardTo = 0;
-    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-    const stop = () => { dead = true; timers.forEach(clearTimeout); wires.forEach(w => w.at?.close()); pc?.close(); };
-    const fail = why => { if (dead || joined) return; stop(); on.fail(why); };
+  const usable = () => globalThis.crypto?.subtle && globalThis.RTCPeerConnection;
+  const CANT = '이 주소에서는 온라인 대전을 쓸 수 없습니다. 파일을 직접 열거나 https 주소로 여세요.';
 
+  /* 게시판 세 곳에 함께 붙어 서서 쪽지를 주고받는다. on: { up(), hear(쪽지), cut(), fail(말) → false 면 계속 버틴다 } */
+  function post(code, me, on) {
+    const wires = []; let lock = null, mode = 'open', nth = 0, out = Promise.resolve(), inn = out; // open: 끊기면 다시 붙는다. relay: 말을 날라 줄 곳만 남긴다. shut: 다 뗐다
     const say = o => { const n = ++nth; out = out.then(() => lock.seal({ ...o, f: me, n })).then(s => wires.forEach(w => w.up && w.at.send(s))).catch(() => {}); };
-    const heard = s => { inn = inn.then(() => lock.open(s)).then(heed).catch(() => {}); }; // 열쇠가 안 맞는 쪽지는 버린다
-    const direct = o => { if (dc?.readyState === 'open') dc.send(JSON.stringify(o)); };
-    const relay = o => say({ t: 'x', m: o });
-
+    const heard = s => { inn = inn.then(() => lock.open(s)).then(m => { if (mode !== 'shut' && m && m.f !== me) on.hear(m); }).catch(() => {}); }; // 열쇠가 안 맞는 쪽지는 버린다
+    const carried = () => wires.some(w => w.relay && w.up);
     function hang(board) { // 귀를 대고 있다가 끊기면 다시 붙는다. 방 번호를 알리러 메신저에 다녀오면 흔히 끊긴다.
       const w = { up: false, miss: 0, no: false, relay: !!board.carry, at: null }; wires.push(w);
       const down = () => {
-        w.up = false;
-        if (joined) { if (via === relay && !wires.some(x => x.relay && x.up)) link.lost(); return; }
-        if (dead) return;
+        w.up = false; if (mode === 'shut') return;
+        if (w.relay && !carried()) on.cut();
+        if (mode !== 'open') return;
         if (!document.hidden) w.miss++;
-        if (wires.every(x => !x.up && x.miss > 3)) return fail('연결 서버에 닿지 못했습니다. 인터넷이나 회사 방화벽을 확인해 주세요.');
-        if (!w.no) later(open, Math.min(8000, 400 + w.miss * 700));
+        if (wires.every(x => !x.up && x.miss > 3) && on.fail('연결 서버에 닿지 못했습니다. 인터넷이나 회사 방화벽을 확인해 주세요.') !== false) return;
+        if (!w.no) setTimeout(open, Math.min(8000, 400 + w.miss * 700));
       };
       const refused = () => { w.no = true; w.miss = 9; w.at.close(); }; // 거절한 곳에는 다시 가지 않는다
       const open = () => {
-        if (dead || joined) return;
-        try { w.at = board.open(lock.spot, heard, () => { w.up = true; w.miss = 0; if (isHost && !told) { told = true; on.ready(); } if (note) say(note); }, down, refused); } catch { down(); }
+        if (mode !== 'open') return;
+        try { w.at = board.open(lock.spot, heard, () => { w.up = true; w.miss = 0; on.up(); }, down, refused); } catch { down(); }
       };
       open();
     }
-    function peer() {
-      const p = pc = new RTCPeerConnection({ iceServers: ICE });
-      p.onconnectionstatechange = () => { if (p !== pc || p.connectionState !== 'failed') return; if (joined) { if (via === direct) link.lost(); } else if (!isHost) detour(); };
-    }
-    const gathered = () => new Promise(r => { const p = pc, done = () => p.iceGatheringState === 'complete' && r(); p.onicegatheringstatechange = done; done(); setTimeout(r, 2500); });
+    (async () => { if (!usable()) return on.fail(CANT); lock = await lockOf(code); if (mode === 'open') BOARDS.forEach(hang); })().catch(() => on.fail(NOWAY));
+    return {
+      say, carried,
+      relayOnly() { if (mode !== 'open') return; mode = 'relay'; wires.forEach(w => { if (!w.relay) w.at?.close(); }); },
+      stop() { if (mode === 'shut') return; mode = 'shut'; wires.forEach(w => w.at?.close()); }
+    };
+  }
+  const gathered = p => new Promise(r => { const done = () => p.iceGatheringState === 'complete' && r(); p.onicegatheringstatechange = done; done(); setTimeout(r, 2500); });
 
-    async function knock() { // 들어가는 쪽: 초대장을 만들어 대답이 올 때까지 다시 붙인다
-      peer(); tap(pc.createDataChannel('g'));
-      await pc.setLocalDescription(); await gathered(); if (dead) return;
-      note = { t: 'offer', sdp: pc.localDescription.sdp };
-      for (let k = 0; note && !dead && !joined; k++) { say(note); if (k === 3) on.slow?.(); await nap(k < 3 ? 2500 : 5000); }
-    }
-    async function heed(m) {
-      if (dead || !m || m.f === me) return;
-      if (joined && m.f === other && m.n) { if (m.n <= heardTo) return; heardTo = m.n; } // 두 중계로 같은 말이 와도 한 번만 듣는다
-      if (joined) { if (via === relay && m.f === other) m.t === 'x' ? take(m.m) : m.t === 'relay' && say({ t: 'relayed', to: other }); return; }
-      if (isHost && m.t === 'offer') {
-        if (m.f === other) { if (note) say(note); return; } // 대답이 닿지 않았나 보다
-        if (other) return; // 이미 다른 손님을 맞는 중
-        other = m.f; on.near?.(); peer(); pc.ondatachannel = e => tap(e.channel);
-        later(() => { if (joined || dead || other !== m.f) return; pc.close(); pc = other = note = null; on.ready(); }, 30000); // 끝내 잇지 못하면 다음 손님을 기다린다
-        await pc.setRemoteDescription({ type: 'offer', sdp: String(m.sdp) }); await pc.setLocalDescription(); await gathered();
-        if (dead || joined) return;
-        note = { t: 'answer', to: other, sdp: pc.localDescription.sdp }; say(note);
-      } else if (isHost && m.t === 'relay' && m.f === other) { say({ t: 'relayed', to: other }); begin(relay); } else if (!isHost && m.to === me) {
-        if (m.t === 'answer' && pc?.signalingState === 'have-local-offer') { other = m.f; note = null; on.near?.(); later(detour, 8000); await pc.setRemoteDescription({ type: 'answer', sdp: String(m.sdp) }); } else if (m.t === 'relayed' && m.f === other) begin(relay);
+  /* 이어진 한 사람. via 는 말을 보내는 길, end 는 끝났을 때 치우는 일 */
+  function linkOf(via, relayed, end) {
+    let seen = performance.now(), heardTo = 0;
+    const link = {
+      on: null, gone: null, open: true, relayed,
+      send: o => { if (link.open) via(o); },
+      take(m) { if (!link.open) return; seen = performance.now(); if (!m || m.k === 'ping') return; if (m.k === 'bye') return link.lost(true); try { link.on?.(m); } catch (e) { console.warn('알 수 없는 말', e); } },
+      fresh: n => !n || (n > heardTo && (heardTo = n, true)), // 두 중계로 같은 말이 와도 한 번만 듣는다
+      lost(bye = false) { if (!link.open) return; link.open = false; clearInterval(ping); end(); link.gone?.(bye); },
+      close() { if (!link.open) return; link.send({ k: 'bye' }); link.open = false; clearInterval(ping); setTimeout(end, 600); }
+    };
+    const ping = setInterval(() => { link.send({ k: 'ping' }); if (performance.now() - seen > 16000) link.lost(); }, 3000);
+    return link;
+  }
+  const tap = (c, up, link) => { // 직접 이은 줄에 귀를 댄다
+    c.onopen = up; c.onclose = () => link()?.lost();
+    c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } link()?.take(m); };
+  };
+  const down = (c, o) => { if (c?.readyState === 'open') c.send(JSON.stringify(o)); };
+
+  /* 방을 연 쪽: 손님마다 줄을 하나씩 잇는다. on: { ready(), cap() → 받을 수 있는 손님 수, near(잇는 중인 수), link(link), fail(말) } */
+  function host(code, on) {
+    const me = hex(dice(6)), guests = new Map(); let taking = true, dead = false;
+    const near = () => { if (!dead) on.near([...guests.values()].filter(g => !g.link).length); };
+    const P = post(code, me, {
+      up() { if (!dead) on.ready(); for (const g of guests.values()) if (g.note) P.say(g.note); },
+      cut() { for (const g of [...guests.values()]) if (g.link?.relayed) g.link.lost(); },
+      fail(why) { if (dead || [...guests.values()].some(g => g.link)) return false; stop(); on.fail(why); },
+      hear(m) {
+        const g = guests.get(m.f);
+        if (g?.link) {
+          if (!g.link.fresh(m.n) || !g.link.relayed) return;
+          if (m.t === 'x' && m.to === me) g.link.take(m.m); else if (m.t === 'relay') P.say({ t: 'relayed', to: m.f });
+        } else if (m.t === 'offer') {
+          if (g) { if (g.note) P.say(g.note); return; } // 대답이 닿지 않았나 보다
+          if (taking && m.who) for (const o of [...guests.values()]) if (o.who === m.who) o.link ? o.link.lost() : drop(o); // 끊겼던 손님이 다시 왔다
+          if (!taking || guests.size >= on.cap()) return P.say({ t: 'no', to: m.f, why: taking ? 'full' : 'begun' });
+          welcome(m).catch(() => { const o = guests.get(m.f); if (o && !o.link) drop(o); });
+        } else if (m.t === 'relay' && g) { P.say({ t: 'relayed', to: m.f }); begin(g, true); }
       }
+    });
+    function drop(g) { if (guests.get(g.id) === g) guests.delete(g.id); g.pc.close(); near(); }
+    async function welcome(m) {
+      const pc = new RTCPeerConnection({ iceServers: ICE }), g = { id: m.f, who: m.who, pc, dc: null, note: null, link: null }; guests.set(m.f, g); near();
+      pc.ondatachannel = e => { g.dc = e.channel; tap(e.channel, () => begin(g, false), () => g.link); if (e.channel.readyState === 'open') begin(g, false); };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && g.link && !g.link.relayed) g.link.lost(); };
+      setTimeout(() => { if (!g.link) drop(g); }, 30000); // 끝내 잇지 못하면 자리를 비운다
+      await pc.setRemoteDescription({ type: 'offer', sdp: String(m.sdp) }); await pc.setLocalDescription(); await gathered(pc);
+      if (dead || g.link || guests.get(g.id) !== g) return;
+      g.note = { t: 'answer', to: g.id, sdp: pc.localDescription.sdp }; P.say(g.note);
+    }
+    function begin(g, relayed) { // 이어졌다
+      if (dead || g.link || guests.get(g.id) !== g) return;
+      g.note = null; if (relayed) g.pc.close();
+      g.link = linkOf(relayed ? o => P.say({ t: 'x', to: g.id, m: o }) : o => down(g.dc, o), relayed, () => drop(g));
+      g.link.old = !g.who; near(); on.link(g.link);
+    }
+    function stop() { dead = true; P.stop(); for (const g of guests.values()) g.pc.close(); }
+    return {
+      seal() { // 시작한다. 더 받지 않는다
+        taking = false;
+        for (const g of [...guests.values()]) if (!g.link) { P.say({ t: 'no', to: g.id, why: 'begun' }); drop(g); }
+        setTimeout(() => { [...guests.values()].some(g => g.link?.relayed) ? P.relayOnly() : P.stop(); }, 1500);
+      },
+      close() { if (dead) return; taking = false; on = { ...on, near() {}, link: l => l.close(), fail() {}, ready() {} }; for (const g of [...guests.values()]) g.link ? g.link.close() : drop(g); setTimeout(stop, 700); }
+    };
+  }
+
+  /* 들어가는 쪽. on: { slow(), near(), link(link), fail(말) } */
+  function join(code, who, on) {
+    const me = hex(dice(6)), timers = []; let other = null, pc = null, dc = null, note = null, link = null, dead = false, detoured = false, first = true;
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const stop = () => { dead = true; timers.forEach(clearTimeout); P.stop(); pc?.close(); };
+    const fail = why => { if (dead || link) return; stop(); on.fail(why); };
+    const P = post(code, me, {
+      up() { if (note) P.say(note); if (first) { first = false; knock().catch(() => fail(NOWAY)); } },
+      cut() { if (link?.relayed) link.lost(); }, fail,
+      hear(m) {
+        if (dead) return;
+        if (link) { if (link.relayed && m.f === other && link.fresh(m.n) && m.t === 'x' && (!m.to || m.to === me)) link.take(m.m); return; }
+        if (m.to !== me) return;
+        if (m.t === 'no') fail(m.why === 'full' ? '방이 다 찼습니다. 땅따먹기는 네 명, 레이스는 두 명까지입니다.' : '이미 시작한 방입니다. 이 판이 끝나면 새 방에서 만나 주세요.');
+        else if (m.t === 'answer' && !other && pc?.signalingState === 'have-local-offer') { other = m.f; note = null; on.near(); later(detour, 8000); pc.setRemoteDescription({ type: 'answer', sdp: String(m.sdp) }).catch(() => fail(NOWAY)); }
+        else if (m.t === 'relayed' && m.f === other) begin(true);
+      }
+    });
+    later(() => { if (!other) fail('그 번호로 열린 방을 찾지 못했습니다. 번호를 다시 확인해 주세요.'); }, 75000);
+    async function knock() { // 초대장을 만들어 대답이 올 때까지 다시 붙인다
+      const p = pc = new RTCPeerConnection({ iceServers: ICE });
+      p.onconnectionstatechange = () => { if (p.connectionState !== 'failed') return; if (!link) detour(); else if (!link.relayed) link.lost(); };
+      tap(dc = p.createDataChannel('g'), () => begin(false), () => link);
+      await p.setLocalDescription(); await gathered(p); if (dead) return;
+      note = { t: 'offer', who, sdp: p.localDescription.sdp };
+      for (let k = 0; note && !dead && !link; k++) { P.say(note); if (k === 3) on.slow(); await nap(k < 3 ? 2500 : 5000); }
     }
     function detour() { // 직접 잇지 못하는 공유기 뒤: 중계로 이어 달라고 한다
-      if (dead || joined || detoured) return; detoured = true;
-      pc.close(); if (!wires.some(w => w.relay && w.up)) return fail(NOWAY);
-      for (const t of [0, 2500, 5000]) later(() => { if (!joined) say({ t: 'relay', to: other }); }, t);
+      if (dead || link || detoured) return; detoured = true;
+      pc.close(); if (!P.carried()) return fail(NOWAY);
+      for (const t of [0, 2500, 5000]) later(() => { if (!link) P.say({ t: 'relay', to: other }); }, t);
       later(() => fail(NOWAY), 9000);
     }
-    function tap(c) {
-      dc = c; c.onopen = () => begin(direct); c.onclose = () => { if (via === direct) link.lost(); };
-      c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } take(m); };
+    function begin(relayed) { // 이어졌다
+      if (link || dead) return;
+      timers.forEach(clearTimeout); note = null;
+      if (relayed) { pc.close(); P.relayOnly(); } else P.stop();
+      link = linkOf(relayed ? o => P.say({ t: 'x', to: other, m: o }) : o => down(dc, o), relayed, stop); on.link(link);
     }
-    function take(m) { seen = performance.now(); if (!m || m.k === 'ping') return; if (m.k === 'bye') return link.lost(); try { link.on?.(m); } catch (e) { console.warn('알 수 없는 말', e); } }
-    const link = {
-      on: null, gone: null, open: true, get relayed() { return via === relay; },
-      send: o => { if (link.open) via?.(o); },
-      lost() { if (!link.open) return; link.open = false; clearInterval(ping); stop(); link.gone?.(); },
-      close() { if (!link.open) return; link.send({ k: 'bye' }); link.open = false; clearInterval(ping); setTimeout(stop, 600); }
-    };
-    function begin(how) { // 이어졌다
-      if (joined || dead) return;
-      joined = true; via = how; note = null; timers.forEach(clearTimeout);
-      for (const w of wires) if (how !== relay || !w.relay) w.at?.close();
-      if (how === relay) pc?.close();
-      seen = performance.now(); ping = setInterval(() => { link.send({ k: 'ping' }); if (performance.now() - seen > 16000) link.lost(); }, 3000);
-      on.link(link);
-    }
-    (async () => {
-      if (!globalThis.crypto?.subtle || !globalThis.RTCPeerConnection) return fail('이 주소에서는 온라인 대전을 쓸 수 없습니다. 파일을 직접 열거나 https 주소로 여세요.');
-      lock = await lockOf(code); if (dead) return;
-      BOARDS.forEach(hang);
-      if (!isHost) { later(() => { if (note) fail('그 번호로 열린 방을 찾지 못했습니다. 번호를 다시 확인해 주세요.'); }, 75000); await knock(); }
-    })().catch(() => fail(NOWAY));
-    return { cancel: () => { if (!joined) stop(); } };
+    return { cancel: () => { if (!link) stop(); } };
   }
-  return { room };
+  return { host, join };
 })();
 
 /* home.js — 1면: 오늘의 판, 새 판 신청서, 맞수 구함, 개근부, 지난 신문, 독자 기록 */
@@ -5111,7 +5194,7 @@ const Home = (() => {
   let E = {};
   function order() {
     groups = []; E = {};
-    E.who = pick('who', '누구와', [['solo', '혼자'], ['bot', 'AI 맞수'], ['seat', '한 화면 둘이'], ['net', '온라인 친구']], ...key('who'));
+    E.who = pick('who', '누구와', [['solo', '혼자'], ['bot', 'AI 맞수'], ['seat', '한 화면 둘이'], ['net', '온라인 친구', '넷까지']], ...key('who'));
     E.pace = pick('pace', '시계', [['free', '느긋하게'], ['rush', '타임어택', '맞히면 시간이 늘어남']], ...key('pace'));
     E.rule = pick('rule', '방식', [['land', '땅따먹기'], ['race', '레이스']], ...key('rule'), E.ruleWhy = h('p.why'));
     E.rival = h('div.f', h('b', '맞수'), h('div.faces', { role: 'radiogroup', 'aria-label': '맞수' }, Object.entries(BOTS).map(([k, b]) => { const o = h('button.opt', { type: 'button', role: 'radio', onclick: () => { F().rival = k; Store.save(); Snd.play('pen'); sync(); } }, Paper.portrait(k, 58), h('small', { style: 'margin-top:7px;color:inherit;font-size:15px' }, b.name), h('span', { html: Paper.ring('r' + k), style: 'display:contents' })); groups.push({ sync() { o.setAttribute('aria-checked', F().rival === k); } }); return o; })));
@@ -5154,13 +5237,13 @@ const Home = (() => {
     show(E.lko, f.board !== 'en'); show(E.len, f.board !== 'ko');
     $('b', E.lko).textContent = f.board === 'alt' ? '한글 길이' : '글자 수'; $('b', E.len).textContent = f.board === 'alt' ? '영어 길이' : '글자 수';
     E.theme.btn.i.hidden = en;
-    E.ruleWhy.textContent = f.rule === 'land' ? '판 하나를 같이 풉니다. 맞힌 낱말은 내 땅이 되고, 남의 땅을 지나가면 빼앗습니다.' : '같은 판을 따로 풀어 먼저 다 채우는 쪽이 이깁니다.';
+    E.ruleWhy.textContent = f.rule === 'land' ? `판 하나를 같이 풉니다. 맞힌 낱말은 내 땅이 되고, 남의 땅을 지나가면 빼앗습니다.${f.who === 'net' ? ' 네 명까지 함께합니다.' : ''}` : `같은 판을 따로 풀어 먼저 다 채우는 쪽이 이깁니다.${f.who === 'net' ? ' 둘이서만 합니다.' : ''}`;
     E.hintWhy.textContent = f.hint === 'same' ? (f.board === 'en' ? '영어 판을 영어 힌트로 풉니다.' : f.board === 'ko' ? '한글 판을 한글 힌트로 풉니다.' : '한글 판과 영어 판이 번갈아 나옵니다.') : f.board === 'en' ? '영어 판을 한글 힌트로 풉니다.' : f.board === 'ko' ? '한글 판을 영어 힌트로 풉니다.' : '한글 판은 영어 힌트로, 영어 판은 한글 힌트로 풉니다.';
     E.levelWhy.textContent = ['', '곧은 힌트. 낱말을 맞히면 바로 알려 줍니다.', '힌트에 말장난이 섞입니다. 채점은 직접 합니다.', '힌트가 비틀려 있습니다. 답 보기는 세 번까지.'][f.level];
     const who = { solo: f.pace === 'rush' ? '타임어택' : '혼자 느긋하게', bot: `${josa(BOTS[f.rival].name, '과', '와')} ${NAME.rule[f.rule]}`, seat: '한 화면에서 번갈아 땅따먹기', net: `친구와 온라인 ${NAME.rule[f.rule]}` }[f.who];
     E.sum.textContent = `${who}, ${f.n}×${f.n} ${NAME.level[f.level]}`;
     E.go.textContent = f.who === 'net' ? '방 만들기' : vs ? '대전 시작' : '풀기 시작';
-    if (f.who === 'net') { if (E.room.hidden) roomBox(); } else if (!E.room.hidden) { E.room.hidden = true; Main.leaveRoom(); }
+    if (f.who === 'net') { if (E.room.hidden) roomBox(); else Main.refreshRoom(); } else if (!E.room.hidden) { E.room.hidden = true; E.go.hidden = E.go.disabled = false; Main.leaveRoom(); }
   }
   function submit() {
     if (F().who === 'net') return makeRoom();
@@ -5169,24 +5252,38 @@ const Home = (() => {
   }
 
   /* 온라인 방 */
+  const mid = 'text-align:center', people = (names, spare = 0) => h('ul.who', { 'aria-label': '모인 사람' }, names.map(x => h('li', x)), Array.from({ length: spare }, () => h('li.free', '빈자리')));
+  const inRoom = (...kids) => { E.go.hidden = true; E.room.hidden = false; E.room.replaceChildren(...kids.filter(Boolean)); };
+  const exit = t => h('button.link', { type: 'button', onclick: () => { Main.leaveRoom(); roomBox(); } }, t);
   const ui = {
-    code(c) { E.go.disabled = false; E.room.replaceChildren(h('p', { style: 'text-align:center' }, '친구에게 초대장을 보내거나 이 번호를 알려 주세요.'), h('div.code', { 'aria-label': `방 번호 ${c}` }, [...c].map(x => h('i', { style: 'font-style:normal' }, x))), h('div.row', { style: 'margin-bottom:10px' }, h('button.btn.small', { type: 'button', onclick: () => share(`두말일보에서 한 판 붙어요. 방 번호는 ${c}입니다.\n${location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://www.dobse.com/dumal/'}#${c}`, '초대장을 복사했습니다. 친구에게 붙여 넣어 보내세요.') }, '초대장 보내기')), h('p', { style: 'text-align:center' }, '친구가 들어오면 바로 시작합니다. 이 화면을 띄워 두세요.'), h('div.row', { style: 'margin-top:10px' }, h('button.link', { type: 'button', onclick: () => { F().who = 'bot'; Store.save(); sync(); Main.start(); } }, '안 오면 AI와 먼저 하기'), h('button.link', { type: 'button', onclick: () => { Main.leaveRoom(); roomBox(); } }, '방 닫기'))); },
-    near() { E.room.replaceChildren(h('p', { style: 'text-align:center;padding:14px 0' }, '친구를 찾았습니다. 두 기기를 잇는 중입니다.')); },
-    wait(slow) { E.room.replaceChildren(h('p', { style: 'text-align:center;padding:10px 0 2px' }, slow ? '아직 대답이 없습니다. 친구가 방 번호 화면을 띄워 두었는지 확인해 주세요.' : '친구의 방을 찾는 중입니다.'), h('div.row', h('button.link', { type: 'button', onclick: () => { Main.leaveRoom(); roomBox(); } }, '그만두기'))); },
-    fail(why) { E.go.disabled = false; roomBox(why); }
+    lobby({ code: c, names, near, cap, n, start }) { // 방장의 대기실. 사람이 드나들 때마다 다시 그린다
+      const k = names.length, over = k > cap;
+      inRoom(h('p', { style: mid }, '초대장을 보내거나 이 번호를 알려 주세요.'), h('div.code', { 'aria-label': `방 번호 ${c}` }, [...c].map(x => h('i', { style: 'font-style:normal' }, x))),
+        h('div.row', { style: 'margin-bottom:10px' }, h('button.btn.small.line', { type: 'button', onclick: () => share(`두말일보에서 한 판 붙어요. 방 번호는 ${c}입니다.\n${location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://www.dobse.com/dumal/'}#${c}`, '초대장을 복사했습니다. 친구에게 붙여 넣어 보내세요.') }, '초대장 보내기')),
+        people(names, Math.max(0, cap - k)),
+        h('p', { style: mid, 'aria-live': 'polite' }, over ? '레이스는 둘이서만 합니다. 방식을 땅따먹기로 바꿔 주세요.' : near ? '친구를 찾았습니다. 잇는 중입니다.' : k === 1 ? '친구가 들어오면 여기에 이름이 뜹니다. 이 화면을 띄워 두세요.' : k < cap ? '더 올 사람이 있으면 기다리고, 다 모였으면 시작하세요.' : '다 모였습니다.'),
+        !over && k > 2 && n < 9 && h('p', { style: mid }, `${k}명이면 ${n}×${n} 판은 좁습니다. `, h('button.link', { type: 'button', onclick: () => { F().n = 9; Store.save(); sync(); } }, '9×9로 바꾸기')),
+        k > 1 && h('button.btn', { type: 'button', style: 'margin-top:10px', disabled: over, onclick: start }, `${k}명이 시작`),
+        h('div.row', { style: 'margin-top:10px' }, k === 1 && h('button.link', { type: 'button', onclick: () => { F().who = 'bot'; Store.save(); sync(); Main.start(); } }, '안 오면 AI와 먼저 하기'), exit('방 닫기')));
+    },
+    seated(names) { inRoom(h('p', { style: mid }, '방에 들어왔습니다.'), people(names), h('p', { style: mid }, '방장이 시작을 누르면 판이 펼쳐집니다. 이 화면을 띄워 두세요.'), h('div.row', { style: 'margin-top:10px' }, exit('나가기'))); },
+    near() { inRoom(h('p', { style: mid + ';padding:14px 0' }, '방을 찾았습니다. 두 기기를 잇는 중입니다.')); },
+    wait(slow) { inRoom(h('p', { style: mid + ';padding:10px 0 2px' }, slow ? '아직 대답이 없습니다. 방장이 방 번호 화면을 띄워 두었는지 확인해 주세요.' : '방을 찾는 중입니다.'), h('div.row', exit('그만두기'))); },
+    fail(why) { roomBox(why); }
   };
-  function makeRoom() { E.go.disabled = true; E.room.hidden = false; E.room.replaceChildren(h('p', { style: 'text-align:center;padding:14px 0' }, '방을 여는 중입니다.')); Main.hostRoom(F(), ui); }
+  const myName = () => h('label.myname', '내 이름', h('input', { type: 'text', maxlength: '6', autocomplete: 'off', placeholder: '여섯 자까지', value: S().set.name || '', oninput: e => { S().set.name = e.target.value; Store.save(); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } } }));
+  function makeRoom() { inRoom(h('p', { style: mid + ';padding:14px 0' }, '방을 여는 중입니다.')); Main.hostRoom(F(), ui); }
   function guest(c) { // 초대장(주소 끝의 #방번호)을 누르고 들어온 친구
     if (Play.G) return; F().who = 'net'; Store.save(); sync();
-    const d = slip('', h('h2', '초대장이 왔습니다'), h('p', `친구가 ${c}번 방에서 기다립니다. 들어가면 바로 겨루기가 시작됩니다.`), h('div.acts',
+    const d = slip('', h('h2', '초대장이 왔습니다'), h('p', `친구가 ${c}번 방에서 기다립니다. 다 모이면 방장이 시작합니다.`), h('div', { style: 'margin-top:14px' }, myName()), h('div.acts',
       h('button.btn', { onclick: () => { d.close(); E.room.scrollIntoView({ block: 'center' }); Main.joinRoom(c, ui); } }, '들어가기'), h('button.btn.line', { onclick: () => d.close() }, '나중에')));
   }
   function roomBox(why) {
-    E.room.hidden = false;
+    E.room.hidden = E.go.hidden = E.go.disabled = false;
     const inp = h('input', { inputmode: 'numeric', maxlength: '6', autocomplete: 'off', 'aria-label': '방 번호 여섯 자리' });
     const join = () => { const c = inp.value.replace(/\D/g, ''); if (c.length !== 6) return toast('방 번호는 숫자 여섯 자리입니다.'); Main.joinRoom(c, ui); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); join(); } });
-    E.room.replaceChildren(why ? h('p', { style: 'color:var(--red);font-weight:700;margin-bottom:8px' }, why) : '', h('p', '친구가 만든 방이 있으면 번호를 넣으세요. 판 설정은 방을 만든 쪽을 따릅니다.'), h('div.row', { style: 'margin:10px 0' }, inp, h('button.btn.small.line', { type: 'button', onclick: join }, '들어가기')), h('p', { style: 'font-size:14px;color:var(--ink-2)' }, '서로를 찾을 때만 공개 중계 서버를 거치고, 그 뒤로는 두 기기가 직접 주고받습니다. 직접 잇지 못하면 중계로 이어 갑니다.'));
+    E.room.replaceChildren(why ? h('p', { style: 'color:var(--red);font-weight:700;margin-bottom:8px' }, why) : '', myName(), h('p', { style: 'margin-top:12px' }, '친구가 만든 방이 있으면 번호를 넣으세요. 판 설정은 방을 만든 쪽을 따릅니다.'), h('div.row', { style: 'margin:10px 0' }, inp, h('button.btn.small.line', { type: 'button', onclick: join }, '들어가기')), h('p', { style: 'font-size:14px;color:var(--ink-2)' }, '서로를 찾을 때만 공개 중계 서버를 거치고, 그 뒤로는 기기끼리 직접 주고받습니다. 이름은 같은 방 사람에게만 보입니다. 직접 잇지 못하면 중계로 이어 갑니다.'));
   }
 
   /* ── 맞수 구함 ─────────────────────────────────────────── */
@@ -5196,7 +5293,7 @@ const Home = (() => {
     return box('rivals', '맞수 구함', h('div.ads',
       Object.entries(BOTS).map(([k, b]) => h('button.ad', { onclick: go('bot', k) }, Paper.portrait(k, 86), h('div', h('b', b.name), h('span', b.say), h('em', rec(k))), h('span', { html: Paper.ring('ad' + k), style: 'display:contents' }))),
       h('button.ad.plain', { onclick: go('seat') }, h('div', h('b', '한 화면에서 둘이'), h('span', '파랑과 빨강이 30초씩 번갈아 한 낱말을 풉니다. 나란히 앉아 하기 좋습니다.')), h('span', { html: Paper.ring('adseat'), style: 'display:contents' })),
-      h('button.ad.plain', { onclick: go('net') }, h('div', h('b', '멀리 있는 친구와'), h('span', '방 번호 여섯 자리로 만나 실시간으로 겨룹니다. 인터넷이 필요합니다.'), h('em', S().vs.friend ? rec('friend') : '')), h('span', { html: Paper.ring('adnet'), style: 'display:contents' }))));
+      h('button.ad.plain', { onclick: go('net') }, h('div', h('b', '각자 기기로, 넷까지'), h('span', '방 번호 여섯 자리로 만나 실시간으로 겨룹니다. 인터넷이 필요합니다.'), h('em', S().vs.friend ? rec('friend') : '')), h('span', { html: Paper.ring('adnet'), style: 'display:contents' }))));
   }
 
   /* ── 개근부 ───────────────────────────────────────────── */
@@ -5323,48 +5420,139 @@ const Main = (() => {
     start({ ...S().form, who: 'solo', pace: g?.pace || 'free' }, { carry });
   }
 
-  /* ── 온라인 방 ─────────────────────────────────────────── */
-  let wire = null; // 지금 열어 둔 방이나 이어진 상대
+  /* ── 온라인 방 ─────────────────────────────────────────────
+     방을 연 쪽이 심판이다. 손님은 모두 방장하고만 이어지고, 방장이 판정과 소식을 나머지에게 돌린다.
+     자리 번호는 방장이 0, 손님은 들어온 차례대로 1, 2, 3. 화면에서는 누구나 자기가 파랑이다. */
+  let wire = null; // 지금 열어 둔 방이나 들어가 있는 방
+  const ID = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join(''); // 끊겼다 다시 온 손님을 알아보는 표
   const DBOK = c => c && NAME.lang[c.lang] && NAME.lang[c.clue] && [1, 2, 3].includes(c.level); // 상대가 보낸 설정은 확인하고 쓴다
   const sum = p => { let x = 7; for (const c of XW.toRows(p).join('') + p.slots.map(s => s.c).join('')) x = (x * 31 + c.codePointAt(0)) | 0; return x; };
+  const cleanName = v => [...String(v ?? '').replace(/\s+/g, ' ').trim()].slice(0, 6).join('').trim();
+  const called = (names, i) => names[i] || (names.length === 2 ? '친구' : i ? `손님 ${i}` : '방장');
+  const titleOf = (rule, n) => `${{ 3: '셋이서', 4: '넷이서' }[n] || '친구와'} ${NAME.rule[rule]}`;
+  const ODD = '서로 다른 판의 두말일보입니다. 모두 새로 고친 뒤 다시 만나 주세요.';
+  function rivalOf({ host, seat, names, send, again }) {
+    const n = names.length, mine = names.map((_, k) => k ? called(names, (k + seat) % n) : '나');
+    return { kind: 'net', host, seat, names: mine, name: mine[1], send, again, close: leaveRoom };
+  }
+  function nudge(name, again) { // 누가 한 판 더 하자고 한다. 결과 창을 덮고 판을 들여다보는 중이면 다시 묻는다
+    if ($('dialog[open]')) return toast(`${josa(name, '이', '가')} 한 판 더 하자고 합니다.`, 4000);
+    const d = slip('', h('h2', '한 판 더 할까요?'), h('p', `${josa(name, '이', '가')} 다시 붙자고 합니다.`), h('div.acts', h('button.btn', { onclick: () => again(d) }, '다시 붙기'), h('button.btn.line', { onclick: () => d.close() }, '조금 뒤에')));
+  }
+  function takeover(rival) { // 둘이 하다 친구가 끊기면 여우가 이어받는다
+    leaveRoom(); const g = Play.G, ai = botRival('fox'); if (!g || g.rival !== rival) return;
+    g.state = 'on' === g.state ? 'wait' : g.state;
+    const d = slip('', h('h2', '친구와 연결이 끊겼습니다'), h('p', '여우가 친구 자리를 이어받아 마저 둘 수 있습니다.'), h('div.acts', h('button.btn', { onclick: () => { d.close(); if (g.state === 'wait') g.state = 'on'; Play.swap(ai); } }, '여우와 계속'), h('button.btn.line', { onclick: () => { d.close(); Play.shut(); Home.open(); } }, '1면으로'))); d.dataset.stay = 1;
+  }
+  const launch = conf => { $$('dialog[open]').forEach(d => d.close()); Play.open(conf); };
+  const playing = rival => Play.G && Play.G.rival === rival && Play.G.state !== 'over';
+
   function hostRoom(f, ui) {
     leaveRoom();
-    const code = String(Math.floor(1e5 + Math.random() * 9e5));
-    wire = { room: Net.room(code, true, { ready: () => ui.code(code), near: ui.near, fail: ui.fail, link: link => meet(link, true, f) }) };
+    const code = String(Math.floor(1e5 + Math.random() * 9e5)), guests = []; // 앉은 차례대로 { link, name, seat, ready, again }
+    let stage = 'lobby', up = false, near = 0, round = 0, conf = null, mine = false;
+    const cap = () => f.rule === 'land' ? 3 : 1; // 레이스는 둘이서만
+    const tell = (m, but) => { for (const g of [...guests]) if (g !== but) g.link.send(m); };
+    const names = () => { const seen = new Set(); return [cleanName(S().set.name), ...guests.map(g => g.name)].map(x => { let y = x; for (let i = 2; y && seen.has(y); i++) y = x + i; seen.add(y); return y; }); };
+    const show = () => {
+      if (stage !== 'lobby' || !up) return;
+      const all = names(); ui.lobby({ code, names: all.map((_, i) => i ? called(all, i) : all[0] || '나'), near, cap: cap() + 1, n: f.n, start });
+    };
+    const seats = () => { const all = names(); guests.forEach((g, i) => g.link.send({ k: 'lobby', names: all, seat: i + 1 })); show(); };
+    const nameOf = g => { const all = names(); return called(all, guests.indexOf(g) + 1); };
+    const nobody = why => { leaveRoom(); Play.G ? toast(why, 3000) : ui.fail(why); };
+
+    function start() {
+      if (stage !== 'lobby' || !guests.length || guests.length > cap()) return;
+      room.seal(); deal();
+    }
+    function deal() { // 방장이 판을 고르면, 받은 쪽은 같은 낱말로 똑같은 판을 짠다
+      stage = 'deal'; round++; mine = false; guests.forEach((g, i) => { g.seat = i + 1; g.ready = g.again = false; });
+      const all = names(), rule = guests.length > 1 ? 'land' : f.rule, cfg = cfgOf(f, dice()), p = makeFrom(cfg, new Set(S().recent[cfg.lang])); if (f.board === 'alt') S().form.alt++;
+      conf = { kind: 'vs', rule, p, title: titleOf(rule, all.length), sub: subOf(cfg), rival: rivalOf({ host: true, seat: 0, names: all, send: tell, again }) };
+      const setup = { k: 'setup', v: 2, round, names: all, rows: XW.toRows(p), cfg, clues: p.slots.map(s => s.c), rule, sum: sum(p) };
+      guests.forEach(g => g.link.send({ ...setup, seat: g.seat }));
+    }
+    function again() {
+      if (!guests.length) return toast('친구가 나갔습니다.');
+      mine = true; tell({ k: 'again' }); agree();
+    }
+    function agree() { const left = guests.filter(g => !g.again); if (!left.length) deal(); else toast(`${left.map(nameOf).join(', ')}의 대답을 기다립니다.`, 3000); }
+    function out(g, why) {
+      const i = guests.indexOf(g); if (i < 0) return;
+      const name = nameOf(g); guests.splice(i, 1);
+      if (stage === 'lobby') return seats();
+      if (stage === 'deal') return guests.length ? deal() : nobody(why || '친구가 나갔습니다.');
+      if (!playing(conf.rival)) { toast(`${josa(name, '이', '가')} 나갔습니다.`, 3000); if (!guests.length) leaveRoom(); else if (mine) agree(); return; }
+      if (Play.G.seats === 2) return takeover(conf.rival);
+      tell({ k: 'gone', by: g.seat }); Play.left(g.seat);
+      if (!guests.length) { Play.endVs('alone'); leaveRoom(); }
+    }
+    function hear(g, m) {
+      if (m.k === 'hi') {
+        if (guests.includes(g)) return;
+        if (stage !== 'lobby') return g.link.close();
+        g.name = cleanName(m.name); guests.push(g); Snd.play('turn'); toast(`${josa(nameOf(g), '이', '가')} 들어왔습니다.`); return seats();
+      }
+      if (!guests.includes(g)) return;
+      if (m.k === 'ready') { if (stage !== 'deal' || m.round !== round) return; g.ready = true; if (guests.every(x => x.ready)) { stage = 'play'; tell({ k: 'go' }); launch(conf); } }
+      else if (m.k === 'odd') { g.link.close(); toast(ODD, 5000); out(g, ODD); }
+      else if (m.k === 'again') { if (stage !== 'play' || g.again || playing(conf.rival)) return; g.again = true; if (mine) agree(); else nudge(nameOf(g), again); }
+      else if (stage === 'play' && ['try', 'cur', 'ice', 'prog', 'fin'].includes(m.k)) {
+        const said = { ...m, by: g.seat }; // 누가 한 말인지는 방장이 적는다
+        if (m.k === 'cur' || m.k === 'ice') tell(said, g);
+        Play.hear(said);
+      }
+    }
+    const room = Net.host(code, {
+      ready() { up = true; show(); }, cap, near(n) { near = n; show(); }, fail(why) { leaveRoom(); ui.fail(why); },
+      link(link) {
+        if (link.old) { link.send({ k: 'setup' }); setTimeout(link.close, 5500); return toast(ODD, 5000); } // 새로 고치지 않은 두말일보. 저쪽에도 안내가 뜨므로 다 읽을 때까지 기다렸다 끊는다
+        const g = { link, name: '', seat: 0, ready: false, again: false }; link.on = m => hear(g, m); link.gone = () => out(g);
+      }
+    });
+    wire = { close() { stage = 'off'; room.close(); }, refresh: show };
   }
-  function joinRoom(code, ui) { leaveRoom(); wire = { room: Net.room(code, false, { slow: () => ui.wait(true), near: ui.near, fail: ui.fail, link: link => meet(link, false) }) }; ui.wait(); }
-  function leaveRoom() { wire?.room?.cancel(); wire?.link?.close(); wire = null; }
-  function meet(link, host, f) {
-    let conf = null, mine = false, yours = false, box = null;
-    const rival = { kind: 'net', name: '친구', host, send: link.send, close: () => { link.close(); wire = null; }, again(d) { box = d; if (!link.open) return toast('친구가 나갔습니다.'); mine = true; link.send({ k: 'again' }); toast(yours ? '새 판을 짭니다.' : '친구의 대답을 기다립니다.'); if (yours && host) deal(); } };
-    const deal = () => { // 방을 연 쪽이 판을 고르면, 받은 쪽은 같은 씨앗으로 똑같은 판을 짠다
-      mine = yours = false;
-      const cfg = cfgOf(f, dice()), p = makeFrom(cfg, new Set(S().recent[cfg.lang])); if (f.board === 'alt') S().form.alt++;
-      conf = { kind: 'vs', rule: f.rule, p, title: `친구와 ${NAME.rule[f.rule]}`, sub: subOf(cfg), rival };
-      link.send({ k: 'setup', rows: XW.toRows(p), cfg, clues: p.slots.map(s => s.c), rule: f.rule, sum: sum(p) });
+
+  function joinRoom(code, ui) {
+    leaveRoom();
+    let stage = 'lobby', room = null, link = null, conf = null;
+    const quit = why => { leaveRoom(); Play.G ? toast(why, 4000) : ui.fail(why); };
+    const again = () => { if (!link.open) return toast('친구가 나갔습니다.'); link.send({ k: 'again' }); toast('모두의 대답을 기다립니다.', 3000); };
+    const knock = () => {
+      room = Net.join(code, ID, { slow: () => ui.wait(true), near: ui.near, fail: why => { leaveRoom(); ui.fail(why); }, link: l => {
+        link = l; l.on = hear; l.gone = lost; ui.near(); l.send({ k: 'hi', v: 2, name: cleanName(S().set.name) });
+      } });
+      ui.wait();
     };
-    const begin = () => { box?.close(); box = null; Play.open(conf); };
-    link.on = m => {
-      if (m.k === 'setup') {
-        const ok = [5, 7, 9, 11].includes(m.rows?.length) && m.rows.every(r => typeof r === 'string' && [...r].length === m.rows.length) && DBOK(m.cfg), p = ok && XW.fromRows(m.rows, m.cfg);
-        if (p && p.slots.length === m.clues.length) p.slots.forEach((s, i) => { s.c = String(m.clues[i]); });
-        if (!p || sum(p) !== m.sum) { link.send({ k: 'odd' }); toast('두 사람의 두말일보가 서로 다른 판입니다. 둘 다 새로 고친 뒤 다시 만나 주세요.', 5000); return; }
-        const rule = m.rule === 'race' ? 'race' : 'land';
-        mine = yours = false; conf = { kind: 'vs', rule, p, title: `친구와 ${NAME.rule[rule]}`, sub: subOf(m.cfg), rival }; link.send({ k: 'ready' });
-      } else if (m.k === 'ready') { link.send({ k: 'go' }); begin(); } else if (m.k === 'go') begin();
-      else if (m.k === 'odd') toast('두 사람의 두말일보가 서로 다른 판입니다. 둘 다 새로 고친 뒤 다시 만나 주세요.', 5000);
-      else if (m.k === 'again') { yours = true; if (mine) { if (host) deal(); } else toast('친구가 한 판 더 하자고 합니다.', 4000); } else Play.hear(m);
-    };
-    link.gone = () => {
-      wire = null; const g = Play.G;
-      if (!g || g.rival !== rival || g.state === 'over') return toast('친구가 나갔습니다.', 3000);
-      const ai = botRival('fox'); g.state = 'on' === g.state ? 'wait' : g.state;
-      const d = slip('', h('h2', '친구와 연결이 끊겼습니다'), h('p', '여우가 친구 자리를 이어받아 마저 둘 수 있습니다.'), h('div.acts', h('button.btn', { onclick: () => { d.close(); if (g.state === 'wait') g.state = 'on'; Play.swap(ai); } }, '여우와 계속'), h('button.btn.line', { onclick: () => { d.close(); Play.shut(); Home.open(); } }, '1면으로'))); d.dataset.stay = 1;
-    };
-    wire = { link }; toast('친구가 왔습니다.');
-    if (host) deal();
+    function setup(m) {
+      const n = m.names?.length, ok = m.v === 2 && Array.isArray(m.names) && n >= 2 && n <= 4 && Number.isInteger(m.seat) && m.seat > 0 && m.seat < n && Array.isArray(m.clues)
+        && [5, 7, 9, 11].includes(m.rows?.length) && m.rows.every(r => typeof r === 'string' && [...r].length === m.rows.length) && DBOK(m.cfg), p = ok && XW.fromRows(m.rows, m.cfg);
+      if (p && p.slots.length === m.clues.length) p.slots.forEach((s, i) => { s.c = String(m.clues[i]); });
+      if (!p || sum(p) !== m.sum) { link.send({ k: 'odd' }); return quit(ODD); }
+      const rule = m.rule === 'race' && n === 2 ? 'race' : 'land';
+      stage = 'deal'; conf = { kind: 'vs', rule, p, title: titleOf(rule, n), sub: subOf(m.cfg), rival: rivalOf({ host: false, seat: m.seat, names: m.names.map(cleanName), send: link.send, again }) };
+      link.send({ k: 'ready', round: m.round });
+    }
+    function hear(m) {
+      if (m.k === 'lobby') { if (stage === 'lobby' && Array.isArray(m.names)) { const all = m.names.map(cleanName).slice(0, 4); ui.seated(all.map((_, i) => i === m.seat ? '나' : called(all, i))); } }
+      else if (m.k === 'setup') setup(m);
+      else if (m.k === 'go') { if (stage === 'deal') { stage = 'play'; launch(conf); } }
+      else if (m.k === 'again') { if (stage === 'play' && !playing(conf.rival)) nudge(called(conf.rival.names, conf.rival.names.length - conf.rival.seat), again); }
+      else if (stage === 'play') { if (m.k === 'gone') Play.left(m.by); else Play.hear(m); }
+    }
+    function lost(bye) {
+      if (stage === 'lobby') return bye ? quit('방장이 방을 닫았거나 이미 시작했습니다.') : knock(); // 방장이 초대장을 보내러 메신저에 다녀오면 끊기기 쉽다. 조용히 다시 찾아간다
+      if (stage === 'deal' || !playing(conf.rival)) return quit('방장이 나갔습니다.');
+      if (Play.G.seats === 2) return takeover(conf.rival);
+      Play.endVs('host'); leaveRoom();
+    }
+    wire = { close() { room?.cancel(); link?.close(); } };
+    knock();
   }
-  return { start, daily, dailyPuzzle, planOf, pack, resume, again, next, hostRoom, joinRoom, leaveRoom, subOf, cfgOf };
+  function leaveRoom() { const w = wire; wire = null; w?.close(); }
+  const refreshRoom = () => wire?.refresh?.();
+  return { start, daily, dailyPuzzle, planOf, pack, resume, again, next, hostRoom, joinRoom, leaveRoom, refreshRoom, subOf, cfgOf };
 })();
 
 Paper.textures();
