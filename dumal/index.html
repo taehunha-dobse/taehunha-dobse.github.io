@@ -273,10 +273,11 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 @keyframes gone { to { opacity: 0; } }
 .board.shake { animation: shake .32s; }
 @keyframes shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
-.cover { z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 20px; background: linear-gradient(100deg, #0000 49.6%, #4a361a3d 50%, #fff6dc70 50.6%, #0000 56%), linear-gradient(8deg, #0000 49.6%, #4a361a33 50%, #fff6dc66 50.5%, #0000 55%), var(--grain), var(--paper-2); box-shadow: 0 3px 10px #0005, inset 0 0 0 1px #0002; animation: lay .28s ease-out; }
-.cover h2 { font-size: 34px; } .cover .big { font: 400 96px/1 var(--title); }
+.cover { z-index: 3; container-type: size; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 10px 20px; background: linear-gradient(100deg, #0000 49.6%, #4a361a3d 50%, #fff6dc70 50.6%, #0000 56%), linear-gradient(8deg, #0000 49.6%, #4a361a33 50%, #fff6dc66 50.5%, #0000 55%), var(--grain), var(--paper-2); box-shadow: 0 3px 10px #0005, inset 0 0 0 1px #0002; animation: lay .28s ease-out; }
+/* 판이 작은 화면에서는 글자도 판 크기(cqmin)에 맞춰 줄인다 */
+.cover h2 { font-size: min(34px, 10.5cqmin); } .cover .big { font: 400 min(96px, 34cqmin)/1 var(--title); } .cover p { font-size: clamp(12px, 6.6cqmin, 16px); line-height: 1.4; text-wrap: balance; }
 .cover.ice { background: #e0d6bdd9; box-shadow: none; }
-.cover.ice h2 { font-size: 27px; color: var(--red); } .cover.ice svg { width: 92px; height: 60px; position: static; }
+.cover.ice h2 { font-size: min(27px, 10.5cqmin); color: var(--red); } .cover.ice svg { width: 92px; height: min(60px, 26cqmin); position: static; }
 @keyframes lay { from { transform: perspective(900px) rotateX(-70deg); opacity: 0; } }
 
 .tools { order: 3; display: flex; gap: 6px; width: 100%; max-width: 640px; justify-content: center; position: relative; }
