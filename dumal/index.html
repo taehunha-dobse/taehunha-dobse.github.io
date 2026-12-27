@@ -318,8 +318,12 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
 
 .clues .two { display: none; } .paused .clues ol { visibility: hidden; }
 .score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 10px; align-items: center; width: 100%; max-width: 640px; margin: 2px auto 6px; }
-.side { display: flex; align-items: center; gap: 9px; font-size: 15px; line-height: 1.2; min-width: 0; } .side b { font: 400 32px/1 var(--title); } .side.a { color: var(--blue); } .side.b { color: var(--red); flex-direction: row-reverse; text-align: right; }
-.side .photo { outline-width: 1px; outline-offset: 1px; flex: none; } .side.me { font-weight: 700; } .side span { min-width: 0; }
+.side { display: flex; align-items: center; gap: 9px; font-size: 15px; line-height: 1.2; min-width: 0; } .side b { flex: none; font: 400 32px/1 var(--title); } .side.a { color: var(--blue); } .side.b { color: var(--red); flex-direction: row-reverse; text-align: right; }
+.side .photo { outline-width: 1px; outline-offset: 1px; flex: none; } .side.me { font-weight: 700; } .side span { min-width: 0; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.score.race { grid-template-columns: minmax(0, 2fr) auto minmax(0, 3fr); } /* 레이스는 상대 쪽에 작은 판이 하나 더 붙어 자리를 넓게 준다 */
+@media (max-width: 559px) { .race .side { gap: 6px; } .race .photo { display: none; } }
+@media (max-width: 339px) { .side { gap: 5px; } }
+@media (min-width: 760px) and (max-width: 1079px) and (min-height: 900px) { .side { gap: 5px; } .side .photo { display: none; } .race .side { flex-wrap: wrap; } .score.many .side span { white-space: normal; } }
 .score .left { font: 400 25px/1 var(--title); text-align: center; } .score .left.hot { color: var(--red); animation: beat 1s infinite; }
 .bar { grid-column: 1 / -1; height: 13px; display: flex; border: 1.3px solid var(--ink); background: #0000000a; } .bar i { width: 0; transition: width .4s; } .bar i:first-child { background: repeating-linear-gradient(-62deg, #2a59abdd 0 3px, #2a59ab66 3px 5px); } .bar i:last-child { background: repeating-linear-gradient(62deg, #b9261cdd 0 3px, #b9261c66 3px 5px); margin-left: auto; }
 .side.turn { box-shadow: 0 2.5px 0 currentColor; }
@@ -344,7 +348,7 @@ kbd { font: 700 14px/1 var(--body); border: 1.3px solid var(--ink); padding: 2px
   .now { min-height: 54px; } .now p { font-size: 16px; line-height: 1.36; }
   .play:not(.vs) .tools { top: -42px; }
   .play.vs { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 3px 8px; } .play.vs > .field { grid-column: 1 / -1; } .play.vs .meta { display: none; } .play.vs .head { grid-template-columns: auto 0 auto; gap: 0; }
-  .score { margin: 0; gap: 2px 8px; } .score .photo, .score canvas { display: none; } .side { font-size: 13px; gap: 6px; } .side b { font-size: 25px; } .score .left { font-size: 21px; } .bar { height: 9px; }
+  .score { margin: 0; gap: 2px 8px; } .score.race { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .score .photo, .score canvas { display: none; } .side { font-size: 13px; gap: 6px; } .side b { font-size: 25px; } .score .left { font-size: 21px; } .bar { height: 9px; }
   .play.vs .tool { min-height: 36px; padding: 2px 6px 3px; font-size: 14px; } .play.vs .keys button { height: clamp(38px, calc((100dvh - 372px) / 3), 48px); }
 }
 @media (max-width: 759px) and (min-height: 750px) { /* 키가 큰 휴대전화: 남는 자리에 엇갈린 열쇠를 함께 보여 준다 */
@@ -4269,7 +4273,7 @@ const Play = (() => {
     const gap = parseFloat(getComputedStyle(f).rowGap) || 0, used = kids.reduce((a, e) => a + e.offsetHeight + gap, 0) + 4, w = lying ? f.clientWidth * .46 : f.clientWidth - 8, hh = f.clientHeight - used;
     V.board.style.display = '';
     const over = $$('section', V.clues).reduce((a, s) => Math.max(a, $('ol', s).offsetHeight + 40), 0); V.two.hidden = true; V.two.hidden = V.clues.clientHeight - over < 136; // 자리가 남을 때만 토막 기사를 싣는다
-    const side = Math.max(n, Math.floor(Math.max(Math.min(w, 236, n * (lying ? 16 : 26)), Math.min(w, hh, 680)) / n) * n); // 화면이 낮으면 판이 줄어들고, 자판은 늘 화면 안에 남는다
+    const side = Math.max(n, Math.floor(Math.max(Math.min(w, 236, n * (lying ? 16 : 20)), Math.min(w, hh, 680)) / n) * n); // 화면이 낮으면 판이 줄어들고, 자판은 늘 화면 안에 남는다
     if (side === V.side) return;
     V.side = side; V.root.style.setProperty('--side', side + 'px'); V.root.style.setProperty('--u', (U * n / side).toFixed(3));
     Paper.printGrid(V.print, G.p, side);
@@ -4294,7 +4298,7 @@ const Play = (() => {
       h('button.tool.only', { html: ICON.list + '열쇠', onclick: () => { const d = slip('', h('h2', '열쇠 목록'), h('div.listall', V.clues.cloneNode(true))); $$('li button', d).forEach((b, i) => { b.onclick = () => { d.close(); jump(G.p.slots[i]); }; }); } }));
   }
   function raceTools() {
-    V.tools.append(h('button.tool', { html: ICON.erase + '지우개', onclick: () => { erase(); back2(); } }), h('button.tool', { style: 'max-width:240px', html: ICON.hint + '이 칸 답 (10초 쉼)', onclick: () => { if (!blocked()) { help('letter'); if (G?.state === 'on') { freeze(0, 10000); net('ice', 10000); } } back2(); } }));
+    V.tools.append(h('button.tool', { html: ICON.erase + '지우개', onclick: () => { erase(); back2(); } }), h('button.tool', { style: 'flex-grow:1.5;max-width:240px', html: ICON.hint + '이 칸 답 (10초 쉼)', onclick: () => { if (!blocked()) { help('letter'); if (G?.state === 'on') { freeze(0, 10000); net('ice', 10000); } } back2(); } }));
   }
   const back2 = () => V?.board.focus({ preventScroll: true });
   const closeMenu = () => { $('.menu', V.tools)?.remove(); $$('[aria-expanded=true]', V.tools).forEach(b => b.setAttribute('aria-expanded', 'false')); };
@@ -4648,7 +4652,7 @@ const Play = (() => {
     V.mid = h('div.left', { 'aria-label': '남은 시간' }); V.sc = [h('b', '0'), h('b', '0')]; V.st = [h('span', seat() ? '파랑' : '나'), h('span', r.name)];
     V.bars = [h('i'), h('i')]; V.mini = mini ? h('canvas', { 'aria-hidden': 'true' }) : null;
     V.sides = [h('div.side.a' + (seat() ? '' : '.me'), V.sc[0], V.st[0]), h('div.side.b', r.face && Paper.portrait(r.face, 44), V.mini, V.sc[1], V.st[1])];
-    return h('section.score', { 'aria-label': '점수' }, V.sides[0], V.mid, V.sides[1], h('div.bar', V.bars));
+    return h('section.score' + (mini ? '.race' : ''), { 'aria-label': '점수' }, V.sides[0], V.mid, V.sides[1], h('div.bar', V.bars));
   }
   const cellsOf = who => land() ? G.own.reduce((a, o) => a + (o === who ? 1 : 0), 0) : who ? G.theirs.reduce((a, b) => a + b, 0) : G.fix.reduce((a, b) => a + (b ? 1 : 0), 0);
   function showScore() {
@@ -4657,7 +4661,7 @@ const Play = (() => {
       const v = cellsOf(k);
       if (V.sc[k].textContent !== String(v)) V.sc[k].textContent = v;
       V.bars[k].style.width = `${v / all * 100}%`;
-      const name = nameOf(k), say = t < G.ice[k] && !G.gone[k] ? (G.seats > 2 ? '깎는 중' : '연필심이 부러졌다!') : seat() && G.turn === k ? `${name} 차례` : name;
+      const name = nameOf(k), say = t < G.ice[k] && !G.gone[k] ? '깎는 중' : seat() && G.turn === k ? `${name} 차례` : name;
       if (V.st[k].textContent !== say) V.st[k].textContent = say;
       V.sides[k].classList.toggle('turn', seat() && G.turn === k); V.sides[k].classList.toggle('gone', !!G.gone[k]);
     }
