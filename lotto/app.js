@@ -124,7 +124,7 @@ function open(no) {
   for (let i = 5; i > 0; i--) { s = (s * 1103515245 + 12345) % 2147483648; const j = Math.floor(s / 65536) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; }
   V = { ...V, view: 'open', no, d, order: [...o, d.bonus], i: 0, open: [], fresh: 0, end: false };
   scrollTo(0, 0); $('#tray').innerHTML = '<li></li>'.repeat(6) + '<li class="plus">+</li><li></li>'; $('#main').dataset.h = '';
-  drum.reset(); drum.roof = 112; drum.stir(true); draw();
+  drum.reset(); drum.roof = 112; draw(); drum.size(true); drum.stir(true);
 }
 function next(all) {
   if (V.view !== 'open' || V.end || V.i >= 7) return;
@@ -154,7 +154,7 @@ function drawOpen() {
   const more = end && Object.keys(S().draws).map(Number).filter((n) => by(n).length && !seen(n)).sort((x, y) => y - x)[0];
   put($('#dock'), end ? `${more ? `<button class="big" data-do="open" data-no="${more}">${more}회 열기</button>` : ''}<button class="big go" data-do="home">기록으로</button>` : '<button class="big" data-do="all">바로 보기</button><button class="big go" data-do="next">공 꺼내기</button>');
 }
-function home() { V = { view: 'home', more: V.more, big: V.no || null }; drum.roof = 0; drum.reset(); scrollTo(0, 0); draw(); }
+function home() { V = { view: 'home', more: V.more, big: V.no || null }; drum.roof = 0; drum.reset(); scrollTo(0, 0); draw(); drum.size(true); }
 
 /* ---------- 처음 화면 ---------- */
 const hashCode = () => (location.hash.match(/^#(\d{8})$/) || [])[1];

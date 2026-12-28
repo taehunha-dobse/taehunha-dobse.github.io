@@ -8,7 +8,7 @@
 html { background: var(--paper); -webkit-text-size-adjust: 100%; }
 html:has(dialog[open]) { overflow: hidden; }
 body {
-  margin: 0 auto; max-width: 480px; min-height: 100vh; min-height: 100svh; color: var(--ink); touch-action: manipulation; word-break: keep-all; overflow-wrap: anywhere;
+  display: flex; flex-direction: column; margin: 0 auto; max-width: 480px; min-height: 100vh; min-height: 100svh; color: var(--ink); touch-action: manipulation; word-break: keep-all; overflow-wrap: anywhere;
   font: 500 16px/1.5 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: -.01em; -webkit-font-smoothing: antialiased;
 }
 h1, h2, p, ul, ol { margin: 0; padding: 0; font: inherit; } ul, ol { list-style: none; }
@@ -18,14 +18,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 :focus-visible { outline: 3px solid #4b8dff; outline-offset: 2px; border-radius: 10px; }
 
 /* ---------- 밤하늘 ---------- */
-#stage { position: relative; height: calc(var(--safe) + 236px); overflow: hidden; color: #fff; background: linear-gradient(#0d1b2a, #1b3f52 78%, #2c5c68); user-select: none; -webkit-user-select: none; }
+/* 아래 내용이 짧으면 밤하늘이 남는 자리를 다 채운다 */
+#stage { position: relative; flex: 1 0 calc(var(--safe) + 236px); overflow: hidden; color: #fff; background: linear-gradient(#0d1b2a, #1b3f52 78%, #2c5c68); user-select: none; -webkit-user-select: none; }
 #balls { position: absolute; left: 0; top: var(--safe); width: 100%; height: calc(100% - var(--safe)); }
 #sky { position: absolute; inset: calc(var(--safe) + 14px) 20px auto; pointer-events: none; }
 #when { font-size: 15px; color: #b9ccd6; padding-right: 40px; }
 #head { margin-top: 1px; font-size: 27px; line-height: 1.25; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 #sub { font-size: 15px; color: #d9e5ea; }
 #more { position: absolute; right: 8px; top: calc(var(--safe) + 3px); width: 48px; height: 48px; } #more svg { width: 24px; fill: #fff; }
-body[data-view="open"] #stage { position: sticky; top: 0; z-index: 5; height: calc(var(--safe) + clamp(250px, 42vh, 340px)); cursor: pointer; }
+body[data-view="open"] #stage { position: sticky; top: 0; z-index: 5; flex-basis: calc(var(--safe) + clamp(250px, 42vh, 340px)); cursor: pointer; }
 body[data-view="open"] main { padding-top: 6px; padding-bottom: calc(var(--foot) + 84px); } body[data-view="open"] .ticket:first-child { border: 0; }
 body[data-view="open"] .game { min-height: 34px; } body[data-view="open"] #dock { padding-top: 10px; padding-bottom: max(var(--foot), 10px); } body[data-view="open"] .big { min-height: 50px; }
 body[data-view="open"] #head { font-size: 21px; }
@@ -36,7 +37,8 @@ body[data-view="open"] #head { font-size: 21px; }
 @keyframes land { from { transform: scale(1.35); } }
 
 /* ---------- 아래 ---------- */
-main { padding: 16px 20px calc(var(--foot) + 104px); }
+main { flex: none; padding: 16px 20px calc(var(--foot) + 104px); } main:has(.hi) { padding-bottom: calc(max(var(--foot), 14px) + 8px); }
+@media (display-mode: standalone) { body { min-height: 100vh; } }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin-bottom: 10px; padding: 8px 16px; border-radius: 14px; background: var(--wash); text-align: left; line-height: 1.35; }
 .bar b { flex: none; font-weight: 700; }
 .bar.hot { min-height: 64px; background: var(--sun); color: #10202b; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
@@ -100,5 +102,5 @@ dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: non
 #toast { position: fixed; z-index: 20; left: 50%; bottom: calc(var(--foot) + 92px); transform: translateX(-50%); width: max-content; max-width: min(92vw, 440px); padding: 11px 18px; border-radius: 16px; background: #10202b; color: #fff; text-align: center; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
 
 /* 옆으로 눕혔을 때 */
-@media (orientation: landscape) and (max-height: 480px) { #stage { height: calc(var(--safe) + 176px); } body[data-view="open"] #stage { height: calc(var(--safe) + 190px); } #frame { width: 46vh; top: 44%; } }
+@media (orientation: landscape) and (max-height: 480px) { #stage { flex-basis: calc(var(--safe) + 176px); } body[data-view="open"] #stage { flex-basis: calc(var(--safe) + 190px); } #frame { width: 46vh; top: 44%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -12,11 +12,11 @@ export class Drum {
     new ResizeObserver(() => this.size()).observe(cv);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); });
   }
-  size() {
+  size(force) {
     const W = this.cv.clientWidth, H = this.cv.clientHeight;
-    if (!W || !H || (W === this.W && H === this.H)) return;
+    if (!W || !H || (!force && W === this.W && H === this.H)) return;
     const first = !this.W, dy = H - (this.H || H), sx = W / (this.W || W);
-    this.W = W; this.H = H; this.r = Math.min(19, W / 25);
+    this.W = W; this.H = H; this.r = Math.max(12, Math.min(28, Math.sqrt(W * (H - (this.roof || 90)) * (this.roof ? .0035 : .0042)))); // 자리가 넓으면 공도 커진다
     const d = this.d = Math.min(3, devicePixelRatio || 1);
     this.cv.width = W * d; this.cv.height = H * d;
     for (const b of this.balls) b.img = this.paint(b.n);
