@@ -18,6 +18,18 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="style.css">
+<!-- 초대 코드는 주소에서 바로 떼어 이 창에만 둔다. 방문 집계에 코드가 남지 않게 집계보다 먼저 한다 -->
+<script>
+function grabCode() {
+  var m = location.hash.match(/^#(\d{8})$/); if (!m) return;
+  window.inviteCode = m[1]; try { sessionStorage.setItem('lotto.code', m[1]); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+}
+try { window.inviteCode = sessionStorage.getItem('lotto.code'); } catch (e) {}
+grabCode();
+</script>
+<!-- 방문 집계(Cloudflare Web Analytics). 쿠키를 쓰지 않는다. 늦거나 막혀도 화면은 기다리지 않는다 -->
+<script type="module" async src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"643a264428284cb6bef069a762b9f181","spa":false}'></script>
 <script type="module" src="app.js"></script>
 </head>
 <body data-view="home">

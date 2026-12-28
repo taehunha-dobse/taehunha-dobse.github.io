@@ -157,7 +157,8 @@ function drawOpen() {
 function home() { V = { view: 'home', more: V.more, big: V.no || null }; drum.roof = 0; drum.reset(); scrollTo(0, 0); draw(); drum.size(true); }
 
 /* ---------- 처음 화면 ---------- */
-const hashCode = () => (location.hash.match(/^#(\d{8})$/) || [])[1];
+const hashCode = () => window.inviteCode; // index.html 이 주소에서 떼어 둔 초대 코드
+const dropCode = () => { window.inviteCode = null; try { sessionStorage.removeItem('lotto.code'); } catch { /* 막힌 브라우저 */ } };
 const nice = (c) => c.slice(0, 4) + ' ' + c.slice(4);
 function drawHi() {
   const code = hashCode(), web = IOS && !APP && !V.here;
@@ -178,7 +179,7 @@ async function begin(path, body) {
     for (const t of old.tickets) if (!D.S.tickets.some((x) => x.id === t.id)) { D.q.push({ path: '/ticket', body: { id: t.id, no: t.no, games: t.games } }); D.S.tickets.push(t); if (t.paid) D.q.push({ path: '/paid', body: { id: t.id, on: true } }); }
     D.old = old.token;
   }
-  save(); if (location.hash) history.replaceState(null, '', location.pathname);
+  save(); dropCode();
   $('#box').close(); draw(); await sync(); dropOld();
 }
 async function dropOld() { if (D.old && !D.q.length) try { await api('/leave', {}, D.old); delete D.old; save(); } catch (e) { if (e.status === 401) { delete D.old; save(); } } }
@@ -282,7 +283,7 @@ const DO = {
   del: (b) => ask('이 용지를 지울까요?', '지우기', () => { act('/remove', { id: b.dataset.id }, (s) => { s.tickets = s.tickets.filter((t) => t.id !== b.dataset.id); }); $('#box').close(); }),
   yes: () => V.yes(), close: () => $('#box').close(),
   start: () => begin('/start', {}), join: askCode, 'join-go': () => { const c = $('#code').value.replace(/\D/g, ''); return c.length === 8 ? begin('/join', { code: c }) : toast('숫자 여덟 자리를 넣어 주세요.'); }, 'join-hash': () => begin('/join', { code: hashCode() }),
-  here: () => { V.here = true; draw(); }, outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HOME + location.hash); },
+  here: () => { V.here = true; draw(); }, outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HOME + (hashCode() ? '#' + hashCode() : '')); },
   invite, push: pushOn, 'push-off': pushOff,
   share: async () => { const url = `${HOME}#${V.code}`, text = `우리 로또 같이 봐요. 초대 코드 ${nice(V.code)}`; if (navigator.share) { try { await navigator.share({ text, url }); } catch { /* 그만둠 */ } } else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('링크를 복사했어요.'); } },
   leave: () => ask(S().phones < 2 ? '연결을 끊으면 기록이 모두 지워집니다. 끊을까요?' : '이 폰에서 기록이 보이지 않게 됩니다. 끊을까요?', '연결 끊기', async () => { await api('/leave', {}); D = { token: null, S: null, q: [] }; save(); $('#box').close(); draw(); }),
@@ -295,8 +296,8 @@ document.addEventListener('click', async (e) => {
 $('#more').onclick = menu;
 $('#stage').addEventListener('pointerdown', (e) => { if (e.target.closest('#more')) return; if (V.view === 'open' && !V.end) return next(); const r = $('#balls').getBoundingClientRect(); drum.poke(e.clientX - r.left, e.clientY - r.top + drum.r); });
 $('#scan').addEventListener('cancel', scanEnd); $('#box').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-addEventListener('hashchange', () => { if (hashCode() && D.token) invited(); else draw(); });
-function invited() { const c = hashCode(); history.replaceState(null, '', location.pathname); askCode(); $('#code').value = nice(c); }
+addEventListener('hashchange', () => { window.grabCode(); if (hashCode() && D.token) invited(); else draw(); });
+function invited() { const c = hashCode(); dropCode(); askCode(); $('#code').value = nice(c); }
 
 const again = () => { if (document.hidden) { if (cam) scanEnd(); return; } draw(); sync().then(dropOld); };
 document.addEventListener('visibilitychange', again); addEventListener('online', again);
