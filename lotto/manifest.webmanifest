@@ -1,0 +1,17 @@
+{
+  "name": "토요일 밤",
+  "short_name": "토요일 밤",
+  "description": "로또 용지를 찍어 두고, 함께 열어 봐요",
+  "lang": "ko",
+  "id": "/lotto/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1b2a",
+  "theme_color": "#0d1b2a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

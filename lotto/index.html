@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>토요일 밤</title>
+<meta name="description" content="로또 용지를 찍어 두면 결과가 나왔을 때 알려 주고, 함께 열어 봅니다.">
+<meta property="og:title" content="토요일 밤">
+<meta property="og:description" content="로또 용지를 찍어 두고, 토요일 밤에 함께 열어 봐요.">
+<meta property="og:image" content="https://www.dobse.com/lotto/icon-512.png">
+<meta property="og:url" content="https://www.dobse.com/lotto/">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="토요일 밤">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-view="home">
+
+<header id="stage">
+  <canvas id="balls" aria-hidden="true"></canvas>
+  <div id="sky">
+    <p id="when"></p>
+    <h1 id="head"></h1>
+    <p id="sub"></p>
+    <ol id="tray" aria-label="당첨번호" hidden></ol>
+  </div>
+  <button id="more" aria-label="설정" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+</header>
+
+<main id="main"></main>
+
+<nav id="dock"></nav>
+
+<dialog id="scan" class="full" aria-label="용지 찍기">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="frame"></div>
+  <p id="scanMsg" role="status"></p>
+  <div id="scanGot"></div>
+  <div class="row"><button class="ghost" data-do="scan-key">번호로 입력</button><button class="ghost" id="scanEnd" data-do="scan-end">닫기</button></div>
+</dialog>
+
+<dialog id="pick" class="sheet" aria-label="번호 입력">
+  <div class="pickHead"><button data-do="pick-close">취소</button><span class="turn"><button data-do="no-1" aria-label="앞 회차">‹</button><b id="pickNo"></b><button data-do="no+1" aria-label="다음 회차">›</button></span><button id="pickSave" data-do="pick-save">저장</button></div>
+  <ul id="pickRows"></ul>
+  <div id="grid" role="group" aria-label="번호 고르기"></div>
+</dialog>
+
+<dialog id="box" class="sheet"><div id="boxIn"></div></dialog>
+
+<p id="toast" role="status" hidden></p>
+<noscript>자바스크립트를 켜야 쓸 수 있습니다.</noscript>
+</body>
+</html>
