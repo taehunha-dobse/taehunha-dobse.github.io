@@ -126,7 +126,7 @@
   <p id="phMsg" role="status"></p>
   <div id="phBox"><img id="phPic" alt="보관한 영수증" hidden></div>
   <div class="acts"><button id="phDel" class="line">사진 지우기</button><button id="phTurn" class="main">돌리기</button></div>
-  <div class="acts col"><button id="phRead" class="line">이 사진으로 다시 맞춰 보기</button></div>
+  <div class="acts col"><button id="phNext" class="line" hidden></button><button id="phRead" class="line">이 사진으로 다시 맞춰 보기</button></div>
   <p class="note">사진은 이 휴대폰에만 보관합니다.</p>
 </div></dialog>
 <dialog id="memo" class="sheet tall" aria-labelledby="memoTitle"><div class="in" tabindex="-1">
@@ -149,7 +149,7 @@
   <p class="note">서버 암호는 파일에 들어가지 않으니 새로 쓸 곳에서 한 번 더 넣어 주세요.</p>
 </div></dialog>
 <input id="mvFile" type="file" accept=".json,application/json" hidden>
-<input id="rcFile" type="file" accept="image/*" hidden>
+<input id="rcFile" type="file" accept="image/*" multiple hidden>
 
 <dialog id="set" class="sheet tall" aria-labelledby="setTitle"><div class="in" tabindex="-1">
   <div class="bar"><h2 id="setTitle">설정</h2><button class="x">닫기</button></div>
