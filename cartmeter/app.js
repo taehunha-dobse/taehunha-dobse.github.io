@@ -186,11 +186,11 @@ function drop(it) {
 
 // ---------- 살 것 ----------
 // 핵심 낱말이 상품 이름에 들어 있으면 담길 때 저절로 지워진다
-const SIZE = /\d+(\.\d+)?\s*(ml|l|g|kg|개입|개|구|입|봉|팩|매|장|롤|캔|병|p|x\d+)?/gi;
+const SIZE = /\d+(\.\d+)?\s*(ml|l|g|kg|개입|개|구|입|봉|팩|매|장|롤|캔|병|단|모|근|통|망|박스|마리|송이|포기|묶음|줄|세트|판|p|x\d+)?/gi;
 const SYN = { 달걀: '계란', 파: '대파' }; // 자주 섞어 쓰는 말
 const core = (t) => { const k = norm(String(t || '').replace(SIZE, ' ')); return SYN[k] || k; };
 function nameHit(want, name) {
-  const p = core(want); if (!p || !name) return false;
+  const p = core(String(want || '').replace(/\([^)]*\)/g, ' ')); if (!p || !name) return false;
   const words = String(name).replace(SIZE, ' ').split(/\s+/).map(core).filter(Boolean);
   if (p.length === 1) return words.some((w) => w === p || w.endsWith(p)); // 한 글자는 낱말 끝만 본다
   return core(name).includes(p) || words.some((w) => w.length >= 2 && p.includes(w) && w.length >= p.length - 1);
@@ -225,14 +225,21 @@ $('planList').onclick = (e) => {
   S.plan.splice(at, 1); save(); renderPlan();
   toast(`${p.name} 뺐어요`, { label: '되돌리기', undo() { S.plan.splice(at, 0, p); save(); renderPlan(); } });
 };
-$('planForm').onsubmit = (e) => {
-  e.preventDefault();
-  $('planInput').value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).forEach((name, i) => {
+function addPlan(names) {
+  const ids = [];
+  names.forEach((name, i) => {
     if (S.plan.some((p) => norm(p.name) === norm(name))) return;
     const it = S.items.find((k) => k.name && nameHit(name, k.name) && !S.plan.some((q) => q.by === k.id)); // 이미 담은 것이면 바로 지운다
-    S.plan.push({ id: `${Date.now()}-${i}`, name, done: !!it, by: it ? it.id : null });
+    const id = `${Date.now()}-${i}`;
+    S.plan.push({ id, name, done: !!it, by: it ? it.id : null }); ids.push(id);
   });
-  $('planInput').value = ''; S.planOpen = true; save(); renderPlan();
+  S.planOpen = true; save(); renderPlan();
+  return ids;
+}
+$('planForm').onsubmit = (e) => {
+  e.preventDefault();
+  addPlan($('planInput').value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean));
+  $('planInput').value = '';
 };
 $('planToggle').onclick = () => { S.planOpen = !S.planOpen; save(); renderPlan(); };
 

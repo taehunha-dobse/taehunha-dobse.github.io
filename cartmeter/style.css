@@ -152,6 +152,18 @@ main { position: relative; padding: 18px 20px calc(var(--dock) + var(--foot) + 9
 .rm::before, .rm::after { content: ""; position: absolute; left: 15px; top: 23px; width: 14px; height: 2px; border-radius: 1px; background: var(--ink2); transform: rotate(45deg); }
 .rm::after { transform: rotate(-45deg); }
 
+/* 메모 붙여넣기 */
+#memoBtn { min-height: 44px; margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--ink2); text-decoration: underline; text-underline-offset: 4px; }
+#memoText { display: block; width: 100%; margin: 12px 0 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--wash); color: var(--ink); font: inherit; line-height: 1.5; resize: none; }
+#memoText::placeholder { color: var(--ink2); opacity: 1; }
+#memoList li { border-top: 1px solid var(--line); }
+#memoList label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; font-weight: 600; line-height: 1.35; }
+#memoList input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--good); }
+#memoList span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#memoList small { flex: none; font-size: 14px; font-weight: 500; color: var(--ink2); }
+#memo .acts { position: sticky; bottom: 0; padding-bottom: 8px; background: var(--paper); }
+#memoList .off span { color: var(--ink2); font-weight: 500; }
+
 /* ---------- 아래 단추줄 ---------- */
 #dock { position: fixed; z-index: 8; left: var(--side); right: var(--side); bottom: 0; display: grid; grid-template-columns: 1fr 1fr 84px 1fr 1fr; align-items: center; height: calc(var(--dock) + var(--foot)); padding: 0 6px var(--foot); background: var(--paper); border-top: 1px solid var(--line); }
 #dock button { height: 54px; font-size: 15px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
