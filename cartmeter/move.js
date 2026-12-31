@@ -50,9 +50,11 @@ const listOf = (v) => (Array.isArray(v) ? v.filter((k) => k && typeof k === 'obj
 function cleanItem(o, i) {
   const it = { id: okId(o.id) ? o.id : `m${Date.now()}-${i}`, price: num(o.price, 0, 1e8), qty: num(o.qty, 1, 999), name: word(o.name, 80) };
   for (const k of ['promo', 'unit', 'conf']) if (word(o[k], 80)) it[k] = word(o[k], 80);
-  for (const k of ['regular', 'cond', 'tag']) if (o[k]) it[k] = num(o[k], 0, 1e8);
+  for (const k of ['regular', 'cond', 'tag', 'vat']) if (o[k]) it[k] = num(o[k], 0, 1e8);
   if (okDate(o.at)) it.at = o.at;
   if (o.weight) it.weight = true;
+  if (o.liquor) it.liquor = true;
+  if (o.per > 1) it.per = num(o.per, 2, 999);
   if (o.pack && o.pack.buy > 0 && o.pack.get > 0) it.pack = { buy: num(o.pack.buy, 1, 999), get: num(o.pack.get, 1, 999) };
   return it;
 }

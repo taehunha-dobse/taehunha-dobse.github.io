@@ -42,7 +42,7 @@
   <video id="video" playsinline muted autoplay></video>
   <div id="guide"><i></i><i></i><i></i><i></i></div>
   <div id="modes" role="group" aria-label="읽는 방법" hidden>
-    <button data-m="ai">사진 찍기</button><button data-m="ocr">숫자 자동</button>
+    <button data-m="ai">이름까지</button><button data-m="ocr">숫자만</button>
   </div>
   <div class="keys2">
     <button id="torchBtn" aria-pressed="false" hidden>조명</button>
@@ -92,7 +92,12 @@
   <img id="padPic" alt="찍은 가격표" hidden>
   <input id="padName" type="text" autocomplete="off" enterkeyhint="done" maxlength="60" aria-label="상품 이름" placeholder="상품 이름 (안 써도 돼요)">
   <output id="padNum"></output>
-  <div id="padQty" hidden><span>수량</span><span class="qty"><button data-q="-1" aria-label="하나 줄이기"></button><b id="padQ">1</b><button data-q="1" aria-label="하나 더"><span></span></button></span></div>
+  <div id="padQty" hidden>
+    <span id="padPerBox">금액은<span class="qty"><button data-q="per,-1" aria-label="묶음 개수 하나 줄이기"></button><button class="n" id="padPer" data-at="per" aria-label="묶음 개수">1</button><button data-q="per,1" aria-label="묶음 개수 하나 늘리기"><span></span></button></span>개 값</span>
+    <span>살 것은<span class="qty"><button data-q="qty,-1" aria-label="살 개수 하나 줄이기"></button><button class="n" id="padQ" data-at="qty" aria-label="살 개수">1</button><button data-q="qty,1" aria-label="살 개수 하나 늘리기"><span></span></button></span>개</span>
+  </div>
+  <p id="padSum" role="status"></p>
+  <button id="padVat" aria-pressed="false" hidden></button>
   <div id="padChips" class="chips"></div>
   <div class="keys">
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
@@ -152,6 +157,7 @@
   <button id="setTry" class="line">연결 확인</button>
   <p id="setTest" role="status"></p>
   <label class="sw"><span>담을 때 소리 내기</span><input id="setSound" type="checkbox" role="switch"></label>
+  <label class="sw"><span>가격표를 비추면 저절로 찍기</span><input id="setAuto" type="checkbox" role="switch"></label>
   <div id="howto"><h3>앱처럼 쓰기</h3><p id="howtoMsg"></p><p>홈 화면 앱은 빈 장부로 시작해요. 쓰던 기록은 아래 «기록 옮기기»로 가져가세요.</p></div>
   <button id="mvOpen" class="line">기록 옮기기</button>
   <p class="note">장보기 기록은 이 휴대폰에만 저장됩니다.</p>

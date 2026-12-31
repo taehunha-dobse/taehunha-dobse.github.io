@@ -31,13 +31,22 @@ function parsePack(promo) {
 // 하나에 얼마인지. 묶음 정보 없이 저장된 옛 기록은 가격이 한 개 값이다
 function unitPrice(it) {
   const p = it.pack || parsePack(it.promo);
+  if (it.per > 1) return Math.round(it.price / it.per);
   return p ? Math.round((it.pack ? it.price : it.price * p.buy) / p.get) : it.price;
 }
+// 가격표 금액 v 가 per 개 값이고 n 개를 산다. 나누어떨어지면 묶음째, 아니면 낱개 값으로 셈한다
+function setCount(it, v, per, n) {
+  delete it.per; it.price = v; it.qty = n;
+  if (it.pack) it.tag = Math.round(v / it.pack.buy);
+  else if (per > 1 && n % per === 0) { it.per = per; it.qty = n / per; }
+  else if (per > 1) it.price = Math.round(v / per);
+}
+const noVat = (v) => Math.round(v / 1.1);
 const setTag = (it, v) => { if (it.pack) { it.tag = v; it.price = v * it.pack.buy; } else it.price = v; }; // v: 가격표에 적힌 한 개 값
 // 같은 상품을 지난번에 하나에 얼마에 샀는지. 저울 상품은 무게마다 값이 달라 견주지 않는다
 function lastBuy(it) {
   const k = it.weight ? '' : norm(it.name);
-  if (k) for (const t of S.history) for (const o of t.items) if (!o.weight && norm(o.name) === k) return unitPrice(o);
+  if (k) for (const t of S.history) for (const o of t.items) if (!o.weight && norm(o.name) === k && (o.per || 1) === (it.per || 1)) return unitPrice(o); // 묶음 값과 낱개 값은 견주지 않는다
   return 0;
 }
 
@@ -139,6 +148,8 @@ function subline(it) {
   if (it.conf === 'low') o.push('<span class="up">금액을 한 번 봐 주세요</span>');
   if (it.promo) o.push(`<em>${esc(it.promo)}</em>`);
   if (it.pack) o.push(`${it.pack.get * it.qty}개 받음`);
+  if (it.per) o.push(`${it.per}개 묶음`);
+  if (it.vat) o.push('부가세 뺀 값');
   if (one !== it.price) o.push(`하나에 ${won(one)}원`);
   else if (it.qty > 1) o.push(`${won(it.price)}원씩`);
   if (was && was !== one) o.push(one > was ? `<span class="up">지난번보다 ${won(one - was)}원 비싸요</span>` : `<span class="dn">지난번보다 ${won(was - one)}원 싸요</span>`);
@@ -263,26 +274,28 @@ function hideToast() { clearTimeout(toastTimer); $('toast').hidden = true; }
 // ---------- 담기 ----------
 // 같은 상품을 또 찍으면 새 줄 대신 수량을 올린다(이름을 모르는 숫자만으로는 합치지 않는다)
 function putItem(items, price, meta) {
-  let it = meta.name && !meta.weight ? items.find((k) => !k.weight && (k.tag || k.price) === price && norm(k.name) === norm(meta.name)) : null;
+  let it = meta.name && !meta.weight ? items.find((k) => !k.weight && (k.tag || k.price) === price && (k.per || 1) === (meta.per || 1) && norm(k.name) === norm(meta.name)) : null;
   const again = !!it;
-  if (again) { it.qty++; items.push(items.splice(items.indexOf(it), 1)[0]); }
+  if (again) { it.qty += Math.max(1, Math.floor((meta.n || 1) / (it.per || 1))); items.push(items.splice(items.indexOf(it), 1)[0]); }
   else {
     it = Object.assign({ id: Date.now(), price, qty: 1, at: new Date().toISOString() }, meta);
-    const pack = parsePack(it.promo); if (pack) { it.pack = pack; setTag(it, price); }
+    const { n, per } = it; delete it.n; delete it.per; // n: 살 낱개 수. 안 정했으면 한 묶음
+    const pack = parsePack(it.promo); if (pack) { it.pack = pack; setTag(it, price); it.qty = n || 1; } else setCount(it, price, per || 1, n || per || 1);
     items.push(it);
   }
   return [it, again];
 }
 function addItem(price, alts = [], meta = {}) {
-  const [it, again] = putItem(S.items, price, meta);
+  const old = new Map(S.items.map((k) => [k, k.qty])), [it, again] = putItem(S.items, price, meta), had = old.get(it);
   const ticked = again ? null : linkPlan(it), was = again ? 0 : lastBuy(it), up = was && unitPrice(it) > was;
   save(); render(it.id);
   fly(it.price, (x) => { meter(x); tone(up ? [[520, 0.22]] : [[620, 0.09, 1500]]); });
   buzz(up ? [80, 80, 200] : 80);
-  const others = again ? [] : alts.filter((v) => v !== price).slice(0, 4).map((v) => [`${won(v)}원으로`, () => { setTag(it, v); save(); refresh(it.id); }]);
-  const note = [up ? `지난번보다 ${won(unitPrice(it) - was)}원 비싸요` : was && unitPrice(it) < was ? `지난번보다 ${won(was - unitPrice(it))}원 싸요` : '', ticked ? `살 것에서 «${ticked.name}» 지움` : ''].filter(Boolean).join(' · ');
-  toast(`${it.name ? it.name + ' ' : ''}${won(it.price)}원${again ? ` · ${it.qty}${it.pack ? '묶음' : '개'}째` : ''}${note ? '\n' + note : ''}`, { alts: others, undo() {
-    if (again) it.qty--; else { S.items.splice(S.items.indexOf(it), 1); unlinkPlan(it); }
+  const others = again ? [] : alts.filter((v) => v !== price).slice(0, 4).map((v) => [`${won(v)}원으로`, () => { setTag(it, v); delete it.vat; save(); refresh(it.id); }]);
+  if (!again && it.per) others.unshift([`1개만 ${won(unitPrice(it))}원`, () => { setCount(it, it.price, it.per, 1); save(); refresh(it.id); }]);
+  const note = [it.per ? `${it.per}개 묶음 값이에요` : '', it.vat ? '부가세를 뺐어요' : '', up ? `지난번보다 ${won(unitPrice(it) - was)}원 비싸요` : was && unitPrice(it) < was ? `지난번보다 ${won(was - unitPrice(it))}원 싸요` : '', ticked ? `살 것에서 «${ticked.name}» 지움` : ''].filter(Boolean).join(' · ');
+  toast(`${it.name ? it.name + ' ' : ''}${won(it.price)}원${again ? ` · ${it.qty}${it.pack || it.per ? '묶음' : '개'}째` : ''}${note ? '\n' + note : ''}`, { alts: others, undo() {
+    if (again) it.qty = had; else { S.items.splice(S.items.indexOf(it), 1); unlinkPlan(it); }
     save(); refresh();
   } });
 }
@@ -312,47 +325,62 @@ function openPad(o) {
   $('padTitle').textContent = o.title;
   $('padPic').hidden = !o.pic; if (o.pic) $('padPic').src = o.pic; else $('padPic').removeAttribute('src');
   $('padName').hidden = o.name === undefined; $('padName').value = o.name || '';
-  $('padQty').hidden = !o.qty; $('padQ').textContent = o.qty || 1;
+  pad.at = 'v'; pad.was = pad.v; $('padQty').hidden = !o.qty; $('padPerBox').hidden = !o.per; $('padVat').hidden = !o.vat;
   $('padOk').textContent = o.ok; $('padDel').hidden = !o.del; $('padDel').textContent = o.del ? o.del[0] : '';
   $('padChips').innerHTML = (o.chips || []).map(([t, v]) => `<button data-v="${v}">${esc(t)}</button>`).join('');
   drawPad(); open('pad');
 }
 function drawPad() {
   $('padNum').innerHTML = `${won(pad.v)}<small>원</small>`;
-  $('padNum').classList.toggle('no', !pad.v);
+  $('padNum').classList.toggle('no', !pad.v); $('padNum').classList.toggle('off', pad.at !== 'v');
+  $('padPer').textContent = pad.per || 1; $('padQ').textContent = pad.qty || 1;
+  $('padPer').classList.toggle('on', pad.at === 'per'); $('padQ').classList.toggle('on', pad.at === 'qty');
+  const it = { price: 0 }; if (pad.qty) setCount(it, pad.v, pad.per || 1, pad.qty);
+  $('padSum').textContent = pad.qty && pad.v && (pad.per > 1 || pad.qty > 1) ? `모두 ${won(cost(it))}원${pad.per > 1 ? `, 하나에 ${won(Math.round(pad.v / pad.per))}원` : ''}` : '';
+  if (pad.vat) { $('padVat').setAttribute('aria-pressed', String(pad.vat === 2)); $('padVat').textContent = pad.vat === 2 ? '부가세 뺌' : `부가세 빼기 ${pad.v ? won(noVat(pad.v)) + '원' : ''}`; }
   $('padOk').disabled = !pad.v;
 }
 function padKey(k) {
-  if (k === 'x') pad.v = Math.floor(pad.v / 10);
-  else { const v = +((pad.fresh ? '' : pad.v || '') + k); if (v <= pad.max) pad.v = v; }
-  pad.fresh = false; drawPad();
+  const at = pad.at, max = at === 'v' ? pad.max : 999;
+  let v = k === 'x' ? Math.floor(pad[at] / 10) : +((pad.fresh ? '' : pad[at] || '') + k);
+  if (v > max) return;
+  if (at !== 'v') v = Math.max(1, v); else if (pad.vat === 2) pad.vat = 1;
+  pad[at] = v; pad.fresh = at !== 'v' && k === 'x' && v === 1; pad.typed = true; drawPad();
 }
+const pick = (at) => { pad.at = at; pad.fresh = true; drawPad(); }; // 누른 숫자를 숫자판으로 고친다
 $('pad').addEventListener('click', (e) => {
+  if (e.target.closest('#padNum')) return pick('v');
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.q) { pad.qty = Math.min(99, Math.max(1, pad.qty + +b.dataset.q)); $('padQ').textContent = pad.qty; }
+  const [at, d] = (b.dataset.q || '').split(',');
+  if (d) { pad[at] = Math.min(999, Math.max(1, pad[at] + +d)); pad.typed = true; drawPad(); }
+  else if (b.dataset.at) pick(b.dataset.at);
   else if (b.dataset.k) padKey(b.dataset.k);
-  else if (b.dataset.v) { pad.v = +b.dataset.v; pad.fresh = true; drawPad(); }
+  else if (b.dataset.v) { pad.v = +b.dataset.v; pad.at = 'v'; pad.fresh = true; if (pad.vat) pad.vat = 1; drawPad(); }
+  else if (b.id === 'padVat') { if (pad.vat === 2) { pad.v = pad.full || Math.round(pad.v * 1.1); pad.vat = 1; } else { pad.full = pad.v; pad.v = noVat(pad.v); pad.vat = 2; } pad.at = 'v'; pad.fresh = true; drawPad(); }
 });
 $('pad').addEventListener('keydown', (e) => {
   if (e.target === $('padName')) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('padName').blur(); } return; }
   if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('x');
   else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') $('padOk').click();
 });
-$('padOk').onclick = () => { if (!pad.v) return; $('pad').close(); pad.done(pad.v, $('padName').value.trim(), pad.qty); };
+$('padOk').onclick = () => { if (!pad.v) return; $('pad').close(); pad.done(pad.v, $('padName').value.trim(), pad.qty || 1, pad.per || 1, pad.vat === 2 ? pad.full || Math.round(pad.v * 1.1) : 0); };
 $('padDel').onclick = () => { $('pad').close(); pad.del[1](); };
 
 $('budgetBtn').onclick = () => openPad({
   title: '오늘 목표 금액', v: S.budget, ok: '정하기', chips: [5, 10, 15, 20, 30].map((k) => [`${k}만`, k * 10000]),
   done(v) { S.budget = v; save(); refresh(); }, del: S.budget ? ['목표 없애기', () => { S.budget = 0; save(); refresh(); }] : null,
 });
-$('addBtn').onclick = () => openPad({ title: '직접 입력', name: '', ok: '담기', done: (v, name) => addItem(v, [], name ? { name } : {}) });
+$('addBtn').onclick = () => openPad({ title: '직접 입력', name: '', qty: 1, per: 1, ok: '담기', done: (v, name, n, per) => addItem(v, [], { ...(name ? { name } : {}), per, n }) });
+// 상품 하나를 숫자판에 올릴 때의 처음 값
+const padOf = (it) => ({ v: it.price, name: it.name || '', qty: it.qty * (it.per || 1), per: it.pack ? 0 : it.per || 1, vat: it.vat ? 2 : it.liquor ? 1 : 0, full: it.vat || 0 });
+function mend(it, v, n, per, vat) { setCount(it, v, per, n); if (vat) it.vat = vat; else delete it.vat; delete it.conf; }
 function editItem(it) {
   const chips = [['정상가', it.regular], ['조건부', it.cond]].filter(([, v]) => v > 0 && v !== it.price).map(([t, v]) => [`${t} ${won(v)}원`, v * (it.pack ? it.pack.buy : 1)]);
-  openPad({ title: it.pack ? `고치기 (${it.promo} 한 묶음 값)` : '고치기', v: it.price, name: it.name || '', ok: '저장', chips, del: ['목록에서 빼기', () => drop(it)],
-    done(v, name) {
-      it.price = v; if (it.pack) it.tag = Math.round(v / it.pack.buy);
+  openPad({ title: it.pack ? `고치기 (${it.promo} 한 묶음 값)` : '고치기', ...padOf(it), ok: '저장', chips, del: ['목록에서 빼기', () => drop(it)],
+    done(v, name, n, per, vat) {
+      mend(it, v, n, per, vat);
       if (name !== (it.name || '')) { it.name = name; unlinkPlan(it); linkPlan(it); }
-      delete it.conf; save(); refresh(it.id); } });
+      save(); refresh(it.id); } });
 }
 
 // 마치기
@@ -394,7 +422,7 @@ function drawPast() {
   const often = [...seen.values()].filter((s) => s.t.size > 1).sort((a, b) => b.t.size - a.t.size || b.n - a.n).slice(0, 8);
   $('pastBody').innerHTML = `<p class="sumup">이번 달 ${month.length}번, <b>${won(month.reduce((s, t) => s + t.total, 0))}원</b></p><div class="carts">${carts}</div>` +
     H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개${t.checked ? ' · 영수증 확인' : ''}</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small></summary>
-      <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p>${tripReceipt(t, i)}<button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
+      <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack || it.per ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p>${tripReceipt(t, i)}<button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
     (often.length ? `<h3>자주 산 것</h3><ul class="often">${often.map((s) => `<li><span>${esc(s.name)}<small>${s.t.size}번 장보기에서 ${s.n}개</small></span><span>${s.ps.slice(-3).map(won).join(' → ')}원</span></li>`).join('')}</ul>` : '') +
     '<div class="acts col"><button class="line" data-p="csv">엑셀 파일로 내보내기</button><button class="line" data-mv="1">기록 옮기기</button></div>';
 }
@@ -418,8 +446,8 @@ $('pastBody').onclick = (e) => {
 function editPast(t, n) {
   const it = t.items[n];
   const again = () => { t.total = sum(t.items); delete t.checked; save(); render(); if ($('past').open) { drawPast(); const d = $('trip' + S.history.indexOf(t)); if (d) d.open = true; } };
-  openPad({ title: it.pack ? `기록 고치기 (${it.promo} 한 묶음 값)` : '기록 고치기', v: it.price, name: it.name || '', qty: it.qty, ok: '저장',
-    done(v, name, qty) { it.price = v; if (it.pack) it.tag = Math.round(v / it.pack.buy); it.name = name; it.qty = qty; delete it.conf; again(); },
+  openPad({ title: it.pack ? `기록 고치기 (${it.promo} 한 묶음 값)` : '기록 고치기', ...padOf(it), ok: '저장',
+    done(v, name, n, per, vat) { mend(it, v, n, per, vat); it.name = name; again(); },
     del: ['기록에서 빼기', () => {
       const at = S.history.indexOf(t), last = t.items.length === 1; // 하나뿐이면 그날 기록째 뺀다
       t.items.splice(n, 1); if (last) S.history.splice(at, 1);
@@ -434,7 +462,7 @@ async function exportCsv() {
   const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = [['날짜', '상품', '단가', '수량', '금액', '행사', '정상가', '단위가격', '받은개수', '개당가격'].join(',')];
-  for (const t of trips) for (const it of t.items) rows.push([q(local(it.at || t.date)), q(it.name || ''), it.price, it.qty, cost(it), q(it.promo || ''), it.regular || '', q(it.unit || ''), (it.pack ? it.pack.get : 1) * it.qty, unitPrice(it)].join(','));
+  for (const t of trips) for (const it of t.items) rows.push([q(local(it.at || t.date)), q(it.name || ''), it.price, it.qty, cost(it), q(it.promo || ''), it.regular || '', q(it.unit || ''), (it.pack ? it.pack.get : it.per || 1) * it.qty, unitPrice(it)].join(','));
   const file = new File(['\ufeff' + rows.join('\n')], `카트미터_${local(new Date().toISOString()).slice(0, 10)}.csv`, { type: 'text/csv' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: '카트미터 기록' }); } catch (_) {} return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
@@ -443,7 +471,7 @@ async function exportCsv() {
 // ---------- 설정 ----------
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 $('setBtn').onclick = () => {
-  $('setToken').value = CFG.token; $('setServer').value = CFG.server; $('setSound').checked = CFG.sound !== false;
+  $('setToken').value = CFG.token; $('setServer').value = CFG.server; $('setSound').checked = CFG.sound !== false; $('setAuto').checked = CFG.auto !== false;
   $('howto').hidden = standalone;
   $('howtoMsg').textContent = /iphone|ipad/i.test(navigator.userAgent) ? '사파리 아래쪽 공유 단추를 누르고 «홈 화면에 추가»를 고르세요. 그다음부터는 아이콘으로 열립니다.' : '크롬 메뉴(점 세 개)에서 «홈 화면에 추가»를 고르세요. 그다음부터는 아이콘으로 열립니다.';
   $('setTest').textContent = ''; $('setTest').className = '';
@@ -478,7 +506,7 @@ $('setTry').onclick = async () => {
 };
 $('hint').onclick = () => $('setBtn').click();
 $('setOk').onclick = () => {
-  CFG.token = $('setToken').value.trim(); CFG.server = $('setServer').value.trim().replace(/\/+$/, ''); CFG.sound = $('setSound').checked;
+  CFG.token = $('setToken').value.trim(); CFG.server = $('setServer').value.trim().replace(/\/+$/, ''); CFG.sound = $('setSound').checked; CFG.auto = $('setAuto').checked;
   CFG.mode = aiReady() ? 'ai' : 'ocr';
   saveCfg(); $('set').close(); setMode(CFG.mode); retryToken();
 };
@@ -490,7 +518,7 @@ const NOCAM = '카메라를 못 열었어요 — 권한을 확인해 주세요 (
 const say = (t) => { $('status').textContent = t; };
 // 지금 형편에 맞는 안내 한 줄. 카메라가 꺼져 있으면 그 사실이 먼저다
 const tell = () => say(paused ? '카메라를 껐어요' : starting ? '카메라 켜는 중…' : !stream ? NOCAM
-  : CFG.mode === 'ai' ? (flying.size ? `${flying.size}장 읽는 중 · 다음 가격표를 찍으세요` : '가격표를 네모 안에 넣고 찍어 주세요')
+  : CFG.mode === 'ai' ? (flying.size ? `${flying.size}장 읽는 중 · 다음 가격표를 찍으세요` : CFG.auto !== false ? '가격표를 네모 안에 비춰 주세요' : '가격표를 네모 안에 넣고 찍어 주세요')
     : noOcr ? '자동 인식을 못 켰어요 — «직접 입력»으로 써 주세요'
       : worker ? '가격표를 네모 안에 비춰 주세요' : '숫자 읽기 준비 중… (처음 한 번은 몇 초 걸려요)');
 function startCam() {
@@ -641,24 +669,31 @@ function candidates(data, H) {
   return out;
 }
 
-// 같은 가격이 연속 3번 → 등록. 등록 후엔 화면에서 사라질 때까지 잠금
-const NEED = 3;
+// 같은 가격이 연속 3번(이름까지 읽을 때는 2번) → 등록. 등록 후엔 화면에서 사라질 때까지 잠금
+// 이름까지 읽을 때는 폰이 읽은 숫자를 «가격표가 가만히 있다»는 신호로만 쓴다. 사진을 찍어 보내고 금액은 AI 가 정한다
+const NEED = 3, NEED_AI = 2;
+const autoAi = () => CFG.mode === 'ai' && CFG.auto !== false;
 let streakV = null, streak = 0, locked = null, gone = 0;
 const grow = (n) => { if (n) $('guide').dataset.n = n; else delete $('guide').dataset.n; };
 function judge(c) {
   const top = c[0];
   // 가장 큰 글씨가 두 번째보다 확실히 커야 믿는다
   const sure = top && (!c[1] || c[1].v === top.v || top.h >= c[1].h * 1.25);
-  const v = sure ? top.v : null;
+  const ai = CFG.mode === 'ai', v = top && (sure || ai) ? top.v : null;
 
   if (locked !== null) {
     if (v !== locked) gone++; else gone = 0;
     if (gone >= 2) { locked = null; streak = 0; streakV = null; grow(0); }
-    else { grow(NEED); say(`${won(locked)}원 담았어요 — 다음 가격표로`); return; }
+    else { grow(NEED); if (!ai) say(`${won(locked)}원 담았어요 — 다음 가격표로`); return; }
   }
   if (!v) { streak = 0; streakV = null; grow(0); tell(); return; }
   streak = v === streakV ? streak + 1 : 1;
   streakV = v;
+  if (ai) {
+    grow(streak);
+    if (streak >= NEED_AI && shoot(v)) { locked = v; gone = 0; streak = 0; grow(NEED); }
+    return;
+  }
   grow(streak); say(`${won(v)}원 읽는 중`);
   if (streak >= NEED) {
     const alts = [...new Set(c.map((x) => x.v))].slice(0, 5);
@@ -669,12 +704,13 @@ function judge(c) {
 
 async function loop() {
   for (;;) {
-    if (paused || document.hidden || !worker || !stream || CFG.mode !== 'ocr' || document.querySelector('dialog[open]')) { await sleep(300); continue; }
+    if (paused || document.hidden || !worker || !stream || (CFG.mode !== 'ocr' && !autoAi()) || document.querySelector('dialog[open]')) { await sleep(300); continue; }
+    if (CFG.mode === 'ai' && $('cam').getBoundingClientRect().bottom < $('meter').getBoundingClientRect().bottom + 120) { await sleep(300); continue; } // 목록을 보는 동안에는 찍지 않는다
     const frame = grab();
     if (!frame) { await sleep(200); continue; }
     try {
       const { data } = await worker.recognize(frame);
-      if (!paused && stream && CFG.mode === 'ocr') judge(candidates(data, frame.height));
+      if (!paused && stream && !document.querySelector('dialog[open]') && (CFG.mode === 'ocr' || autoAi())) judge(candidates(data, frame.height));
     } catch (e) { console.warn(e); await sleep(500); }
     await sleep(120);
   }
@@ -686,25 +722,31 @@ async function loop() {
 // shot = { id, at, n: AI 가 못 읽어 준 횟수, next: 다시 보낼 때, why, stop: 사람 손이 필요하면 true, trip: 마친 장보기면 그 날짜 }
 const LANES = 3, WAIT_AI = [3, 10, 30, 60, 120], WAIT_NET = 15;
 const flying = new Set(), films = new Map(); // 보내는 중인 번호 · 번호 → { blob, url }
-let shotTimer = null, lastShot = 0, lastHide = 0, padShot = '', down = false;
+let shotTimer = null, lastShot = 0, lastAuto = 0, lastHide = 0, padShot = '', down = false;
 const film = async (id) => {
   if (!films.has(id)) { const blob = await shelf.get(id); if (!blob) return null; if (!films.has(id)) films.set(id, { blob, url: URL.createObjectURL(blob) }); }
   return films.get(id);
 };
 function forget(id) { const f = films.get(id); if (f) URL.revokeObjectURL(f.url); films.delete(id); shelf.del(id).catch((e) => console.warn(e)); }
-async function shoot() {
+// hint: 저절로 찍었을 때 폰이 읽은 금액. 손으로 찍으면 0
+function shoot(hint = 0) {
   const now = Date.now();
-  if (!stream || now - lastShot < 500) return; // 두 번 눌림 막기
+  if (!stream || now - lastShot < (hint ? 1200 : 500)) return false; // 두 번 눌림 막기
+  if (!hint && locked !== null && now - lastAuto < 2500) { say('방금 찍었어요 · 다음 가격표로'); return false; }
   const frame = grab(1280, false);
-  if (!frame) return;
-  lastShot = now;
+  if (!frame) return false;
+  lastShot = now; if (hint) lastAuto = now; else if (streakV) { locked = streakV; gone = 0; } // 손으로 찍은 것을 저절로 또 찍지 않게
+  keepShot(frame, now, hint);
+  return true;
+}
+async function keepShot(frame, now, hint) {
   $('cam').classList.remove('snap'); void $('cam').offsetWidth; $('cam').classList.add('snap');
   tone([[880, 0.05]]);
   const blob = await new Promise((ok) => frame.toBlob(ok, 'image/jpeg', 0.82));
   if (!blob) return toast('사진을 만들지 못했어요. 한 번 더 찍어 주세요');
   const id = `s${now}`;
   films.set(id, { blob, url: URL.createObjectURL(blob) });
-  S.shots.push({ id, at: now, n: 0, next: 0 }); save();
+  S.shots.push({ id, at: now, n: 0, next: 0, ...(hint ? { hint } : {}) }); save();
   shelf.put(id, blob).catch((e) => console.warn(e)); // 저장이 안 돼도 앱이 열려 있는 동안은 읽을 수 있다
   render(); meter(); pumpShots();
 }
@@ -739,7 +781,7 @@ async function sendShot(id) {
 function settle(s, j, why, slept) {
   if (j) down = false;
   if (padShot === s.id && $('pad').open) { // 사진을 보며 손으로 넣는 중이면 사람이 먼저다
-    if (pad.v || $('padName').value.trim()) { s.next = Date.now() + 600000; return; } // 담지 않고 닫으면 바로 다시 보낸다
+    if (pad.typed || $('padName').value.trim()) { s.next = Date.now() + 600000; return; } // 담지 않고 닫으면 바로 다시 보낸다
     if (j && j.found && j.price > 0) $('pad').close();
   }
   if (j && j.found && j.price > 0) {
@@ -747,7 +789,12 @@ function settle(s, j, why, slept) {
     return land(s, j.price, [...new Set(alts)], {
       name: j.name || '', promo: j.promo || '', regular: j.regular_price || 0, cond: j.conditional_price || 0,
       unit: j.unit_note || '', weight: !!j.weight_based, conf: j.confidence || '',
+      ...(j.liquor ? { liquor: true, novat: j.price_without_vat || 0 } : {}), ...(j.pieces > 1 && j.pieces < 1000 && !j.weight_based ? { per: j.pieces } : {}),
     });
+  }
+  if (j && s.hint) { // 저절로 찍은 것이 가격표가 아니었다(상품 포장의 숫자 등). 줄을 남기지 않는다
+    S.shots.splice(S.shots.indexOf(s), 1); forget(s.id); save(); refresh();
+    return toast('가격표를 못 읽어 담지 않았어요\n담으려면 단추를 눌러 찍어 주세요');
   }
   if (j || why === 'photo') { // 다시 보내도 같은 답이다
     s.stop = true; s.why = j ? 'unread' : why; save(); buzz([40, 60, 40]); tone([[420, 0.12], [330, 0.16]]);
@@ -769,6 +816,14 @@ function settle(s, j, why, slept) {
 function land(s, price, alts, meta) {
   S.shots.splice(S.shots.indexOf(s), 1); forget(s.id);
   meta = { ...meta, id: s.at, at: new Date(s.at).toISOString() };
+  if (s.hint && !meta.byHand) { // 카메라가 흔들려 같은 가격표를 저절로 또 찍은 것은 더하지 않는다
+    const list = s.trip ? (S.history.find((k) => k.date === s.trip) || { items: [] }).items : S.items;
+    const same = meta.name && list.find((k) => [k.tag, k.price, k.vat].includes(price) && (norm(k.name) === norm(meta.name) || (Math.abs(s.at - Date.parse(k.at)) < 15000 && alike(k.name, meta.name) >= 0.6)));
+    if (same) { save(); refresh(); return toast(`${same.name}\n이미 담겨 있어요`, { label: '하나 더', undo() { same.qty++; save(); refresh(same.id); } }); }
+  }
+  delete meta.byHand;
+  if (meta.novat > 0 && meta.novat < price) { alts = [price]; meta.vat = price; price = meta.novat; } // 군마트 술: 부가세 뺀 금액으로 낸다
+  delete meta.novat;
   if (!s.trip) { addItem(price, alts, meta); if ($('end').open) drawEnd(); return; }
   const t = S.history.find((k) => k.date === s.trip);
   if (t) {
@@ -797,7 +852,7 @@ $('shots').onclick = (e) => {
   if (b.dataset.a === 'r') { s.stop = false; s.n = 0; s.next = 0; s.why = ''; save(); return pumpShots(); }
   if (b.dataset.a === 'x') return dropShot(s);
   const f = films.get(s.id);
-  openPad({ title: '사진 보고 넣기', pic: f && f.url, v: 0, name: '', ok: '담기', del: ['빼기', () => dropShot(s)], done(v, name) { if (S.shots.includes(s)) land(s, v, [], { name }); } });
+  openPad({ title: '사진 보고 넣기', pic: f && f.url, v: s.hint || 0, name: '', qty: 1, per: 1, ok: '담기', del: ['빼기', () => dropShot(s)], done(v, name, n, per) { if (S.shots.includes(s)) land(s, v, [], { name, n, per, byHand: true }); } });
   padShot = s.id;
 };
 $('pad').addEventListener('close', () => { const s = S.shots.find((k) => k.id === padShot); padShot = ''; if (s && !s.stop) { s.next = 0; pumpShots(); } });
@@ -823,11 +878,11 @@ function setMode(m, temporary = false) {
   $('modes').hidden = !aiReady();
   document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   $('pauseBtn').hidden = m !== 'ai';
-  $('emptyMsg').textContent = m === 'ai' ? '가격표를 찍으면 이름과 금액이 담겨요' : '가격표를 네모 안에 비추면 저절로 담겨요';
+  $('emptyMsg').textContent = m === 'ai' ? (autoAi() ? '가격표를 비추면 이름과 금액이 담겨요' : '가격표를 찍으면 이름과 금액이 담겨요') : '가격표를 네모 안에 비추면 저절로 담겨요';
   // 이름을 못 읽는 상태는 조용히 넘기지 않는다
   $('hint').hidden = m === 'ai' || aiReady();
   streak = 0; streakV = null; grow(0); labelShot();
-  if (m === 'ocr') initOCR();
+  if (m === 'ocr' || autoAi()) initOCR();
   tell();
 }
 $('modes').onclick = (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };

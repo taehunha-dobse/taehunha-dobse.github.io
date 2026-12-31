@@ -69,12 +69,12 @@ function differ(p, names) {
   const all = [p.it, ...p.also], was = sum(all), n = all.reduce((s, it) => s + got(it), 0), l = p.line;
   const d = {};
   if (was !== l.amount) d.amount = [was, l.amount];
-  if (!p.it.weight && n !== l.qty && !(p.it.pack && !p.also.length && p.it.qty === l.qty)) d.qty = [n, l.qty];
+  if (!p.it.weight && n !== l.qty && n * (p.it.per || 1) !== l.qty && !(p.it.pack && !p.also.length && p.it.qty === l.qty)) d.qty = [n, l.qty];
   if (l.name && norm(p.it.name) !== norm(l.name) && (names || !p.it.name || !p.sure)) d.name = [p.it.name || '', l.name];
   return Object.keys(d).length ? d : null;
 }
 function setFromLine(it, l) {
-  delete it.conf; delete it.pack; delete it.tag;
+  delete it.conf; delete it.pack; delete it.tag; delete it.per; delete it.vat;
   if (parsePack(it.promo)) it.promo = '';
   if (l.amount % l.qty === 0) { it.price = l.amount / l.qty; it.qty = l.qty; }
   else { it.pack = { buy: 1, get: l.qty }; it.price = it.tag = l.amount; it.qty = 1; it.promo = `${l.qty}개 합계`; } // 나누어떨어지지 않으면 낸 돈을 그대로 둔다
