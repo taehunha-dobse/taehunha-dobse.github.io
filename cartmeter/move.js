@@ -5,7 +5,7 @@
 // ---------- 내보내기 ----------
 const toB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
 async function packMove() {
-  const { budget, items, history, plan } = S, parts = [], ids = [...new Set(history.map((t) => t.photo).filter(Boolean))];
+  const { budget, items, history, plan } = S, parts = [], ids = [...new Set(history.flatMap(photosOf))];
   let n = 0, lost = 0;
   parts.push(`{"app":"cartmeter","v":1,"made":${JSON.stringify(new Date().toISOString())},"data":${JSON.stringify({ budget, items, history, plan })},"photos":{`);
   for (const id of ids) {
@@ -64,7 +64,12 @@ function cleanTrip(o) {
   if (!t.items.length) return null;
   t.total = sum(t.items);
   if (o.checked) t.checked = true;
-  if (typeof o.photo === 'string' && okId(o.photo)) t.photo = o.photo;
+  if (typeof o.photo === 'string' && okId(o.photo)) {
+    t.photo = o.photo;
+    const more = Array.isArray(o.more) ? o.more.filter((k) => typeof k === 'string' && okId(k)).slice(0, MOST - 1) : [];
+    if (more.length) t.more = more;
+  }
+  if (o.shop && typeof o.shop === 'object') { const [date, time] = word(o.shop.at, 16).split('T'), shop = shopOf({ store: o.shop.name, address: o.shop.addr, date, time }); if (shop) t.shop = shop; }
   return t;
 }
 function fromB64(s) {
@@ -82,16 +87,20 @@ async function takeMove(j) {
   let trips = 0, same = 0, pics = 0, lost = 0;
   const wantPic = [];
   for (const t of listOf(d.history).map(cleanTrip).filter(Boolean)) {
-    const k = Date.parse(t.date), old = have.get(k), pic = t.photo;
-    delete t.photo;
+    const k = Date.parse(t.date), old = have.get(k), pic = photosOf(t);
+    delete t.photo; delete t.more;
     if (old) same++; else { next.history.push(t); have.set(k, t); trips++; }
-    if (pic && !(old && old.photo)) wantPic.push([old || t, pic]); // 지난번에 사진만 빠졌으면 다시 가져올 때 채운다
+    if (pic.length && !(old && old.photo)) wantPic.push([old || t, pic]);
+    if (old && !old.shop && t.shop) { old.shop = t.shop; } // 지난번에 사진만 빠졌으면 다시 가져올 때 채운다
   }
   next.history.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const over = Math.max(0, next.history.length - 100); next.history.length -= over; // 마치기와 같은 한도
   for (const [t, pic] of wantPic) {
     if (!next.history.includes(t)) continue;
-    try { if (!Object.hasOwn(photos, pic)) throw new Error('no photo'); await shelf.put(pic, fromB64(photos[pic])); t.photo = pic; pics++; } catch (e) { console.warn(e); lost++; }
+    const have = [];
+    for (const id of pic) try { if (!Object.hasOwn(photos, id)) throw new Error('no photo'); await shelf.put(id, fromB64(photos[id])); have.push(id); pics++; } catch (e) { console.warn(e); lost++; }
+    if (have.length) [t.photo, ...t.more] = have;
+    if (t.more && !t.more.length) delete t.more;
   }
   // 담던 장바구니는 여기가 비었을 때만. 그사이 «마치기»를 한 것이면 두 번 넣지 않는다
   const done = new Set(next.history.flatMap((t) => t.items.map((it) => String(it.id))));
