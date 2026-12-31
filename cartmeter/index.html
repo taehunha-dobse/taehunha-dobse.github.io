@@ -59,6 +59,7 @@
     <div class="fold">
       <form id="planForm" autocomplete="off"><input id="planInput" list="pastNames" enterkeyhint="done" maxlength="200" aria-label="살 것" placeholder="우유, 계란, 대파"><button>추가</button></form>
       <datalist id="pastNames"></datalist>
+      <button id="memoBtn">메모 붙여넣기</button>
       <ul id="planList"></ul>
     </div>
   </section>
@@ -128,6 +129,13 @@
   <div class="acts col"><button id="phRead" class="line">이 사진으로 다시 맞춰 보기</button></div>
   <p class="note">사진은 이 휴대폰에만 보관합니다.</p>
 </div></dialog>
+<dialog id="memo" class="sheet tall" aria-labelledby="memoTitle"><div class="in" tabindex="-1">
+  <div class="bar"><h2 id="memoTitle">메모에서 불러오기</h2><button class="x">닫기</button></div>
+  <p>삼성 노트나 카톡에서 복사한 목록을 아래에 붙여넣으세요.</p>
+  <textarea id="memoText" rows="5" maxlength="5000" autocomplete="off" spellcheck="false" aria-label="장보기 메모" placeholder="우유 2개&#10;계란&#10;대파, 양파"></textarea>
+  <ul id="memoList"></ul>
+  <div class="acts col"><button id="memoOk" class="main" disabled>살 것에 넣기</button></div>
+</div></dialog>
 <dialog id="move" class="sheet tall" aria-labelledby="mvTitle"><div class="in" tabindex="-1">
   <div class="bar"><h2 id="mvTitle">기록 옮기기</h2><button class="x">닫기</button></div>
   <h3>1. 쓰던 곳에서 내보내기</h3>
@@ -165,6 +173,7 @@
 <script src="app.js" defer></script>
 <script src="receipt.js" defer></script>
 <script src="move.js" defer></script>
+<script src="memo.js" defer></script>
 <!-- 방문 집계(Cloudflare Web Analytics). 쿠키를 쓰지 않는다. 늦거나 막혀도 화면은 기다리지 않는다 -->
 <script type="module" async src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"643a264428284cb6bef069a762b9f181","spa":false}'></script>
 </body>
