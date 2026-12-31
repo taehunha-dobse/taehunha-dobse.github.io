@@ -41,7 +41,7 @@ function setCount(it, v, per, n) {
   else if (per > 1 && n % per === 0) { it.per = per; it.qty = n / per; }
   else if (per > 1) it.price = Math.round(v / per);
 }
-const noVat = (v) => Math.round(v / 1.1);
+const noVat = (v) => Math.round(v / 11) * 10; // 군마트 값은 10원 단위다(73,910 → 67,190, 1,080 → 980)
 const setTag = (it, v) => { if (it.pack) { it.tag = v; it.price = v * it.pack.buy; } else it.price = v; }; // v: 가격표에 적힌 한 개 값
 // 같은 상품을 지난번에 하나에 얼마에 샀는지. 저울 상품은 무게마다 값이 달라 견주지 않는다
 function lastBuy(it) {
