@@ -393,7 +393,7 @@ function drawPast() {
   H.slice().reverse().forEach((t) => t.items.forEach((it) => { const k = norm(it.name); if (!k) return; const s = seen.get(k) || { name: it.name, n: 0, ps: [] }; s.name = it.name; s.n += it.qty; const u = unitPrice(it); if (s.ps[s.ps.length - 1] !== u) s.ps.push(u); s.t = (s.t || new Set()).add(t); seen.set(k, s); }));
   const often = [...seen.values()].filter((s) => s.t.size > 1).sort((a, b) => b.t.size - a.t.size || b.n - a.n).slice(0, 8);
   $('pastBody').innerHTML = `<p class="sumup">이번 달 ${month.length}번, <b>${won(month.reduce((s, t) => s + t.total, 0))}원</b></p><div class="carts">${carts}</div>` +
-    H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개${t.checked ? ' · 영수증 확인' : ''}</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small></summary>
+    H.map((t, i) => `<details id="trip${i}"><summary><b>${day(t.date)}</b><span class="price">${won(t.total)}원</span><small>${pieces(t.items)}개${t.checked ? ' · 영수증 확인' : ''}</small><small>${t.budget ? (t.total > t.budget ? `목표보다 ${won(t.total - t.budget)}원 더` : `목표 ${won(t.budget)}원`) : ''}</small>${t.shop && t.shop.name ? `<small class="where">${esc(t.shop.name)}</small>` : ''}</summary>
       <ul class="bill">${t.items.map((it, n) => `<li><button data-edit="${i}" data-n="${n}"><span>${esc(it.name || '이름 넣기')}${it.qty > 1 ? ` ${it.qty}${it.pack ? '묶음' : '개'}` : ''}</span><span>${won(cost(it))}원</span></button></li>`).join('')}</ul><p class="tip">상품을 누르면 이름, 금액, 수량을 고칠 수 있어요.</p>${tripReceipt(t, i)}<button class="text" data-del="${i}">이 기록 지우기</button></details>`).join('') +
     (often.length ? `<h3>자주 산 것</h3><ul class="often">${often.map((s) => `<li><span>${esc(s.name)}<small>${s.t.size}번 장보기에서 ${s.n}개</small></span><span>${s.ps.slice(-3).map(won).join(' → ')}원</span></li>`).join('')}</ul>` : '') +
     '<div class="acts col"><button class="line" data-p="csv">엑셀 파일로 내보내기</button><button class="line" data-mv="1">기록 옮기기</button></div>';
@@ -403,6 +403,7 @@ $('pastBody').onclick = (e) => {
   if (b.dataset.edit) return editPast(S.history[+b.dataset.edit], +b.dataset.n);
   if (b.dataset.ph) return viewReceipt(S.history[+b.dataset.ph]);
   if (b.dataset.rc) return askReceipt(S.history[+b.dataset.rc]);
+  if (b.dataset.rn) return askReceipt(S.history[+b.dataset.rn], true);
   if (b.dataset.ro) return openReceipt(S.history[+b.dataset.ro]);
   if (b.dataset.rr) return rereadReceipt(S.history[+b.dataset.rr]);
   if (b.dataset.p) return exportCsv();
@@ -433,8 +434,8 @@ async function exportCsv() {
   const z = (n) => String(n).padStart(2, '0');
   const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['날짜', '상품', '단가', '수량', '금액', '행사', '정상가', '단위가격', '받은개수', '개당가격'].join(',')];
-  for (const t of trips) for (const it of t.items) rows.push([q(local(it.at || t.date)), q(it.name || ''), it.price, it.qty, cost(it), q(it.promo || ''), it.regular || '', q(it.unit || ''), (it.pack ? it.pack.get : 1) * it.qty, unitPrice(it)].join(','));
+  const rows = [['날짜', '상품', '단가', '수량', '금액', '행사', '정상가', '단위가격', '받은개수', '개당가격', '매장'].join(',')];
+  for (const t of trips) for (const it of t.items) rows.push([q(local(it.at || t.date)), q(it.name || ''), it.price, it.qty, cost(it), q(it.promo || ''), it.regular || '', q(it.unit || ''), (it.pack ? it.pack.get : 1) * it.qty, unitPrice(it), q((t.shop && t.shop.name) || '')].join(','));
   const file = new File(['\ufeff' + rows.join('\n')], `카트미터_${local(new Date().toISOString()).slice(0, 10)}.csv`, { type: 'text/csv' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: '카트미터 기록' }); } catch (_) {} return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
