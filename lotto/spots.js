@@ -43,9 +43,16 @@ function drawPins() {
     L.marker([s.lat, s.lng], { icon: L.divIcon({ className: `pin${s === sel ? ' on' : ''}`, html: s.n, iconSize: [d, d] }), zIndexOffset: s === sel ? 9999 : s.n * 10, title: s.name, alt: `${s.name}, 1등 ${s.n}번`, keyboard: false }).on('click', () => choose(s, true)).addTo(pins);
   }
 }
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1), DROID = /Android/.test(UA);
+function ways(s) { // 폰은 네이버 지도 앱의 도보 길찾기(출발은 지금 있는 곳), 앱이 없을 때와 PC는 카카오맵
+  const q = `route/walk?dlat=${s.lat}&dlng=${s.lng}&dname=${encodeURIComponent(s.name)}&appname=${encodeURIComponent('https://www.dobse.com/lotto/')}`;
+  const naver = IOS ? `nmap://${q}` : DROID ? `intent://${q}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end` : '';
+  const kakao = `https://map.kakao.com/link/to/${encodeURIComponent(s.name.replace(/,/g, ' '))},${s.lat},${s.lng}`, out = 'target="_blank" rel="noopener"';
+  return naver ? `<a class="alt" href="${kakao}" ${out}>카카오맵</a><a class="way" href="${esc(naver)}">네이버 도보 길찾기</a>` : `<a class="way" href="${kakao}" ${out}>길찾기</a>`;
+}
 function row(s) {
-  const on = s === sel, to = `https://map.kakao.com/link/to/${encodeURIComponent(s.name.replace(/,/g, ' '))},${s.lat},${s.lng}`;
-  return `<li class="${on ? 'on' : ''}"><button data-spot="${s.id}" aria-expanded="${on}"><i>${s.n}</i><span><b>${esc(s.name)}</b><small>${esc(s.addr)}</small></span><em>${me ? far(meters(me, s)) : ''}</em></button>${on ? `<p><span>최근 1등 ${s.last}회</span><a href="${to}" target="_blank" rel="noopener">길찾기</a></p>` : ''}</li>`;
+  const on = s === sel;
+  return `<li class="${on ? 'on' : ''}"><button data-spot="${s.id}" aria-expanded="${on}"><i>${s.n}</i><span><b>${esc(s.name)}</b><small>${esc(s.addr)}</small>${on ? `<small>최근 1등 ${s.last}회</small>` : ''}</span><em>${me ? far(meters(me, s)) : ''}</em></button>${on ? `<p>${ways(s)}</p>` : ''}</li>`;
 }
 function drawList() {
   const l = near(); if (sel && !l.includes(sel)) l.unshift(sel);
