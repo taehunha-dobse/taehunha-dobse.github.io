@@ -323,7 +323,28 @@ function fly(price, land) {
 document.querySelectorAll('.sheet').forEach((d) => {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.x')) d.close(); });
 });
-function open(id) { hideToast(); const d = $(id); if (!d.open) d.showModal(); d.scrollTop = 0; d.querySelector('.in').focus({ preventScroll: true }); }
+function open(id) { hideToast(); const d = $(id); if (!d.open) d.showModal(); d.scrollTop = 0; d.querySelector('.in').focus({ preventScroll: true }); if (tilt.open) { tilt.close(); tilt.showModal(); } }
+
+// ---------- 세로 전용 ----------
+// 아이폰은 manifest 의 세로 고정을 따르지 않는다. 눕히면 안내로 덮고 세우면 걷는다.
+// 열린 판 위까지 덮고, 덮인 동안 저절로 찍지 않도록(loop 가 dialog[open] 을 본다) 이것도 dialog 로 띄운다
+const tilt = $('tilt'), touch = matchMedia('(pointer: coarse)');
+let tiltY = 0;
+function laid() {
+  if (!touch.matches || Math.min(screen.width, screen.height) >= 600) return false; // 컴퓨터와 태블릿은 그대로 둔다
+  // 자판이 올라와 화면이 납작해진 것과 가려야 하므로 화면 비율만 보지 않고 기기 방향을 함께 본다
+  const o = screen.orientation && screen.orientation.type, side = o ? o.startsWith('landscape') : Math.abs(window.orientation || 0) === 90;
+  return side && innerWidth > innerHeight;
+}
+function upright() {
+  const on = laid(); if (on === tilt.open) return;
+  if (on) { tiltY = scrollY; tilt.showModal(); } else { tilt.close(); scrollTo(0, tiltY); }
+}
+tilt.addEventListener('cancel', (e) => e.preventDefault()); // 뒤로 가기로는 걷히지 않게
+tilt.addEventListener('close', () => setTimeout(upright));
+for (const k of ['resize', 'orientationchange', 'pageshow']) addEventListener(k, upright);
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', upright);
+document.addEventListener('visibilitychange', upright);
 
 // 숫자판
 let pad = null;
@@ -903,4 +924,4 @@ render(); meter(null);
 let wide = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; meter(null); } }); // 주소창이 접히는 것만으로는 다시 그리지 않는다
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-startCam(); setMode(CFG.mode, true); loop();
+startCam(); setMode(CFG.mode, true); loop(); upright();
