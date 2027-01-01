@@ -101,6 +101,27 @@ dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: non
 #grid button { height: 40px; border-radius: 12px; background: var(--wash); font-weight: 600; font-variant-numeric: tabular-nums; } #grid .on { background: var(--c); color: #10202b; font-weight: 700; } #grid .auto { grid-column: span 4; }
 #toast { position: fixed; z-index: 20; left: 50%; bottom: calc(var(--foot) + 92px); transform: translateX(-50%); width: max-content; max-width: min(92vw, 440px); padding: 11px 18px; border-radius: 16px; background: #10202b; color: #fff; text-align: center; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
 
+/* ---------- 명당 지도 ---------- */
+#spots { width: 100vw; height: 100vh; height: 100dvh; max-width: 480px; margin: 0 auto; background: var(--paper); color: var(--ink); overflow: hidden; } #spots[open] { display: flex; flex-direction: column; }
+#spotTop { position: relative; flex: 0 0 44%; background: #1b3f52; } #spotMap { position: absolute; inset: 0; z-index: 0; font: inherit; background: var(--wash); }
+#spotMap .leaflet-control-attribution { font-size: 11px; padding: 1px 6px; color: #333; background: rgba(255, 255, 255, .85); }
+#spotMsg { position: absolute; z-index: 2; left: 12px; right: 12px; top: calc(var(--safe) + 10px); width: fit-content; margin: 0 auto; padding: 8px 14px; border-radius: 14px; background: #10202b; color: #fff; font-size: 15px; line-height: 1.4; text-align: center; }
+#spotHere { position: absolute; z-index: 1; left: 50%; bottom: 14px; transform: translateX(-50%); min-height: 44px; padding: 0 16px; border-radius: 22px; background: #10202b; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+#spotMe { position: absolute; z-index: 1; right: 10px; bottom: 28px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #10202b; } #spotMe svg { width: 22px; fill: var(--sun); }
+.pin { display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #10202b; font: 700 14px/1 Pretendard, -apple-system, sans-serif; font-variant-numeric: tabular-nums; box-shadow: inset -2px -3px 5px rgba(150, 95, 0, .35), 0 0 0 1.5px #10202b; }
+.pin.on { font-size: 19px; background: #ff8279; box-shadow: inset -3px -4px 6px rgba(140, 30, 20, .3), 0 0 0 2.5px #10202b; }
+.me { border-radius: 50%; background: #2f7bff; border: 3px solid #fff; box-shadow: 0 0 0 1px #10202b, 0 0 0 9px rgba(47, 123, 255, .22); }
+#spotBody { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 16px calc(max(var(--foot), 14px)); }
+.spotBar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: var(--paper); } .spotBar h2 { margin: 0; } #spotEnd { min-width: 48px; min-height: 48px; color: var(--ink2); text-align: right; }
+#spotLevel { display: flex; gap: 6px; padding-bottom: 8px; } #spotLevel button { min-height: 40px; padding: 0 12px; border-radius: 20px; background: var(--wash); font-size: 15px; white-space: nowrap; } #spotLevel [aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 700; }
+#spotList li { border-top: 1px solid var(--line); } #spotList button { display: grid; grid-template-columns: 31px 1fr auto; gap: 10px; align-items: center; width: 100%; min-height: 58px; padding: 7px 0; text-align: left; line-height: 1.35; }
+#spotList i { width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #10202b; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; } #spotList .on i { background: #ff8279; }
+#spotList b { display: block; font-weight: 700; } #spotList small { display: block; font-size: 14px; color: var(--ink2); } #spotList em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#spotList p { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 10px 41px; font-size: 15px; color: var(--ink2); } #spotList a { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--sun); color: #10202b; font-weight: 700; text-decoration: none; }
+#spotNote { padding: 12px 0 4px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); }
+@media (prefers-color-scheme: dark) { #spotMap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85); } }
+
 /* 옆으로 눕혔을 때 */
+@media (orientation: landscape) and (max-height: 480px) { #spots { max-width: none; } #spots[open] { flex-direction: row; } #spotTop { flex-basis: 50%; } }
 @media (orientation: landscape) and (max-height: 480px) { #stage { flex-basis: calc(var(--safe) + 176px); } body[data-view="open"] #stage { flex-basis: calc(var(--safe) + 190px); } #frame { width: 46vh; top: 44%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

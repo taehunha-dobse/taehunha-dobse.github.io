@@ -1,6 +1,6 @@
 // 앱을 폰에 저장해 둔다 — 인터넷이 약해도 열린다. 기록은 여기 넣지 않는다
-const C = 'lotto-v3', QR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
-const SHELL = ['./', 'style.css', 'app.js', 'drum.js', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png'];
+const C = 'lotto-v4', QR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+const SHELL = ['./', 'style.css', 'app.js', 'drum.js', 'spots.js', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then(async (c) => { await c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))); await c.add(new Request(QR, { mode: 'cors' })).catch(() => {}); }).then(() => self.skipWaiting())));
 // www.dobse.com 은 다른 앱과 함께 쓰는 주소다 — 내 옛 저장본만 지운다
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('lotto-') && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

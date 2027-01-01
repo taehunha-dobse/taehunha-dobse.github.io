@@ -73,6 +73,7 @@ function game(g, i, d, open, fresh) {
   return `<div class="game"><i>${'ABCDE'[i]}</i>${g.map((n) => ball(n, r ? (r.hit.includes(n) ? 'hit' : r.bo === n && r.m >= 5 ? 'hit bo' : '') + (n === fresh ? ' pop' : '') : '')).join('')}${label}</div>`;
 }
 const drum = new Drum($('#balls'));
+const SPOT = '<button class="bar" data-do="spots"><span>1등이 나온 가게, 어디가 가까울까요?</span><b>명당 지도</b></button>';
 let V = { view: 'home', more: 0, big: null };
 
 function draw() {
@@ -91,6 +92,7 @@ function draw() {
   if (due.length) h += `<button class="bar" data-do="fold" data-no="${due[0].no}"><span>아직 안 받은 당첨금</span><b>${unknown(due) ? '집계 중' : won(money(due))}</b></button>`;
   if (!st.push && canPush() && !localStorage.getItem('lotto.nopush')) h += '<button class="bar" data-do="push"><span>결과가 나오면 알려 드릴까요?</span><b>알림 켜기</b></button>';
   else if (st.phones < 2 && st.tickets.length) h += '<button class="bar" data-do="invite"><span>함께 볼 사람이 있나요?</span><b>초대하기</b></button>';
+  h += SPOT;
   for (const n of [...new Set(st.tickets.map((t) => t.no))].filter((n) => n >= cur).sort((a, b) => a - b)) h += `<h2>${n === cur ? '이번 주 우리 번호' : `${n}회 우리 번호`}</h2>` + by(n).map((t) => ticket(t)).join('');
   if (!now.length) h += '<h2>이번 주 우리 번호</h2><p class="none">용지에 있는 QR을 찍으면 번호가 여기에 들어와요.</p>';
   if (nos.length) {
@@ -168,7 +170,7 @@ function drawHi() {
   else if (web) h = `${code ? `<p>초대 코드예요. 추가한 앱을 열고 넣어 주세요.</p><p class="code">${nice(code)}</p>` : '<p>먼저 <b>홈 화면에 추가</b>해 주세요. 그래야 알림이 오고 기록이 안전해요.</p>'}
     <ol class="steps"><li>공유 버튼을 누르세요. 안 보이면 ··· 안에 있어요.</li><li><b>홈 화면에 추가</b>를 고르세요.</li><li>새로 생긴 노란 공 아이콘으로 여세요.</li></ol><button class="link" data-do="here">추가하지 않고 여기서 쓰기</button>`;
   else if (code) h = `<p>초대를 받으셨어요. 코드 <b>${nice(code)}</b></p><button class="big go" data-do="join-hash">함께 보기 시작</button><button class="link" data-do="start">초대 없이 새로 시작</button>`;
-  else h = '<p>이름도 가입도 없어요. 번호와 회차만 저장합니다.</p><button class="big go" data-do="start">새로 시작하기</button><button class="big" data-do="join">초대 코드가 있어요</button>';
+  else h = '<p>이름도 가입도 없어요. 번호와 회차만 저장합니다.</p><button class="big go" data-do="start">새로 시작하기</button><button class="big" data-do="join">초대 코드가 있어요</button><button class="link" data-do="spots">가까운 명당 지도만 보기</button>';
   put($('#main'), `<div class="hi">${h}</div>`); put($('#dock'), '');
 }
 async function begin(path, body) {
@@ -284,6 +286,7 @@ const DO = {
   yes: () => V.yes(), close: () => $('#box').close(),
   start: () => begin('/start', {}), join: askCode, 'join-go': () => { const c = $('#code').value.replace(/\D/g, ''); return c.length === 8 ? begin('/join', { code: c }) : toast('숫자 여덟 자리를 넣어 주세요.'); }, 'join-hash': () => begin('/join', { code: hashCode() }),
   here: () => { V.here = true; draw(); }, outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HOME + (hashCode() ? '#' + hashCode() : '')); },
+  spots: async () => (await import('./spots.js')).openSpots(),
   invite, push: pushOn, 'push-off': pushOff,
   share: async () => { const url = `${HOME}#${V.code}`, text = `우리 로또 같이 봐요. 초대 코드 ${nice(V.code)}`; if (navigator.share) { try { await navigator.share({ text, url }); } catch { /* 그만둠 */ } } else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('링크를 복사했어요.'); } },
   leave: () => ask(S().phones < 2 ? '연결을 끊으면 기록이 모두 지워집니다. 끊을까요?' : '이 폰에서 기록이 보이지 않게 됩니다. 끊을까요?', '연결 끊기', async () => { await api('/leave', {}); D = { token: null, S: null, q: [] }; save(); $('#box').close(); draw(); }),
