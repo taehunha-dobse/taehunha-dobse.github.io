@@ -1,0 +1,33 @@
+# 토요일 밤: 새 회차의 1등 판매점을 일요일 오전 10시 20분(한국)에 더한다. 그때 안 되면 월요일에 한 번 더 한다
+name: 로또 명당 새 회차
+on:
+  schedule:
+    - cron: '20 1 * * 0'
+    - cron: '20 1 * * 1'
+  workflow_dispatch:
+  push: # 이 기능을 고쳐 올리면 바로 한 번 돌려 본다
+    branches: [main]
+    paths: ['.github/workflows/lotto-spots.yml', '.github/scripts/lotto-spots.mjs']
+permissions:
+  contents: write
+  pages: write
+concurrency: lotto-spots
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/lotto-spots.mjs
+        env:
+          MUST: ${{ github.event.schedule == '20 1 * * 1' && '1' || '' }}
+      - name: 바뀌었으면 올리고 게시
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "토요일 밤: 명당 새 회차 더함"
+          git pull -q --rebase && git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
