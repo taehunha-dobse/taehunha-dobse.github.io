@@ -65,6 +65,13 @@ grabCode();
 
 <dialog id="box" class="sheet"><div id="boxIn"></div></dialog>
 
+<dialog id="spots" aria-label="가까운 명당">
+  <div id="spotTop"><div id="spotMap"></div><p id="spotMsg" role="status" hidden></p><button id="spotHere" hidden>이 근처에서 찾기</button>
+    <button id="spotMe" aria-label="내 위치로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L13.5 21z"/></svg></button></div>
+  <div id="spotBody"><div class="spotBar"><h2 id="spotHead">가까운 명당</h2><button id="spotEnd">닫기</button></div>
+    <div id="spotLevel" role="group" aria-label="1등이 나온 횟수"></div><ul id="spotList"></ul><p id="spotNote"></p></div>
+</dialog>
+
 <p id="toast" role="status" hidden></p>
 <noscript>자바스크립트를 켜야 쓸 수 있습니다.</noscript>
 </body>
